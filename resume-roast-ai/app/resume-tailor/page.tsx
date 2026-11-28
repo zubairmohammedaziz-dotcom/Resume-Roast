@@ -1,6 +1,25 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+export const metadata: Metadata = {
+  title: "AI Resume Tailor | Customize Your Resume for Every Job - OffernHire",
+  description:
+    "Tailor your resume to a specific job description with targeted recommendations from OffernHire. Improve relevance before applying.",
+  alternates: {
+    canonical: "https://www.offernhire.com/resume-tailor",
+  },
+  openGraph: {
+    title: "AI Resume Tailor | OffernHire",
+    description:
+      "Customize your resume for a specific job opportunity with OffernHire.",
+    url: "https://www.offernhire.com/resume-tailor",
+    siteName: "OffernHire",
+    type: "website",
+  },
+};
+
 
 export default function ResumeTailorPage() {
   return (
