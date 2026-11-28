@@ -29,17 +29,17 @@ const pages: Record<string, SEOPage> = {
   },
 
   "resume-score-checker": {
-    title: "Free Resume Score Checker",
+    title: "Resume Score Checker - Check Your Resume Strength | OffernHire",
     description:
-      "Get an instant resume score with AI-powered ATS and recruiter feedback.",
-    heading: "Check Your Resume Score Instantly",
+      "Check your resume score online. Get an indicative ATS score, recruiter-style feedback, strengths, weaknesses and practical suggestions before applying for jobs.",
+    heading: "Check Your Resume Score Before You Apply",
     intro:
-      "See how effectively your resume communicates your skills, experience and achievements.",
+      "Not sure whether your resume is strong enough for your next application? Upload it to review its ATS score, recruiter-style assessment, skills presentation and areas that need improvement.",
     benefits: [
-      "ATS score",
-      "Recruiter score",
-      "Strength and weakness analysis",
-      "Personalized recommendations",
+      "Indicative ATS resume score",
+      "Recruiter-style resume assessment",
+      "Strengths and weaknesses explained",
+      "Practical suggestions to improve your resume",
     ],
     keyword: "resume score checker",
   },
