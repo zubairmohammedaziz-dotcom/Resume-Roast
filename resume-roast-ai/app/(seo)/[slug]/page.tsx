@@ -1,180 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { seoPages } from "@/lib/seoPages";
 
-type SEOPage = {
-  title: string;
-  description: string;
-  heading: string;
-  intro: string;
-  benefits: string[];
-  keyword: string;
-};
-
-const pages: Record<string, SEOPage> = {
-  "ats-resume-checker": {
-    title: "Free ATS Resume Checker India",
-    description:
-      "Check your resume ATS score, keywords, formatting and recruiter readiness instantly with OffernHire.",
-    heading: "Free ATS Resume Checker for Indian Job Seekers",
-    intro:
-      "Discover whether your resume can pass applicant tracking systems before you apply.",
-    benefits: [
-      "Instant ATS compatibility score",
-      "Missing keyword identification",
-      "Recruiter-focused feedback",
-      "Actionable resume improvements",
-    ],
-    keyword: "ATS resume checker",
-  },
-
-  "resume-score-checker": {
-    title: "Free Resume Score Checker",
-    description:
-      "Get an instant resume score with AI-powered ATS and recruiter feedback.",
-    heading: "Check Your Resume Score Instantly",
-    intro:
-      "See how effectively your resume communicates your skills, experience and achievements.",
-    benefits: [
-      "ATS score",
-      "Recruiter score",
-      "Strength and weakness analysis",
-      "Personalized recommendations",
-    ],
-    keyword: "resume score checker",
-  },
-
-  "ai-resume-analyzer": {
-    title: "Free AI Resume Analyzer",
-    description:
-      "Analyze your resume using AI and receive ATS feedback, recruiter insights and improvement suggestions.",
-    heading: "AI Resume Analyzer Built to Improve Your Shortlisting Chances",
-    intro:
-      "Upload your resume and receive detailed feedback within minutes.",
-    benefits: [
-      "Resume structure analysis",
-      "Experience and skills evaluation",
-      "Improved bullet-point suggestions",
-      "Relevant job recommendations",
-    ],
-    keyword: "AI resume analyzer",
-  },
-
-  "resume-review": {
-    title: "Free AI Resume Review",
-    description:
-      "Get an honest AI resume review with recruiter feedback and practical improvements.",
-    heading: "Get an Honest Review of Your Resume",
-    intro:
-      "Understand what recruiters may notice, question or reject when reviewing your resume.",
-    benefits: [
-      "Recruiter-style review",
-      "Clear improvement priorities",
-      "Weak content identification",
-      "Stronger professional positioning",
-    ],
-    keyword: "AI resume review",
-  },
-
-  "resume-roast": {
-    title: "Free AI Resume Analysis",
-    description:
-      "Get direct and honest feedback about the mistakes weakening your resume.",
-    heading: "Let AI Roast Your Resume Before Recruiters Do",
-    intro:
-      "Find vague claims, weak bullet points, missing achievements and other issues hurting your applications.",
-    benefits: [
-      "Direct resume criticism",
-      "Weak statement detection",
-      "Achievement improvement ideas",
-      "Practical rewriting guidance",
-    ],
-    keyword: "resume roast",
-  },
-
-  "resume-tailor": {
-    title: "AI Resume Tailor for Job Applications",
-    description:
-      "Tailor your resume to specific job descriptions using AI and improve relevance.",
-    heading: "Tailor Your Resume for Every Job",
-    intro:
-      "Create a more relevant application by aligning your resume with the role you want.",
-    benefits: [
-      "Job-description matching",
-      "Tailored professional summary",
-      "Relevant skills optimization",
-      "Stronger experience bullet points",
-    ],
-    keyword: "AI resume tailor",
-  },
-
-  "ai-cover-letter-generator": {
-    title: "Free AI Cover Letter Generator India",
-    description:
-      "Generate personalized and role-specific cover letters using AI.",
-    heading: "Create a Personalized Cover Letter in Minutes",
-    intro:
-      "Turn your resume and target job description into a focused cover letter.",
-    benefits: [
-      "Role-specific content",
-      "Professional structure",
-      "Personalized experience highlights",
-      "Faster job applications",
-    ],
-    keyword: "AI cover letter generator",
-  },
-
-  "interview-questions-by-role": {
-    title: "AI Interview Questions by Job Role",
-    description:
-      "Prepare with personalized interview questions based on your target role and experience.",
-    heading: "Practice Interview Questions for Your Target Role",
-    intro:
-      "Prepare for likely recruiter, behavioural and role-specific questions.",
-    benefits: [
-      "Role-based questions",
-      "Experience-specific preparation",
-      "Behavioural interview practice",
-      "Suggested answer guidance",
-    ],
-    keyword: "interview questions by role",
-  },
-
-  "resume-keyword-scanner": {
-    title: "Free Resume Keyword Scanner",
-    description:
-      "Find missing resume keywords and improve alignment with your target job description.",
-    heading: "Find the Keywords Missing From Your Resume",
-    intro:
-      "Compare your resume against job requirements and identify important gaps.",
-    benefits: [
-      "Missing skill detection",
-      "Job-description comparison",
-      "ATS keyword recommendations",
-      "Improved role relevance",
-    ],
-    keyword: "resume keyword scanner",
-  },
-
-  "ai-resume-builder": {
-    title: "AI Resume Builder for Indian Job Seekers",
-    description:
-      "Improve and optimize your resume using AI-powered writing and recruiter insights.",
-    heading: "Build a Stronger Resume With AI",
-    intro:
-      "Improve your summary, experience, skills and overall positioning without starting from scratch.",
-    benefits: [
-      "Improved professional summary",
-      "Achievement-focused bullet points",
-      "Optimized skills section",
-      "ATS-friendly recommendations",
-    ],
-    keyword: "AI resume builder",
-  },
-};
+const BASE_URL = "https://www.offernhire.com";
 
 export function generateStaticParams() {
-  return Object.keys(pages).map((slug) => ({ slug }));
+  return Object.keys(seoPages).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -183,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const page = pages[slug];
+  const page = seoPages[slug];
 
   if (!page) return {};
 
@@ -191,12 +23,12 @@ export async function generateMetadata({
     title: page.title,
     description: page.description,
     alternates: {
-      canonical: `https://www.offernhire.com/${slug}`,
+      canonical: `${BASE_URL}/${slug}`,
     },
     openGraph: {
       title: page.title,
       description: page.description,
-      url: `https://www.offernhire.com/${slug}`,
+      url: `${BASE_URL}/${slug}`,
       siteName: "OffernHire",
       type: "website",
     },
@@ -209,97 +41,134 @@ export default async function SEOPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const page = pages[slug];
+  const page = seoPages[slug];
 
   if (!page) notFound();
 
+  const relatedPages = page.related
+    .filter((relatedSlug) => relatedSlug !== slug && seoPages[relatedSlug])
+    .map((relatedSlug) => ({
+      slug: relatedSlug,
+      ...seoPages[relatedSlug],
+    }));
+
   return (
     <main className="min-h-screen bg-[#07070a] text-white">
-      <section className="mx-auto max-w-5xl px-6 py-24 text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.25em] text-purple-400">
-          OffernHire AI Career Copilot
+      <section className="mx-auto max-w-5xl px-6 py-20 text-center md:py-24">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-purple-400">
+          OffernHire Career Copilot
         </p>
 
         <h1 className="mx-auto mt-5 max-w-4xl text-4xl font-bold leading-tight md:text-6xl">
           {page.heading}
         </h1>
 
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-gray-300">
+        <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-gray-300">
           {page.intro}
         </p>
 
         <Link
-          href="/"
-          className="mt-10 inline-flex rounded-xl bg-purple-600 px-8 py-4 text-lg font-semibold transition hover:bg-purple-500"
+          href={page.ctaHref}
+          className="mt-9 inline-flex rounded-xl bg-purple-600 px-8 py-4 text-base font-semibold transition hover:bg-purple-500"
         >
-          Analyze My Resume Free
+          {page.ctaLabel}
         </Link>
 
         <p className="mt-4 text-sm text-gray-400">
-          One free resume analysis per account. No credit card required.
+          Review every recommendation and keep your application accurate and truthful.
         </p>
       </section>
 
-      <section className="mx-auto max-w-5xl px-6 pb-20">
-        <h2 className="text-center text-3xl font-bold">
-          What You Will Receive
-        </h2>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {page.benefits.map((benefit) => (
-            <article
-              key={benefit}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6"
+      <div className="mx-auto max-w-5xl px-6 pb-20">
+        <div className="space-y-6">
+          {page.sections.map((section, index) => (
+            <section
+              key={`${section.heading}-${index}`}
+              className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 md:p-8"
             >
-              <h3 className="text-xl font-semibold">{benefit}</h3>
-              <p className="mt-3 leading-7 text-gray-400">
-                OffernHire provides practical, personalized insights you can
-                apply before submitting your next job application.
-              </p>
-            </article>
+              <h2 className="text-2xl font-bold leading-snug md:text-3xl">
+                {section.heading}
+              </h2>
+
+              {section.paragraphs.map((paragraph, paragraphIndex) => (
+                <p
+                  key={paragraphIndex}
+                  className="mt-4 leading-8 text-gray-300"
+                >
+                  {paragraph}
+                </p>
+              ))}
+
+              {section.bullets && section.bullets.length > 0 && (
+                <ul className="mt-5 space-y-3">
+                  {section.bullets.map((bullet, bulletIndex) => (
+                    <li
+                      key={bulletIndex}
+                      className="flex gap-3 leading-7 text-gray-300"
+                    >
+                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-purple-400" />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           ))}
         </div>
-      </section>
 
-      <section className="mx-auto max-w-4xl px-6 py-20">
-        <h2 className="text-3xl font-bold">
-          How Our {page.keyword} Works
-        </h2>
+        {page.faqs.length > 0 && (
+          <section className="mt-16">
+            <h2 className="text-center text-3xl font-bold">
+              Frequently Asked Questions
+            </h2>
 
-        <div className="mt-8 space-y-5">
-          {[
-            "Upload your current resume.",
-            "OffernHire analyzes your skills, experience and resume content.",
-            "Review your scores, weaknesses and personalized recommendations.",
-            "Improve or tailor your resume before applying.",
-          ].map((step, index) => (
-            <div
-              key={step}
-              className="flex gap-4 rounded-2xl border border-white/10 p-5"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-purple-600 font-bold">
-                {index + 1}
-              </span>
-              <p className="pt-1 text-gray-300">{step}</p>
+            <div className="mt-8 space-y-4">
+              {page.faqs.map((faq, index) => (
+                <article
+                  key={`${faq.question}-${index}`}
+                  className="rounded-xl border border-white/10 bg-white/[0.035] p-6"
+                >
+                  <h3 className="text-lg font-semibold">{faq.question}</h3>
+                  <p className="mt-3 leading-7 text-gray-300">{faq.answer}</p>
+                </article>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
+        )}
 
-      <section className="px-6 py-24 text-center">
-        <div className="mx-auto max-w-4xl rounded-3xl border border-purple-500/30 bg-purple-500/10 px-6 py-14">
-          <h2 className="text-3xl font-bold">
-            Improve Your Resume Before Your Next Application
-          </h2>
+        {relatedPages.length > 0 && (
+          <section className="mt-16">
+            <h2 className="text-2xl font-bold">Related Career Guides and Tools</h2>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+              {relatedPages.map((related) => (
+                <Link
+                  key={related.slug}
+                  href={`/${related.slug}`}
+                  className="rounded-xl border border-white/10 p-5 transition hover:border-purple-500/50 hover:bg-white/[0.04]"
+                >
+                  <span className="font-semibold">{related.heading}</span>
+                  <span className="mt-2 block text-sm leading-6 text-gray-400">
+                    {related.description}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
+        <section className="mt-16 rounded-2xl border border-purple-500/20 bg-purple-500/[0.06] px-6 py-10 text-center">
+          <h2 className="text-2xl font-bold">Take the next step in your job search</h2>
+          <p className="mx-auto mt-3 max-w-2xl leading-7 text-gray-300">
+            Turn practical career insights into a stronger, more relevant application.
+          </p>
           <Link
-            href="/"
-            className="mt-8 inline-flex rounded-xl bg-purple-600 px-8 py-4 text-lg font-semibold transition hover:bg-purple-500"
+            href={page.ctaHref}
+            className="mt-6 inline-flex rounded-xl bg-purple-600 px-7 py-3 font-semibold transition hover:bg-purple-500"
           >
-            Check My Resume Free
+            {page.ctaLabel}
           </Link>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }
