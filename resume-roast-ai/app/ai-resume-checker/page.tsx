@@ -138,14 +138,14 @@ export default function AIResumeCheckerPage() {
 
         <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link
-            href="/"
+            href="/#resume-analyzer"
             className="inline-flex w-full justify-center rounded-xl bg-purple-600 px-8 py-4 text-lg font-semibold transition hover:bg-purple-500 sm:w-auto"
           >
             Check My Resume
           </Link>
 
           <Link
-            href="/"
+            href="/how-it-works"
             className="inline-flex w-full justify-center rounded-xl border border-white/20 px-8 py-4 text-lg font-semibold transition hover:bg-white/10 sm:w-auto"
           >
             Explore OffernHire
@@ -300,7 +300,7 @@ export default function AIResumeCheckerPage() {
           </p>
 
           <Link
-            href="/"
+            href="/how-it-works"
             className="mt-8 inline-flex rounded-xl border border-purple-400 px-7 py-3 font-semibold text-purple-300 transition hover:bg-purple-500/10"
           >
             Explore Career Tools
@@ -338,7 +338,7 @@ export default function AIResumeCheckerPage() {
           </p>
 
           <Link
-            href="/"
+            href="/#resume-analyzer"
             className="mt-9 inline-flex rounded-xl bg-purple-600 px-8 py-4 text-lg font-semibold transition hover:bg-purple-500"
           >
             Analyse My Resume
