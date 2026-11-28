@@ -236,7 +236,7 @@ export default async function SEOPage({
         </Link>
 
         <p className="mt-4 text-sm text-gray-400">
-          One free resume analysis daily. No credit card required.
+          One free resume analysis per account. No credit card required.
         </p>
       </section>
 
