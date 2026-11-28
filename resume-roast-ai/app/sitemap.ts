@@ -1,21 +1,16 @@
 import type { MetadataRoute } from "next";
+import { seoPages } from "@/lib/seoPages";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.offernhire.com";
 
-  const seoPages = [
+  const staticPages = [
     "ai-resume-checker",
-    "ats-resume-checker",
-    "resume-score-checker",
-    "ai-resume-analyzer",
-    "resume-review",
-    "resume-roast",
-    "resume-tailor",
-    "ai-cover-letter-generator",
-    "interview-questions-by-role",
-    "resume-keyword-scanner",
-    "ai-resume-builder",
   ];
+
+  const dynamicPages = Object.keys(seoPages);
+
+  const allPages = [...new Set([...staticPages, ...dynamicPages])];
 
   return [
     {
@@ -24,11 +19,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 1,
     },
-    ...seoPages.map((slug) => ({
+    ...allPages.map((slug) => ({
       url: `${baseUrl}/${slug}`,
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
-      priority: 0.9,
+      priority: 0.8,
     })),
   ];
 }
