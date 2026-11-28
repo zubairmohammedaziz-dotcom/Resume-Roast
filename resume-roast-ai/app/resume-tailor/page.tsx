@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "AI Resume Tailor | Customize Your Resume for Every Job - OffernHire",
+  title: "AI Resume Tailor: Customize Your Resume for Every Job",
   description:
     "Tailor your resume to a specific job description with targeted recommendations from OffernHire. Improve relevance before applying.",
   alternates: {
