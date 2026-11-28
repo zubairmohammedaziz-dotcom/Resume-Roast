@@ -13,12 +13,7 @@ export const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "OffernHire",
-  url: "https://www.offernhire.com",
-  potentialAction: {
-    "@type": "SearchAction",
-    target: "https://www.offernhire.com/search?q={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
+  url: "https://www.offernhire.com"
 };
 
 export const softwareSchema = {
