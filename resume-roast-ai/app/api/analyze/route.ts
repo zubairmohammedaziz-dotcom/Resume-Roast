@@ -833,6 +833,10 @@ Before returning the response, silently verify:
 
 export async function POST(req: NextRequest) {
   let claimedFreeClaimId: string | null = null;
+  let stage = "session_validation";
+  const startedAt = Date.now();
+
+  console.info("[ANALYZE] Request started");
 
   try {
     const session = await getServerSession(authOptions);
@@ -845,6 +849,9 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
+
+    stage = "resume_upload";
+    console.info("[ANALYZE] Session validated");
 
     const formData = await req.formData();
     const file = formData.get("resume");
@@ -879,6 +886,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    stage = "subscription_lookup";
+    console.info("[ANALYZE] Resume validated", {
+      sizeBytes: file.size,
+      elapsedMs: Date.now() - startedAt,
+    });
+
     const { data: subscriptions, error: subscriptionError } = await supabaseAdmin
       .from("subscriptions")
       .select("plan, status, current_period_end")
@@ -894,6 +907,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    console.info("[ANALYZE] Subscription lookup completed");
     const subscription = subscriptions?.[0];
     const plan = String(subscription?.plan ?? "").trim().toLowerCase();
     const status = String(subscription?.status ?? "").trim().toLowerCase();
@@ -910,6 +924,7 @@ export async function POST(req: NextRequest) {
       email === (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
 
     if (!isPro && !isAdmin) {
+      stage = "free_analysis_claim";
       const { data: claimed, error: claimError } = await supabaseAdmin.rpc(
         "claim_free_analysis_v2",
         { p_user_id: userId }
@@ -937,8 +952,14 @@ export async function POST(req: NextRequest) {
       claimedFreeClaimId = claimed;
     }
 
+    stage = "file_encoding";
     const arrayBuffer = await file.arrayBuffer();
     const base64 = Buffer.from(arrayBuffer).toString("base64");
+
+    stage = "openai_request";
+    console.info("[ANALYZE] OpenAI request started", {
+      elapsedMs: Date.now() - startedAt,
+    });
 
     const response = await openai.responses.create({
       model: "gpt-4.1",
@@ -985,6 +1006,12 @@ Return only the structured result required by the schema.
       },
 
       max_output_tokens: 10000,
+    });
+
+    stage = "openai_response";
+    console.info("[ANALYZE] OpenAI request completed", {
+      elapsedMs: Date.now() - startedAt,
+      responseStatus: response.status,
     });
 
     const outputText = response.output_text?.trim();
@@ -1037,6 +1064,11 @@ Return only the structured result required by the schema.
         : sanitizeProjects(data.projects);
 
     const jobMatches = sanitizeJobMatches(data.jobMatches);
+
+    stage = "response_serialization";
+    console.info("[ANALYZE] Preparing successful response", {
+      elapsedMs: Date.now() - startedAt,
+    });
 
     return NextResponse.json({
       success: true,
@@ -1125,7 +1157,11 @@ Return only the structured result required by the schema.
       }
     }
 
-    console.error("AI analysis error:", error);
+    console.error("[ANALYZE] Request failed", {
+      stage,
+      elapsedMs: Date.now() - startedAt,
+      error: error instanceof Error ? error.message : String(error),
+    });
 
     return NextResponse.json(
       {
