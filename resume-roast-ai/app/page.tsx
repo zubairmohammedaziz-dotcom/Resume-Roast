@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { signIn, useSession } from "next-auth/react";
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
@@ -8,8 +9,13 @@ import FeatureGrid from "../components/FeatureGrid";
 import Pricing from "../components/Pricing";
 import ProUpgradeModal from "../components/ProUpgradeModal";
 import Footer from "../components/Footer";
-import JobMatches from "../components/JobMatches";
-import TailorResume from "../components/TailorResume";
+const JobMatches = dynamic(() => import("../components/JobMatches"), {
+  loading: () => <div className="min-h-40 animate-pulse rounded-2xl bg-zinc-900/60" />,
+});
+
+const TailorResume = dynamic(() => import("../components/TailorResume"), {
+  loading: () => <div className="min-h-40 animate-pulse rounded-2xl bg-zinc-900/60" />,
+});
 import type { JobMatch, Report } from "../types/report";
 import { limitJobMatches } from "../lib/freeLimits";
 
@@ -302,10 +308,17 @@ async function handleAnalyze() {
     return;
   }
 
+  if (selectedFile.size > 4 * 1024 * 1024) {
+    setStatus("Your resume must be 4 MB or smaller. Please upload a smaller file.");
+    return;
+  }
+
   trackEvent("analysis_started", {
     file_type: selectedFile.name.split(".").pop()?.toLowerCase() || "unknown",
     file_size_kb: Math.round(selectedFile.size / 1024),
   });
+
+  const progressTimers: number[] = [];
 
   try {
     setIsLoading(true);
@@ -319,22 +332,34 @@ async function handleAnalyze() {
     const formData = new FormData();
     formData.append("resume", selectedFile);
 
-    window.setTimeout(() => {
+    progressTimers.push(window.setTimeout(() => {
       setAnalysisStage("extracting");
       setStatus("Extracting your experience and skills...");
-    }, 700);
+    }, 700));
 
-    window.setTimeout(() => {
+    progressTimers.push(window.setTimeout(() => {
       setAnalysisStage("evaluating");
       setStatus("Evaluating ATS and recruiter readiness...");
-    }, 1800);
+    }, 1800));
 
     const response = await fetch("/api/analyze", {
       method: "POST",
       body: formData,
     });
 
-    const data = await response.json();
+    const responseText = await response.text();
+    let data;
+
+    try {
+      data = responseText ? JSON.parse(responseText) : {};
+    } catch {
+      data = {
+        success: false,
+        message: response.status === 413
+          ? "Your resume is too large. Please upload a file under 4 MB."
+          : "The server returned an unreadable response. Please try again.",
+      };
+    }
 
     if (!response.ok || !data.success) {
       trackEvent("analysis_failed", {
@@ -511,6 +536,7 @@ async function handleAnalyze() {
     setAnalysisStage("idle");
     setStatus("Something went wrong. Please try again.");
   } finally {
+    progressTimers.forEach((timer) => window.clearTimeout(timer));
     setIsLoading(false);
   }
 }

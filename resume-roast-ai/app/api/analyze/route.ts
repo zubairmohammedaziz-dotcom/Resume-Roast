@@ -869,11 +869,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size > 4 * 1024 * 1024) {
       return NextResponse.json(
         {
           success: false,
-          message: "The resume must be smaller than 10 MB.",
+          message: "The resume must be 4 MB or smaller.",
         },
         { status: 413 }
       );

@@ -183,10 +183,11 @@ export default function Navbar() {
           {/* Mobile Hamburger */}
           <button
             type="button"
-            aria-label="Open navigation menu"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-controls="mobile-navigation"
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-700 text-white transition hover:border-orange-500 hover:text-orange-400 md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-700 text-white transition hover:border-orange-500 hover:text-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 md:hidden"
           >
             {mobileMenuOpen ? (
               <span className="text-xl leading-none">×</span>
@@ -199,8 +200,8 @@ export default function Navbar() {
 
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
-        <div className="border-t border-zinc-800 bg-black px-4 py-4 md:hidden">
-          <nav className="flex flex-col gap-2">
+        <div id="mobile-navigation" className="border-t border-zinc-800 bg-black px-4 py-4 md:hidden">
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
             <Link
               href="/"
               onClick={closeMobileMenu}

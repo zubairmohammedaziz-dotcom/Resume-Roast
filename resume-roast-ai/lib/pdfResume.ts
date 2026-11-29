@@ -1,4 +1,4 @@
-import jsPDF from "jspdf";
+import type { jsPDF as JsPDFDocument } from "jspdf";
 
 type PdfExperience = {
   jobTitle?: string;
@@ -134,7 +134,8 @@ function cleanStringArray(value?: string[]): string[] {
     .filter(Boolean);
 }
 
-export function downloadResumePdf(data: PdfResumeData) {
+export async function downloadResumePdf(data: PdfResumeData) {
+  const { default: jsPDF } = await import("jspdf");
   const normalizedData = normalizeResumeData(data);
 
   const profile = chooseLayoutProfile(normalizedData);
@@ -260,7 +261,7 @@ function chooseLayoutProfile(
 }
 
 function renderResume(
-  doc: jsPDF,
+  doc: JsPDFDocument,
   data: NormalizedResumeData,
   profile: LayoutProfile
 ) {
@@ -977,7 +978,7 @@ function renderResume(
 }
 
 function addPageFooters(
-  doc: jsPDF,
+  doc: JsPDFDocument,
   profile: LayoutProfile
 ) {
   const pageCount = doc.getNumberOfPages();

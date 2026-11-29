@@ -2,7 +2,7 @@ export default function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative isolate overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#090909] px-5 py-16 shadow-[0_36px_120px_rgba(0,0,0,0.48)] sm:px-8 md:px-12 md:py-24 lg:px-16"
+      className="relative isolate overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#090909] px-4 py-12 shadow-[0_36px_120px_rgba(0,0,0,0.48)] sm:px-8 sm:py-16 md:px-12 md:py-24 lg:px-16"
     >
       <div
         aria-hidden="true"
@@ -30,7 +30,7 @@ export default function Hero() {
 
           <h1
             id="hero-title"
-            className="mx-auto mt-8 max-w-6xl text-balance text-[2.65rem] font-semibold leading-[0.98] tracking-[-0.055em] text-white sm:text-6xl md:text-7xl lg:text-[5.1rem]"
+            className="mx-auto mt-6 max-w-6xl text-balance text-[clamp(2.1rem,8vw,2.65rem)] font-semibold leading-[1.04] sm:mt-8 sm:leading-[0.98] tracking-[-0.055em] text-white sm:text-6xl md:text-7xl lg:text-[5.1rem]"
           >
             Stop applying to hundreds of jobs.
             <span className="mt-2 block bg-gradient-to-r from-orange-300 via-orange-400 to-orange-500 bg-clip-text text-transparent">
