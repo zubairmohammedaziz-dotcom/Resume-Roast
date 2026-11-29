@@ -930,6 +930,7 @@ export default function Dashboard() {
                     <input
                       type="date"
                       value={application.interview_at ? application.interview_at.slice(0, 10) : ""}
+                      onClick={(event) => event.currentTarget.showPicker()}
                       onChange={(event) => void updateApplication(application.id, { interviewAt: event.target.value })}
                       className="mt-2 min-h-10 w-full rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
                     />
