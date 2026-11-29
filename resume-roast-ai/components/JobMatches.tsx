@@ -277,12 +277,22 @@ export default function JobMatches({ jobs }: Props) {
         const updated = storedJobs.filter((item) => getJobKey(item) !== key);
         window.localStorage.setItem("savedJobs", JSON.stringify(updated));
         setSavedJobs((current) => current.filter((item) => item !== key));
+        void fetch("/api/dashboard/data", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "job", job }),
+        }).catch((error) => console.error("Saved job sync failed:", error));
         setMessage("Opportunity removed from your saved jobs.");
         return;
       }
 
       window.localStorage.setItem("savedJobs", JSON.stringify([...storedJobs, job]));
       setSavedJobs((current) => [...current, key]);
+      void fetch("/api/dashboard/data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "job", job }),
+      }).catch((error) => console.error("Saved job sync failed:", error));
       setMessage("Opportunity saved to your career pipeline.");
     } catch {
       setMessage("Unable to update this opportunity.");

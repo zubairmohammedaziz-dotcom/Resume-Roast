@@ -54,6 +54,21 @@ type SavedJob = {
   match: number;
 };
 
+type Application = {
+  id: string;
+  job_data: {
+    company: string;
+    role: string;
+    location?: string;
+    url?: string;
+  };
+  status: "applied" | "assessment" | "interview" | "offered" | "rejected" | "withdrawn";
+  applied_at: string;
+  updated_at?: string;
+  interview_at: string | null;
+  notes: string;
+};
+
 type ActivityItem = {
   id: string;
   title: string;
@@ -67,31 +82,137 @@ export default function Dashboard() {
 
   const [reports, setReports] = useState<SavedReport[]>([]);
   const [savedJobs, setSavedJobs] = useState<SavedJob[]>([]);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [applicationCompany, setApplicationCompany] = useState("");
+  const [applicationRole, setApplicationRole] = useState("");
+  const [applicationLoading, setApplicationLoading] = useState(false);
+
   const [historyLoaded, setHistoryLoaded] = useState(false);
   const [planLoaded, setPlanLoaded] = useState(false);
   const [isPro, setIsPro] = useState(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    try {
-      const savedReports = safeParseArray<SavedReport>(
+    if (status === "loading") return;
+
+    let cancelled = false;
+
+    async function loadDashboardData() {
+      const localReports = safeParseArray<SavedReport>(
         localStorage.getItem("resumeReports")
       );
-
-      const jobs = safeParseArray<SavedJob>(
+      const localJobs = safeParseArray<SavedJob>(
         localStorage.getItem("savedJobs")
       );
 
-      setReports(savedReports);
-      setSavedJobs(jobs);
-    } catch (error) {
-      console.error("Unable to load dashboard history:", error);
-      setReports([]);
-      setSavedJobs([]);
-    } finally {
-      setHistoryLoaded(true);
+      setReports(localReports);
+      setSavedJobs(localJobs);
+
+      if (status !== "authenticated") {
+        setHistoryLoaded(true);
+        return;
+      }
+
+      try {
+        const loadCloudData = async () => {
+          const response = await fetch("/api/dashboard/data", {
+            cache: "no-store",
+          });
+          if (!response.ok) throw new Error("Dashboard data request failed.");
+          return response.json();
+        };
+
+        let cloudData = await loadCloudData();
+        const cloudReports: SavedReport[] = cloudData.reports || [];
+        const cloudJobs: SavedJob[] = cloudData.savedJobs || [];
+
+        const cloudReportIds = new Set(cloudReports.map((item) => item.id));
+        const jobKey = (job: SavedJob) =>
+          job.url || `${job.company || "company"}-${job.role || "role"}-${job.location || "location"}`;
+        const cloudJobKeys = new Set(cloudJobs.map(jobKey));
+
+        const reportsToMigrate = localReports.filter(
+          (item) => !cloudReportIds.has(item.id)
+        );
+        const jobsToMigrate = localJobs.filter(
+          (item) => !cloudJobKeys.has(jobKey(item))
+        );
+
+        await Promise.all([
+          ...reportsToMigrate.map((item) =>
+            fetch("/api/dashboard/data", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                type: "report",
+                id: item.id,
+                resumeName: item.resumeName,
+                report: item.report,
+                createdAt: item.createdAt,
+              }),
+            })
+          ),
+          ...jobsToMigrate.map((job) =>
+            fetch("/api/dashboard/data", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ type: "job", job }),
+            })
+          ),
+        ]);
+
+        if (reportsToMigrate.length || jobsToMigrate.length) {
+          cloudData = await loadCloudData();
+        }
+
+        if (!cancelled) {
+          setReports(cloudData.reports || []);
+          setSavedJobs(cloudData.savedJobs || []);
+        }
+      } catch (error) {
+        console.error("Unable to sync dashboard history:", error);
+        if (!cancelled) {
+          setReports(localReports);
+          setSavedJobs(localJobs);
+        }
+      } finally {
+        if (!cancelled) setHistoryLoaded(true);
+      }
     }
-  }, []);
+
+    void loadDashboardData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [status]);
+
+  useEffect(() => {
+    if (status !== "authenticated") {
+      setApplications([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadApplications() {
+      try {
+        const response = await fetch("/api/dashboard/applications", {
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("Unable to load applications.");
+        const data = await response.json();
+        if (!cancelled) setApplications(data.applications || []);
+      } catch (error) {
+        console.error("Application tracker load failed:", error);
+      }
+    }
+
+    void loadApplications();
+    return () => {
+      cancelled = true;
+    };
+  }, [status]);
 
   useEffect(() => {
     if (status === "loading") {
@@ -307,6 +428,11 @@ export default function Dashboard() {
     );
 
     setReports(updatedReports);
+    void fetch("/api/dashboard/data", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "report", id: item.id }),
+    }).catch((error) => console.error("Report delete sync failed:", error));
     setMessage("Resume report deleted.");
   }
 
@@ -334,7 +460,83 @@ export default function Dashboard() {
     );
 
     setSavedJobs(updatedJobs);
+    void fetch("/api/dashboard/data", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "job", job: jobToDelete }),
+    }).catch((error) => console.error("Saved job delete sync failed:", error));
     setMessage("Saved opportunity removed.");
+  }
+
+  async function addApplication(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!applicationCompany.trim() || !applicationRole.trim()) return;
+
+    setApplicationLoading(true);
+    try {
+      const response = await fetch("/api/dashboard/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          job: {
+            company: applicationCompany.trim(),
+            role: applicationRole.trim(),
+          },
+          status: "applied",
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to add application.");
+
+      setApplications((current) => [data.application, ...current]);
+      setApplicationCompany("");
+      setApplicationRole("");
+      setMessage("Application added to your tracker.");
+    } catch (error) {
+      console.error("Application creation failed:", error);
+      setMessage("Unable to add application. Please try again.");
+    } finally {
+      setApplicationLoading(false);
+    }
+  }
+
+  async function updateApplication(id: string, updates: Record<string, string>) {
+    try {
+      const response = await fetch("/api/dashboard/applications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, ...updates }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to update application.");
+
+      setApplications((current) =>
+        current.map((item) => item.id === id ? data.application : item)
+      );
+      setMessage("Application progress updated.");
+    } catch (error) {
+      console.error("Application update failed:", error);
+      setMessage("Unable to update application.");
+    }
+  }
+
+  async function deleteApplication(id: string) {
+    if (!window.confirm("Delete this application from your tracker?")) return;
+
+    try {
+      const response = await fetch("/api/dashboard/applications", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (!response.ok) throw new Error("Unable to delete application.");
+
+      setApplications((current) => current.filter((item) => item.id !== id));
+      setMessage("Application removed.");
+    } catch (error) {
+      console.error("Application deletion failed:", error);
+      setMessage("Unable to delete application.");
+    }
   }
 
   function openReport(item: SavedReport) {
@@ -638,6 +840,121 @@ export default function Dashboard() {
               jobCount={dashboardStats.jobCount}
             />
           </aside>
+        </section>
+
+        <section id="application-tracker" className="mt-12 scroll-mt-24">
+          <SectionHeading
+            id="application-tracker-title"
+            eyebrow="Career pipeline"
+            title="Application tracker"
+            description="Track the roles you've applied for and manage every next step."
+            count={applications.length}
+          />
+
+          <form onSubmit={addApplication} className="mt-5 grid gap-3 rounded-2xl border border-white/[0.08] bg-[#0b0b0b] p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <label className="block text-xs text-zinc-400">
+              Company
+              <input
+                value={applicationCompany}
+                onChange={(event) => setApplicationCompany(event.target.value)}
+                placeholder="e.g. Google"
+                required
+                className="mt-2 min-h-11 w-full rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
+              />
+            </label>
+            <label className="block text-xs text-zinc-400">
+              Job title
+              <input
+                value={applicationRole}
+                onChange={(event) => setApplicationRole(event.target.value)}
+                placeholder="e.g. Marketing Manager"
+                required
+                className="mt-2 min-h-11 w-full rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={applicationLoading}
+              className="min-h-11 rounded-xl bg-orange-500 px-5 text-sm font-bold text-black transition hover:bg-orange-400 disabled:opacity-50"
+            >
+              {applicationLoading ? "Adding..." : "Add application"}
+            </button>
+          </form>
+
+          {applications.length === 0 ? (
+            <div className="mt-4 rounded-2xl border border-white/[0.08] bg-[#0b0b0b] p-6 text-center">
+              <BriefcaseBusiness className="mx-auto h-6 w-6 text-orange-400" />
+              <p className="mt-3 text-sm font-semibold text-white">No applications tracked yet</p>
+              <p className="mt-1 text-xs text-zinc-500">Add a role above after you apply. Your progress will be saved to your account.</p>
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              {applications.map((application) => (
+                <article key={application.id} className="rounded-2xl border border-white/[0.08] bg-[#0b0b0b] p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-white">{application.job_data.role}</h3>
+                      <p className="mt-1 text-sm text-zinc-400">{application.job_data.company}</p>
+                      <p className="mt-1 text-xs text-zinc-600">
+                        Applied {formatDate(application.applied_at)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void deleteApplication(application.id)}
+                      className="rounded-lg p-2 text-zinc-600 transition hover:bg-red-500/10 hover:text-red-400"
+                      aria-label="Delete application"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <label className="mt-4 block text-xs text-zinc-500">
+                    Application status
+                    <select
+                      value={application.status}
+                      onChange={(event) => void updateApplication(application.id, { status: event.target.value })}
+                      className="mt-2 min-h-10 w-full rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
+                    >
+                      <option value="applied">Applied</option>
+                      <option value="assessment">Assessment</option>
+                      <option value="interview">Interview</option>
+                      <option value="offered">Offered</option>
+                      <option value="rejected">Rejected</option>
+                      <option value="withdrawn">Withdrawn</option>
+                    </select>
+                  </label>
+
+                  <label className="mt-3 block text-xs text-zinc-500">
+                    Interview date
+                    <input
+                      type="date"
+                      value={application.interview_at ? application.interview_at.slice(0, 10) : ""}
+                      onClick={(event) => event.currentTarget.showPicker()}
+                      onChange={(event) => void updateApplication(application.id, { interviewAt: event.target.value })}
+                      className="mt-2 min-h-10 w-full rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </label>
+
+                  <label className="mt-3 block text-xs text-zinc-500">
+                    Notes
+                    <textarea
+                      key={`${application.id}-${application.updated_at || application.notes}`}
+                      defaultValue={application.notes || ""}
+                      onBlur={(event) => {
+                        if (event.target.value !== (application.notes || "")) {
+                          void updateApplication(application.id, { notes: event.target.value });
+                        }
+                      }}
+                      rows={2}
+                      placeholder="Recruiter contact, interview feedback, next steps..."
+                      className="mt-2 w-full rounded-xl border border-white/10 bg-black px-3 py-2 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </label>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section

@@ -404,6 +404,7 @@ async function handleAnalyze() {
   }
 }
 
+
   function saveReport(reportData: Report, resumeName: string) {
     try {
       const savedReports = JSON.parse(
@@ -420,6 +421,17 @@ async function handleAnalyze() {
       localStorage.setItem(
         "resumeReports",
         JSON.stringify([newSavedReport, ...savedReports])
+      );
+
+      void fetch("/api/dashboard/data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "report",
+          ...newSavedReport,
+        }),
+      }).catch((error) =>
+        console.error("Resume report cloud sync failed:", error)
       );
     } catch (error) {
       console.error("Unable to save report locally:", error);
