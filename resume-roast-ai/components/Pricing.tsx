@@ -738,7 +738,7 @@ export default function Pricing({ checkoutOnly = false }: { checkoutOnly?: boole
 
                   <div className="mt-7 flex flex-wrap items-end gap-2">
                     {isProPlan && !isPro && (
-                      <span className="pb-1.5 text-lg font-semibold text-zinc-500 line-through">
+                      <span className="pb-1.5 text-2xl font-extrabold text-zinc-300 decoration-2 line-through sm:text-3xl">
                         ₹1,299
                       </span>
                     )}
