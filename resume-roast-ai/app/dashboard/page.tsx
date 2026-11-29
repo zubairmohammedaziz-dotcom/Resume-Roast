@@ -558,8 +558,8 @@ export default function Dashboard() {
         planLoaded={planLoaded}
       />
 
-      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <section className="relative overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#0b0b0b] px-5 py-8 shadow-[0_30px_100px_rgba(0,0,0,0.4)] sm:px-8 lg:px-10 lg:py-10">
+      <div className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-12">
+        <section className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0b0b0b] px-4 py-6 shadow-[0_30px_100px_rgba(0,0,0,0.4)] sm:rounded-[2rem] sm:px-8 sm:py-8 lg:px-10 lg:py-10">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute right-[-100px] top-[-140px] h-[360px] w-[360px] rounded-full bg-orange-500/[0.1] blur-[120px]"
@@ -576,7 +576,7 @@ export default function Dashboard() {
                 <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/[0.07] px-3 py-1.5">
                   <Sparkles className="h-3.5 w-3.5 text-orange-400" />
 
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-orange-300">
+                  <span className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-300">
                     OffernHire Career Dashboard
                   </span>
                 </div>
@@ -584,11 +584,11 @@ export default function Dashboard() {
                 {planLoaded && <PlanBadge isPro={isPro} />}
               </div>
 
-              <h1 className="mt-5 max-w-3xl text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
+              <h1 className="mt-5 max-w-3xl text-2xl font-semibold tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
                 Welcome back, {firstName}.
               </h1>
 
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-500 sm:text-base">
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-300 sm:text-base">
                 Track your resume progress, revisit saved
                 opportunities and take the next best step in your
                 job search.
@@ -597,7 +597,7 @@ export default function Dashboard() {
 
             <Link
               href="/#resume-analyzer"
-              className="group inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-black transition hover:bg-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black lg:self-auto"
+              className="group inline-flex min-h-12 w-full items-center justify-center gap-2 self-stretch rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-black transition hover:bg-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto sm:self-start lg:self-auto"
             >
               Analyze another resume
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -787,7 +787,7 @@ export default function Dashboard() {
                     Your progress starts here
                   </p>
 
-                  <p className="mt-2 text-xs leading-5 text-zinc-600">
+                  <p className="mt-2 text-xs leading-5 text-zinc-400">
                     Complete an analysis to begin building your
                     activity timeline.
                   </p>
@@ -818,11 +818,11 @@ export default function Dashboard() {
                           {activity.title}
                         </span>
 
-                        <span className="mt-1 block text-xs text-zinc-600">
+                        <span className="mt-1 block text-xs text-zinc-400">
                           {activity.description}
                         </span>
 
-                        <span className="mt-1 block text-[10px] text-zinc-700">
+                        <span className="mt-1 block text-xs text-zinc-400">
                           {formatDate(activity.createdAt)}
                         </span>
                       </span>
@@ -885,7 +885,7 @@ export default function Dashboard() {
             <div className="mt-4 rounded-2xl border border-white/[0.08] bg-[#0b0b0b] p-6 text-center">
               <BriefcaseBusiness className="mx-auto h-6 w-6 text-orange-400" />
               <p className="mt-3 text-sm font-semibold text-white">No applications tracked yet</p>
-              <p className="mt-1 text-xs text-zinc-500">Add a role above after you apply. Your progress will be saved to your account.</p>
+              <p className="mt-1 text-xs text-zinc-300">Add a role above after you apply. Your progress will be saved to your account.</p>
             </div>
           ) : (
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -895,21 +895,21 @@ export default function Dashboard() {
                     <div className="min-w-0">
                       <h3 className="font-semibold text-white">{application.job_data.role}</h3>
                       <p className="mt-1 text-sm text-zinc-400">{application.job_data.company}</p>
-                      <p className="mt-1 text-xs text-zinc-600">
+                      <p className="mt-1 text-xs text-zinc-400">
                         Applied {formatDate(application.applied_at)}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => void deleteApplication(application.id)}
-                      className="rounded-lg p-2 text-zinc-600 transition hover:bg-red-500/10 hover:text-red-400"
+                      className="rounded-lg p-2 text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400"
                       aria-label="Delete application"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
 
-                  <label className="mt-4 block text-xs text-zinc-500">
+                  <label className="mt-4 block text-xs text-zinc-300">
                     Application status
                     <select
                       value={application.status}
@@ -925,7 +925,7 @@ export default function Dashboard() {
                     </select>
                   </label>
 
-                  <label className="mt-3 block text-xs text-zinc-500">
+                  <label className="mt-3 block text-xs text-zinc-300">
                     Interview date
                     <input
                       type="date"
@@ -936,7 +936,7 @@ export default function Dashboard() {
                     />
                   </label>
 
-                  <label className="mt-3 block text-xs text-zinc-500">
+                  <label className="mt-3 block text-xs text-zinc-300">
                     Notes
                     <textarea
                       key={`${application.id}-${application.updated_at || application.notes}`}
@@ -996,7 +996,7 @@ export default function Dashboard() {
         <div className="mt-12 flex justify-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-500 transition hover:text-white"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-300 transition hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
             Return to OffernHire
@@ -1036,7 +1036,7 @@ function DashboardHeader({
               OffernHire
             </span>
 
-            <span className="block text-[10px] text-zinc-600">
+            <span className="block text-xs text-zinc-400">
               Your AI Career Copilot
             </span>
           </span>
@@ -1056,7 +1056,7 @@ function DashboardHeader({
 
           {!loadingSession && (
             <div className="hidden items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-2 md:flex">
-              <UserRound className="h-4 w-4 text-zinc-600" />
+              <UserRound className="h-4 w-4 text-zinc-400" />
 
               <div className="max-w-[180px]">
                 <div className="flex items-center gap-2">
@@ -1070,7 +1070,7 @@ function DashboardHeader({
                 </div>
 
                 {userEmail && (
-                  <p className="truncate text-[10px] text-zinc-700">
+                  <p className="truncate text-xs text-zinc-400">
                     {userEmail}
                   </p>
                 )}
@@ -1114,7 +1114,7 @@ function RecommendedAction({
           </span>
 
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-orange-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.17em] text-orange-400">
               Recommended next step
             </p>
 
@@ -1122,7 +1122,7 @@ function RecommendedAction({
               {title}
             </h2>
 
-            <p className="mt-1 max-w-xl text-sm leading-6 text-zinc-500">
+            <p className="mt-1 max-w-xl text-sm leading-6 text-zinc-300">
               {description}
             </p>
           </div>
@@ -1171,7 +1171,7 @@ function SubscriptionCard({
         </span>
 
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-zinc-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.17em] text-zinc-400">
             Subscription
           </p>
 
@@ -1183,7 +1183,7 @@ function SubscriptionCard({
                 : "OffernHire Free plan"}
           </p>
 
-          <p className="mt-1 text-xs leading-5 text-zinc-600">
+          <p className="mt-1 text-xs leading-5 text-zinc-400">
             {!planLoaded
               ? "Your plan details will appear shortly."
               : isPro
@@ -1209,7 +1209,7 @@ function SubscriptionCard({
 function PlanBadge({ isPro }: { isPro: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] ${
         isPro
           ? "border-emerald-500/25 bg-emerald-500/[0.08] text-emerald-300"
           : "border-white/[0.1] bg-white/[0.04] text-zinc-400"
@@ -1247,14 +1247,14 @@ function QuickAction({
           {icon}
         </span>
 
-        <ArrowRight className="h-4 w-4 text-zinc-700 transition group-hover:translate-x-0.5 group-hover:text-orange-400" />
+        <ArrowRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-orange-400" />
       </div>
 
       <h2 className="mt-4 text-sm font-semibold text-white">
         {title}
       </h2>
 
-      <p className="mt-1 text-xs leading-5 text-zinc-600">
+      <p className="mt-1 text-xs leading-5 text-zinc-400">
         {description}
       </p>
     </Link>
@@ -1275,7 +1275,7 @@ function DashboardMetric({
   return (
     <article className="rounded-2xl border border-white/[0.08] bg-[#0b0b0b] p-5">
       <div className="flex items-start justify-between gap-4">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-700">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">
           {label}
         </p>
 
@@ -1288,7 +1288,7 @@ function DashboardMetric({
         {value}
       </p>
 
-      <p className="mt-2 text-xs text-zinc-600">
+      <p className="mt-2 text-xs text-zinc-400">
         {description}
       </p>
     </article>
@@ -1321,7 +1321,7 @@ function ReportCard({
               {item.resumeName || "Resume analysis"}
             </h3>
 
-            <p className="mt-2 flex items-center gap-2 text-xs text-zinc-600">
+            <p className="mt-2 flex items-center gap-2 text-xs text-zinc-400">
               <CalendarDays className="h-3.5 w-3.5" />
               {formatDate(item.createdAt)}
             </p>
@@ -1390,7 +1390,7 @@ function JobCard({
           <CompanyMark company={job.company} />
 
           <div className="min-w-0">
-            <p className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
+            <p className="truncate text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">
               {job.company || "Company unavailable"}
             </p>
 
@@ -1443,7 +1443,7 @@ function JobCard({
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </a>
         ) : (
-          <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/[0.08] px-4 py-2.5 text-sm text-zinc-600">
+          <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/[0.08] px-4 py-2.5 text-sm text-zinc-400">
             <CircleAlert className="h-4 w-4" />
             Link unavailable
           </span>
@@ -1479,7 +1479,7 @@ function CareerProgress({
 
   return (
     <section className="mt-4 rounded-[1.4rem] border border-white/[0.08] bg-[#0b0b0b] p-5 sm:p-6">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-orange-400">
+      <p className="text-xs font-semibold uppercase tracking-[0.17em] text-orange-400">
         Career progress
       </p>
 
@@ -1500,7 +1500,7 @@ function CareerProgress({
         />
       </div>
 
-      <p className="mt-5 text-[10px] leading-5 text-zinc-700">
+      <p className="mt-5 text-xs leading-5 text-zinc-400">
         Progress is calculated only from your saved resume
         reports and opportunities.
       </p>
@@ -1518,7 +1518,7 @@ function ProgressBar({
   return (
     <div>
       <div className="flex items-center justify-between gap-4 text-xs">
-        <span className="text-zinc-500">{label}</span>
+        <span className="text-zinc-300">{label}</span>
 
         <span className="font-semibold text-zinc-300">
           {Math.round(value)}%
@@ -1551,7 +1551,7 @@ function SectionHeading({
   return (
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-orange-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-400">
           {eyebrow}
         </p>
 
@@ -1562,7 +1562,7 @@ function SectionHeading({
           {title}
         </h2>
 
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-600">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
           {description}
         </p>
       </div>
@@ -1597,7 +1597,7 @@ function EmptyState({
         {title}
       </h3>
 
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-600">
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-400">
         {description}
       </p>
 
@@ -1636,7 +1636,7 @@ function ScoreBadge({
   value: string;
 }) {
   return (
-    <span className="rounded-lg border border-white/[0.08] bg-black/25 px-3 py-1.5 text-xs text-zinc-500">
+    <span className="rounded-lg border border-white/[0.08] bg-black/25 px-3 py-1.5 text-xs text-zinc-300">
       {label}:{" "}
       <strong className="font-semibold text-zinc-300">
         {value}
@@ -1653,7 +1653,7 @@ function MetadataBadge({
   label: string;
 }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black/25 px-3 py-1.5 text-xs text-zinc-500">
+    <span className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black/25 px-3 py-1.5 text-xs text-zinc-300">
       {icon}
       {label}
     </span>

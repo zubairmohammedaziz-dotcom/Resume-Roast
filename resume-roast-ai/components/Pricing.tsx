@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
 import {
   ArrowRight,
   Check,
@@ -280,13 +281,22 @@ function loadRazorpayScript(): Promise<boolean> {
   });
 }
 
-export default function Pricing() {
+export default function Pricing({ checkoutOnly = false }: { checkoutOnly?: boolean }) {
+  const { status: authStatus } = useSession();
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const [isPro, setIsPro] = useState(false);
   const [planLoading, setPlanLoading] = useState(true);
 
   useEffect(() => {
+    if (authStatus !== "authenticated") {
+      setPlanLoading(false);
+      if (authStatus === "unauthenticated") {
+        setIsPro(false);
+      }
+      return;
+    }
+
     let cancelled = false;
 
     function updateFromLocalStorage() {
@@ -398,8 +408,9 @@ export default function Pricing() {
         "focus",
         handlePlanUpdate
       );
+
     };
-  }, []);
+  }, [authStatus]);
 
   function scrollToAnalyzer() {
     document
@@ -550,6 +561,28 @@ export default function Pricing() {
       setCheckoutError(message);
       setCheckoutLoading(false);
     }
+  }
+
+  useEffect(() => {
+    function handleCheckoutRequest() {
+      void handleProClick();
+    }
+
+    window.addEventListener(
+      "offernhire-open-pro-checkout",
+      handleCheckoutRequest
+    );
+
+    return () => {
+      window.removeEventListener(
+        "offernhire-open-pro-checkout",
+        handleCheckoutRequest
+      );
+    };
+  }, [checkoutLoading, isPro]);
+
+  if (checkoutOnly) {
+    return null;
   }
 
   return (
@@ -703,7 +736,13 @@ export default function Pricing() {
                     {plan.description}
                   </p>
 
-                  <div className="mt-7 flex items-end gap-2">
+                  <div className="mt-7 flex flex-wrap items-end gap-2">
+                    {isProPlan && !isPro && (
+                      <span className="pb-1.5 text-lg font-semibold text-zinc-500 line-through">
+                        ₹1,299
+                      </span>
+                    )}
+
                     <span className="text-5xl font-black tracking-tight text-white">
                       {plan.price}
                     </span>
