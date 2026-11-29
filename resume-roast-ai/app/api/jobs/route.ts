@@ -679,8 +679,21 @@ function rankJob(job: NormalizedJob, profile: SearchProfile): RankedJob {
     .sort((a, b) => b.score - a.score);
 
   const bestRole = roleScores[0] || { role: profile.primaryRole, score: 0 };
-  const skillMatches = profile.supportedSkills.filter((skill) =>
-    containsFlexiblePhrase(combined, skill),
+  const titleSkillMatches = profile.supportedSkills.filter((skill) =>
+    containsFlexiblePhrase(roleText, skill),
+  );
+  const descriptionSkillMatches = profile.supportedSkills.filter(
+    (skill) =>
+      !titleSkillMatches.includes(skill) &&
+      containsFlexiblePhrase(descriptionText, skill),
+  );
+  const skillMatches = [
+    ...titleSkillMatches,
+    ...descriptionSkillMatches,
+  ];
+  const skillScore = Math.min(
+    24,
+    titleSkillMatches.length * 6 + descriptionSkillMatches.length * 3,
   );
   const industryMatches = profile.supportedIndustries.filter((industry) =>
     containsFlexiblePhrase(combined, industry),
@@ -688,13 +701,12 @@ function rankJob(job: NormalizedJob, profile: SearchProfile): RankedJob {
 
   let score = 18;
   score += Math.round(bestRole.score * 38);
-  score += Math.min(24, skillMatches.length * 4);
+  score += skillScore;
   score += Math.min(8, industryMatches.length * 4);
   score += calculateLocationFit(job.location, profile.preferredLocations);
   score += calculateWorkModeFit(job.workMode, profile.workModes);
   score += calculateEmploymentFit(job.employmentType, profile.employmentTypes);
   score += calculateFreshness(job.postedAt);
-  score += job.salaryMin !== null || job.salaryMax !== null ? 3 : 0;
   score -= calculateSeniorityPenalty(
     job.role,
     profile.candidateLevel,
@@ -817,16 +829,68 @@ function diversifyResults(jobs: RankedJob[], maximum: number): RankedJob[] {
 
 function dedupeJobs(jobs: NormalizedJob[]): NormalizedJob[] {
   const ids = new Set<string>();
-  const fingerprints = new Set<string>();
   const output: NormalizedJob[] = [];
 
+  const normalizeCompany = (value: string): string =>
+    normalizeForMatch(value)
+      .replace(/\b(private limited|pvt ltd|limited|ltd|incorporated|inc|llp|llc)\b/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const normalizeTitle = (value: string): string =>
+    normalizeForMatch(value)
+      .replace(/\bsr\b/g, "senior")
+      .replace(/\bjr\b/g, "junior")
+      .replace(/\s+/g, " ")
+      .trim();
+
   for (const job of jobs) {
-    const fingerprint = [job.role, job.company, job.location]
-      .map(normalizeForMatch)
-      .join("|");
-    if (!job.url || ids.has(job.id) || fingerprints.has(fingerprint)) continue;
+    if (!job.url || ids.has(job.id)) continue;
+
+    const company = normalizeCompany(job.company);
+    const title = normalizeTitle(job.role);
+    const location = normalizeForMatch(normalizeIndiaLocation(job.location));
+
+    const isDuplicate = output.some((existing) => {
+      if (
+        existing.source === job.source ||
+        !company ||
+        !title ||
+        !location ||
+        location === "india"
+      ) {
+        return false;
+      }
+
+      const existingCompany = normalizeCompany(existing.company);
+      const existingTitle = normalizeTitle(existing.role);
+      const existingLocation = normalizeForMatch(
+        normalizeIndiaLocation(existing.location),
+      );
+
+      if (
+        !existingCompany ||
+        !existingTitle ||
+        !existingLocation ||
+        existingLocation === "india"
+      ) {
+        return false;
+      }
+
+      const sameCompany =
+        existingCompany === company ||
+        tokenSimilarity(existingCompany, company) >= 0.9;
+
+      return (
+        sameCompany &&
+        tokenSimilarity(existingTitle, title) >= 0.85 &&
+        tokenSimilarity(existingLocation, location) >= 0.75
+      );
+    });
+
+    if (isDuplicate) continue;
+
     ids.add(job.id);
-    fingerprints.add(fingerprint);
     output.push(job);
   }
 
@@ -889,15 +953,28 @@ function calculateSeniorityPenalty(
 
 function calculateLocationFit(location: string, preferred: string[]): number {
   const normalized = normalizeForMatch(location);
-  if (containsAny(normalized, ["remote", "work from home", "wfh"])) return 8;
+
+  if (containsAny(normalized, ["remote", "work from home", "wfh"])) {
+    return 8;
+  }
+
+  const preferredLocations = preferred
+    .map((value) => normalizeForMatch(normalizeIndiaLocation(value)))
+    .filter((value) => value && value !== "india");
+
   if (
-    preferred.some((value) =>
-      hasMeaningfulOverlap(normalized, normalizeForMatch(value)),
+    preferredLocations.some((value) =>
+      hasMeaningfulOverlap(normalized, value),
     )
-  )
+  ) {
     return 10;
-  if (containsPhrase(normalized, "india")) return 5;
-  return 1;
+  }
+
+  if (containsPhrase(normalized, "india")) {
+    return 3;
+  }
+
+  return 0;
 }
 
 function calculateWorkModeFit(mode: WorkMode, preferred: WorkMode[]): number {
