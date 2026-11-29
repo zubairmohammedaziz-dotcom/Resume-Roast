@@ -1040,6 +1040,7 @@ Return only the structured result required by the schema.
 
     return NextResponse.json({
       success: true,
+      showUpgradePrompt: !isPro && !isAdmin,
       message: "Resume analyzed successfully!",
       fileName: file.name,
 

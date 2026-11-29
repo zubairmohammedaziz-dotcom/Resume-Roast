@@ -6,6 +6,7 @@ import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import FeatureGrid from "../components/FeatureGrid";
 import Pricing from "../components/Pricing";
+import ProUpgradeModal from "../components/ProUpgradeModal";
 import Footer from "../components/Footer";
 import JobMatches from "../components/JobMatches";
 import TailorResume from "../components/TailorResume";
@@ -99,6 +100,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("overview");
   const [analysisStage, setAnalysisStage] =
     useState<AnalysisStage>("idle");
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 
   useEffect(() => {
     function openTailorWorkspace() {
@@ -249,6 +251,12 @@ async function handleAnalyze() {
         return;
       }
 
+      if (data.code === "FREE_ANALYSIS_USED") {
+        setUpgradeModalOpen(true);
+        setStatus(data.message || "Upgrade to Pro for unlimited analyses.");
+        return;
+      }
+
       setStatus(data.message || "Resume analysis failed.");
       return;
     }
@@ -390,6 +398,10 @@ async function handleAnalyze() {
       hiring_probability: reportData.hiringProbability,
       job_matches_count: reportData.jobMatches.length,
     });
+
+    if (data.showUpgradePrompt === true) {
+      setUpgradeModalOpen(true);
+    }
   } catch (error) {
     console.error("Resume analysis error:", error);
 
@@ -519,6 +531,11 @@ async function handleAnalyze() {
           <Pricing />
           <Footer />
         </div>
+
+        <ProUpgradeModal
+          open={upgradeModalOpen}
+          onClose={() => setUpgradeModalOpen(false)}
+        />
       </main>
     );
   }
@@ -595,6 +612,13 @@ async function handleAnalyze() {
           </div>
         </section>
       </div>
+
+      <Pricing checkoutOnly />
+
+      <ProUpgradeModal
+        open={upgradeModalOpen}
+        onClose={() => setUpgradeModalOpen(false)}
+      />
     </main>
   );
 }
@@ -622,7 +646,7 @@ function UploadWorkspace({
       className="mx-auto mt-20 max-w-6xl overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#0b0b0b] shadow-[0_28px_90px_rgba(0,0,0,0.35)]"
     >
       <div className="grid lg:grid-cols-[0.85fr_1.15fr]">
-        <div className="relative overflow-hidden border-b border-white/[0.08] p-8 lg:border-b-0 lg:border-r lg:p-12">
+        <div className="relative overflow-hidden border-b border-white/[0.08] p-5 sm:p-8 lg:border-b-0 lg:border-r lg:p-12">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.13),transparent_46%)]" />
 
           <div className="relative">
@@ -630,7 +654,7 @@ function UploadWorkspace({
               Resume intelligence
             </p>
 
-            <h2 className="mt-5 max-w-lg text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-white md:text-5xl">
+            <h2 className="mt-5 max-w-lg text-3xl font-semibold leading-[1.1] tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
               Build an application recruiters understand.
             </h2>
 
@@ -814,7 +838,7 @@ function WorkspaceTopbar({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <StatusBadge label="Analysis complete" />
 
         <button
