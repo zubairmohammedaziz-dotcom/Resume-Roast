@@ -110,7 +110,10 @@ export default function Home() {
 
   // Pro-only automatic retrieval of the latest saved resume for job matching.
   useEffect(() => {
-    if (authStatus === "loading") return;
+    if (authStatus === "loading") {
+    setStatus("Checking your sign-in session. Please wait a moment and try again.");
+    return;
+  }
 
     const params = new URLSearchParams(window.location.search);
     if (params.get("action") !== "find-jobs") return;
@@ -534,7 +537,11 @@ async function handleAnalyze() {
     });
 
     setAnalysisStage("idle");
-    setStatus("Something went wrong. Please try again.");
+    const errorMessage =
+      error instanceof Error ? error.message : String(error);
+
+    console.error("Analyze failure details:", errorMessage);
+    setStatus(`Analysis failed: ${errorMessage || "Network error. Please try again."}`);
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));
     setIsLoading(false);
