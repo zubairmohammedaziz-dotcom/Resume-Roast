@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import openai from "../../../lib/openai";
+import { fetchGreenhouseJobs } from "../../../lib/jobs/providers/greenhouse";
+import { GREENHOUSE_BOARDS } from "../../../lib/jobs/providers/greenhouse-directory";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -39,7 +41,7 @@ type NormalizedJob = {
   salaryMax: number | null;
   salaryIsPredicted: boolean;
   description: string;
-  source: "Adzuna" | "Jooble";
+  source: "Adzuna" | "Jooble" | "Greenhouse";
   url: string;
   postedAt: string;
   employmentType: string;
@@ -134,13 +136,14 @@ export async function POST(req: NextRequest) {
     const adzunaConfigured =
       Boolean(process.env.ADZUNA_APP_ID) && Boolean(process.env.ADZUNA_APP_KEY);
     const joobleConfigured = Boolean(process.env.JOOBLE_API_KEY);
+    const greenhouseConfigured = GREENHOUSE_BOARDS.length > 0;
 
-    if (!adzunaConfigured && !joobleConfigured) {
+    if (!adzunaConfigured && !joobleConfigured && !greenhouseConfigured) {
       return NextResponse.json(
         {
           success: false,
           message:
-            "No job provider is configured. Add Adzuna credentials or JOOBLE_API_KEY.",
+            "No job provider is configured. Add Adzuna credentials, JOOBLE_API_KEY, or verified employer boards.",
         },
         { status: 500 },
       );
@@ -159,12 +162,25 @@ export async function POST(req: NextRequest) {
     const profile = await createSearchProfile(reportText);
     const plans = buildSearchPlans(profile, report);
 
-    const [adzunaJobs, joobleJobs] = await Promise.all([
-      fetchAdzunaJobs(plans),
-      fetchJoobleJobs(plans),
+    const [adzunaJobs, joobleJobs, greenhouseJobs] = await Promise.all([
+      adzunaConfigured ? fetchAdzunaJobs(plans) : Promise.resolve([]),
+      joobleConfigured ? fetchJoobleJobs(plans) : Promise.resolve([]),
+      greenhouseConfigured
+        ? fetchGreenhouseJobs(GREENHOUSE_BOARDS, plans)
+        : Promise.resolve([]),
     ]);
 
-    const liveJobs = dedupeJobs([...adzunaJobs, ...joobleJobs]);
+    const normalizedGreenhouseJobs: NormalizedJob[] =
+      greenhouseJobs.map((job) => ({
+        ...job,
+        source: "Greenhouse",
+      }));
+
+    const liveJobs = dedupeJobs([
+      ...adzunaJobs,
+      ...joobleJobs,
+      ...normalizedGreenhouseJobs,
+    ]);
 
     if (liveJobs.length === 0) {
       return NextResponse.json(
@@ -712,6 +728,11 @@ function rankJob(job: NormalizedJob, profile: SearchProfile): RankedJob {
     profile.candidateLevel,
     profile.excludedSeniorities,
   );
+  score += calculateExperienceFit(
+    job.role,
+    job.description,
+    profile.candidateLevel,
+  );
 
   if (bestRole.score < 0.34) score -= 15;
   if (skillMatches.length === 0) score -= 8;
@@ -908,6 +929,96 @@ function dedupeSearchPlans(plans: SearchPlan[]): SearchPlan[] {
     seen.add(key);
     return true;
   });
+}
+
+function calculateExperienceFit(
+  role: string,
+  description: string,
+  level: CandidateLevel,
+): number {
+  const rawText = `${role} ${description}`.toLowerCase();
+  const normalized = normalizeForMatch(rawText);
+
+  const fresherSignals = [
+    "fresher",
+    "freshers",
+    "entry level",
+    "no experience",
+    "graduate trainee",
+    "recent graduate",
+    "campus hiring",
+  ];
+
+  if (
+    (level === "fresher" || level === "junior") &&
+    containsAny(normalized, fresherSignals)
+  ) {
+    return 6;
+  }
+
+  const rangePatterns = [
+    /\b(\d{1,2})\s*(?:-|to)\s*(\d{1,2})\s*(?:years?|yrs?)\s*(?:of\s+)?(?:relevant\s+)?(?:work\s+)?experience\b/,
+    /\bexperience\s*(?:of|:|-)?\s*(\d{1,2})\s*(?:-|to)\s*(\d{1,2})\s*(?:years?|yrs?)\b/,
+  ];
+
+  let minimum: number | null = null;
+  let maximum: number | null = null;
+
+  for (const pattern of rangePatterns) {
+    const match = rawText.match(pattern);
+    if (match) {
+      minimum = Number(match[1]);
+      maximum = Number(match[2]);
+      break;
+    }
+  }
+
+  if (minimum === null || maximum === null) {
+    const singlePatterns = [
+      /\b(?:minimum|min\.?|at least|more than|over)\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)\s*(?:of\s+)?(?:relevant\s+)?(?:work\s+)?experience\b/,
+      /\b(\d{1,2})\s*\+?\s*(?:years?|yrs?)\s*(?:of\s+)?(?:relevant\s+)?(?:work\s+)?experience\b/,
+      /\bexperience\s*(?:of|:|-)?\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b/,
+    ];
+
+    for (const pattern of singlePatterns) {
+      const match = rawText.match(pattern);
+      if (match) {
+        minimum = Number(match[1]);
+        maximum = minimum;
+        break;
+      }
+    }
+  }
+
+  // Missing or unclear requirements should not automatically disqualify a job.
+  if (minimum === null || maximum === null) return 0;
+
+  if (level === "fresher" || level === "junior") {
+    if (maximum <= 2) return 6;
+    if (minimum >= 5) return -24;
+    if (minimum >= 3) return -12;
+    return -4;
+  }
+
+  if (level === "mid") {
+    if (minimum >= 7) return -12;
+    if (minimum >= 2 && maximum <= 5) return 4;
+    if (maximum <= 1) return -8;
+    return 0;
+  }
+
+  if (level === "senior") {
+    if (minimum >= 5) return 5;
+    if (maximum <= 2) return -15;
+    return 0;
+  }
+
+  if (level === "leadership") {
+    if (minimum >= 8) return 5;
+    if (maximum <= 4) return -18;
+  }
+
+  return 0;
 }
 
 function calculateSeniorityPenalty(

@@ -32,12 +32,31 @@ export async function GET() {
       );
     }
 
+    const adminEmail = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
+
+    if (adminEmail && email === adminEmail) {
+      return NextResponse.json(
+        {
+          isPro: true,
+          plan: "pro",
+          status: "admin",
+          email,
+          admin: true,
+        },
+        {
+          status: 200,
+          headers: noCacheHeaders,
+        }
+      );
+    }
+
     const { data: subscriptions, error } = await supabaseAdmin
       .from("subscriptions")
       .select(
         "id, user_email, plan, status, current_period_end, cancel_at_period_end, created_at"
       )
       .eq("user_email", email)
+      .order("created_at", { ascending: false })
       .limit(1);
 
     if (error) {
@@ -100,9 +119,9 @@ export async function GET() {
     if (subscription.current_period_end) {
       const periodEnd = new Date(subscription.current_period_end);
 
-      if (!Number.isNaN(periodEnd.getTime())) {
-        isExpired = periodEnd.getTime() <= Date.now();
-      }
+      isExpired =
+        Number.isNaN(periodEnd.getTime()) ||
+        periodEnd.getTime() <= Date.now();
     }
 
     const isPro =

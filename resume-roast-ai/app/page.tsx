@@ -102,7 +102,7 @@ export default function Home() {
     useState<AnalysisStage>("idle");
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 
-  // Load the latest saved resume report when the dashboard requests job matches.
+  // Pro-only automatic retrieval of the latest saved resume for job matching.
   useEffect(() => {
     if (authStatus === "loading") return;
 
@@ -121,54 +121,39 @@ export default function Home() {
     );
 
     async function loadSavedReportAndFindJobs() {
-      setStatus("Loading your saved resume...");
+      setStatus("Verifying your Pro access...");
       setJobsLoading(true);
       setActiveTab("jobs");
 
       try {
-        let savedReports: Array<{
-          report?: Report;
-          createdAt?: string;
-        }> = [];
+        const savedResumeResponse = await fetch("/api/jobs/saved-resume", {
+          credentials: "include",
+          cache: "no-store",
+        });
 
-        try {
-          const localData = JSON.parse(
-            localStorage.getItem("resumeReports") || "[]"
-          );
-          if (Array.isArray(localData)) savedReports = localData;
-        } catch {
-          savedReports = [];
-        }
+        if (savedResumeResponse.status === 403) {
+          const accessError = await savedResumeResponse.json();
 
-        savedReports.sort(
-          (a, b) =>
-            new Date(b.createdAt || 0).getTime() -
-            new Date(a.createdAt || 0).getTime()
-        );
-
-        let savedReport = savedReports[0];
-
-        try {
-          const response = await fetch("/api/dashboard/data", {
-            cache: "no-store",
-          });
-
-          if (response.ok) {
-            const cloudData = await response.json();
-            if (
-              Array.isArray(cloudData.reports) &&
-              cloudData.reports.length > 0
-            ) {
-              savedReport = cloudData.reports[0];
-            }
+          if (accessError.code === "PRO_REQUIRED") {
+            window.location.replace("/#resume-analyzer");
+            return;
           }
-        } catch (error) {
-          console.error("Cloud report lookup failed:", error);
         }
+
+        if (savedResumeResponse.status === 404) {
+          setStatus("No saved resume analysis was found. Please browse or upload your resume first.");
+          return;
+        }
+
+        if (!savedResumeResponse.ok) {
+          throw new Error("Unable to retrieve your saved resume.");
+        }
+
+        const savedResumeData = await savedResumeResponse.json();
+        const savedReport = savedResumeData.savedReport;
 
         if (!savedReport?.report) {
           setStatus("No saved resume analysis was found. Please analyze your resume first.");
-          setJobsLoading(false);
           return;
         }
 

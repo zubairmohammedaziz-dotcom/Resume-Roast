@@ -31,7 +31,6 @@ import {
   UserRound,
 } from "lucide-react";
 
-const PLAN_KEY = "offernhire_plan";
 const PLAN_UPDATED_EVENT = "offernhire-plan-updated";
 
 type SavedReport = {
@@ -188,12 +187,17 @@ export default function Dashboard() {
   }, [status]);
 
   useEffect(() => {
-    if (status !== "authenticated") {
-      setApplications([]);
-      return;
-    }
-
     let cancelled = false;
+
+    if (status !== "authenticated") {
+      void Promise.resolve().then(() => {
+        if (!cancelled) setApplications([]);
+      });
+
+      return () => {
+        cancelled = true;
+      };
+    }
 
     async function loadApplications() {
       try {
@@ -215,48 +219,54 @@ export default function Dashboard() {
   }, [status]);
 
   useEffect(() => {
-    if (status === "loading") {
-      return;
-    }
+    if (status === "loading") return;
 
-    function syncPlan() {
-      setIsPro(localStorage.getItem(PLAN_KEY) === "pro");
-      setPlanLoaded(true);
-    }
+    let cancelled = false;
 
-    if (status === "unauthenticated") {
-      setIsPro(false);
-      setPlanLoaded(true);
-      return;
-    }
+    async function syncPlan() {
+      try {
+        const response = await fetch("/api/subscription/status", {
+          credentials: "include",
+          cache: "no-store",
+        });
 
-    syncPlan();
+        if (!response.ok) {
+          throw new Error("Unable to verify subscription status.");
+        }
 
-    function handlePlanUpdate(event: Event) {
-      const customEvent = event as CustomEvent<{
-        plan?: "free" | "pro";
-      }>;
+        const data = await response.json();
 
-      if (customEvent.detail?.plan) {
-        setIsPro(customEvent.detail.plan === "pro");
-        setPlanLoaded(true);
-        return;
+        if (!cancelled) {
+          setIsPro(data.isPro === true);
+        }
+      } catch (error) {
+        console.error("Dashboard subscription check failed:", error);
+
+        if (!cancelled) {
+          setIsPro(false);
+        }
+      } finally {
+        if (!cancelled) {
+          setPlanLoaded(true);
+        }
       }
-
-      syncPlan();
     }
+
+    function handlePlanUpdate() {
+      void syncPlan();
+    }
+
+    void syncPlan();
 
     window.addEventListener(PLAN_UPDATED_EVENT, handlePlanUpdate);
-    window.addEventListener("storage", syncPlan);
-    window.addEventListener("focus", syncPlan);
+    window.addEventListener("storage", handlePlanUpdate);
+    window.addEventListener("focus", handlePlanUpdate);
 
     return () => {
-      window.removeEventListener(
-        PLAN_UPDATED_EVENT,
-        handlePlanUpdate
-      );
-      window.removeEventListener("storage", syncPlan);
-      window.removeEventListener("focus", syncPlan);
+      cancelled = true;
+      window.removeEventListener(PLAN_UPDATED_EVENT, handlePlanUpdate);
+      window.removeEventListener("storage", handlePlanUpdate);
+      window.removeEventListener("focus", handlePlanUpdate);
     };
   }, [status]);
 
@@ -377,10 +387,21 @@ export default function Dashboard() {
     }
 
     if (savedJobs.length === 0) {
+      if (!isPro) {
+        return {
+          title: "Browse your resume",
+          description:
+            "Choose a resume or upload one to continue with job matching.",
+          label: "Browse resume",
+          href: "/#resume-analyzer",
+          icon: <FileSearch className="h-5 w-5" />,
+        };
+      }
+
       return {
         title: "Find matching opportunities",
         description:
-          "Your resume is ready for the next step. Generate relevant job matches and save the strongest roles.",
+          "Your saved resume is ready. Generate relevant job matches and save the strongest roles.",
         label: "Find jobs",
         href: "/?action=find-jobs",
         icon: <BriefcaseBusiness className="h-5 w-5" />,
@@ -399,6 +420,7 @@ export default function Dashboard() {
     reports.length,
     savedJobs.length,
     dashboardStats.latestAts,
+    isPro,
   ]);
 
   const firstName =
@@ -794,7 +816,7 @@ export default function Dashboard() {
                 </div>
               ) : (
                 <div className="space-y-1">
-                  {recentActivity.map((activity, index) => (
+                  {recentActivity.map((activity) => (
                     <button
                       key={activity.id}
                       type="button"
