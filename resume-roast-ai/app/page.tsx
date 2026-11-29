@@ -102,6 +102,120 @@ export default function Home() {
     useState<AnalysisStage>("idle");
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 
+  // Load the latest saved resume report when the dashboard requests job matches.
+  useEffect(() => {
+    if (authStatus === "loading") return;
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("action") !== "find-jobs") return;
+
+    if (authStatus !== "authenticated") {
+      void signIn("google", { callbackUrl: "/?action=find-jobs" });
+      return;
+    }
+
+    window.history.replaceState(
+      {},
+      "",
+      window.location.pathname + window.location.hash
+    );
+
+    async function loadSavedReportAndFindJobs() {
+      setStatus("Loading your saved resume...");
+      setJobsLoading(true);
+      setActiveTab("jobs");
+
+      try {
+        let savedReports: Array<{
+          report?: Report;
+          createdAt?: string;
+        }> = [];
+
+        try {
+          const localData = JSON.parse(
+            localStorage.getItem("resumeReports") || "[]"
+          );
+          if (Array.isArray(localData)) savedReports = localData;
+        } catch {
+          savedReports = [];
+        }
+
+        savedReports.sort(
+          (a, b) =>
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime()
+        );
+
+        let savedReport = savedReports[0];
+
+        try {
+          const response = await fetch("/api/dashboard/data", {
+            cache: "no-store",
+          });
+
+          if (response.ok) {
+            const cloudData = await response.json();
+            if (
+              Array.isArray(cloudData.reports) &&
+              cloudData.reports.length > 0
+            ) {
+              savedReport = cloudData.reports[0];
+            }
+          }
+        } catch (error) {
+          console.error("Cloud report lookup failed:", error);
+        }
+
+        if (!savedReport?.report) {
+          setStatus("No saved resume analysis was found. Please analyze your resume first.");
+          setJobsLoading(false);
+          return;
+        }
+
+        const savedReportData = savedReport.report;
+        setReport(savedReportData);
+        setAnalysisStage("matching");
+        setStatus("Finding jobs based on your saved resume...");
+
+        const response = await fetch("/api/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ report: savedReportData }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Job matching request failed.");
+        }
+
+        const jobs = await response.json();
+
+        if (!Array.isArray(jobs)) {
+          throw new Error("Unexpected job matching response.");
+        }
+
+        setJobRecommendations(jobs);
+        setAnalysisStage("complete");
+        setStatus(
+          jobs.length > 0
+            ? `${jobs.length} matching opportunities found.`
+            : "No matching opportunities found right now. Please try again later."
+        );
+
+        trackEvent("job_matches_generated", {
+          job_matches_count: jobs.length,
+          source: "saved_resume",
+        });
+      } catch (error) {
+        console.error("Saved resume job matching failed:", error);
+        setStatus("Unable to generate job matches right now. Please try again.");
+      } finally {
+        setJobsLoading(false);
+      }
+    }
+
+    void loadSavedReportAndFindJobs();
+  }, [authStatus]);
+
   useEffect(() => {
     function openTailorWorkspace() {
       setActiveTab("tailor");

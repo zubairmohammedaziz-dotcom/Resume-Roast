@@ -382,7 +382,7 @@ export default function Dashboard() {
         description:
           "Your resume is ready for the next step. Generate relevant job matches and save the strongest roles.",
         label: "Find jobs",
-        href: "/#resume-analyzer",
+        href: "/?action=find-jobs",
         icon: <BriefcaseBusiness className="h-5 w-5" />,
       };
     }
