@@ -39,22 +39,24 @@ function trackEvent(
   eventName: string,
   parameters: AnalyticsParameters = {}
 ) {
-  if (typeof window === "undefined") {
-    return;
+  try {
+    if (typeof window === "undefined") return;
+
+    const analyticsWindow = window as AnalyticsWindow;
+
+    if (typeof analyticsWindow.gtag === "function") {
+      analyticsWindow.gtag("event", eventName, parameters);
+      return;
+    }
+
+    analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
+    analyticsWindow.dataLayer.push({
+      event: eventName,
+      ...parameters,
+    });
+  } catch (error) {
+    console.warn("[Analytics] Event tracking failed:", error);
   }
-
-  const analyticsWindow = window as AnalyticsWindow;
-
-  if (typeof analyticsWindow.gtag === "function") {
-    analyticsWindow.gtag("event", eventName, parameters);
-    return;
-  }
-
-  analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
-  analyticsWindow.dataLayer.push({
-    event: eventName,
-    ...parameters,
-  });
 }
 
 type AnalysisStage =
