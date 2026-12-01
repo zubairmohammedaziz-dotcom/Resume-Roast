@@ -923,12 +923,23 @@ export async function POST(req: NextRequest) {
     const isAdmin =
       email === (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
 
+    console.info("[ANALYZE] Account access checked", { isPro, isAdmin });
+
     if (!isPro && !isAdmin) {
       stage = "free_analysis_claim";
+      console.info("[ANALYZE] Free-analysis RPC started");
+
+      const rpcStartedAt = Date.now();
       const { data: claimed, error: claimError } = await supabaseAdmin.rpc(
         "claim_free_analysis_v2",
         { p_user_id: userId }
       );
+
+      console.info("[ANALYZE] Free-analysis RPC finished", {
+        elapsedMs: Date.now() - rpcStartedAt,
+        returnedClaim: typeof claimed === "string" && !!claimed,
+        hasError: !!claimError,
+      });
 
       if (claimError) {
         console.error("Free analysis claim failed:", claimError);
@@ -953,8 +964,13 @@ export async function POST(req: NextRequest) {
     }
 
     stage = "file_encoding";
+    console.info("[ANALYZE] File encoding started");
     const arrayBuffer = await file.arrayBuffer();
     const base64 = Buffer.from(arrayBuffer).toString("base64");
+    console.info("[ANALYZE] File encoding completed", {
+      elapsedMs: Date.now() - startedAt,
+      base64Length: base64.length,
+    });
 
     stage = "openai_request";
     console.info("[ANALYZE] OpenAI request started", {
