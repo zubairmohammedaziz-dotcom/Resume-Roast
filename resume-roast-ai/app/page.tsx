@@ -301,6 +301,7 @@ export default function Home() {
 
 
 async function handleAnalyze() {
+  let debugStage = "handler_started";
   console.log("[ANALYZE DEBUG]", {
     authStatus,
     hasSession: !!session,
@@ -331,6 +332,8 @@ async function handleAnalyze() {
     return;
   }
 
+  debugStage = "file_validated";
+
   trackEvent("analysis_started", {
     file_type: selectedFile.name.split(".").pop()?.toLowerCase() || "unknown",
     file_size_kb: Math.round(selectedFile.size / 1024),
@@ -347,8 +350,10 @@ async function handleAnalyze() {
     setAnalysisStage("uploading");
     setStatus("Uploading your resume...");
 
+    debugStage = "formdata_creation";
     const formData = new FormData();
     formData.append("resume", selectedFile);
+    debugStage = "formdata_ready";
 
     progressTimers.push(window.setTimeout(() => {
       setAnalysisStage("extracting");
@@ -360,10 +365,12 @@ async function handleAnalyze() {
       setStatus("Evaluating ATS and recruiter readiness...");
     }, 1800));
 
+    debugStage = "fetch_started";
     const response = await fetch("/api/analyze", {
       method: "POST",
       body: formData,
     });
+    debugStage = "response_received";
 
     const responseText = await response.text();
     let data;
@@ -556,7 +563,7 @@ async function handleAnalyze() {
       error instanceof Error ? error.message : String(error);
 
     console.error("Analyze failure details:", errorMessage);
-    setStatus(`Analysis failed: ${errorMessage || "Network error. Please try again."}`);
+    setStatus(`DEBUG [${debugStage}]: ${errorMessage || "Network error."}`);
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));
     setIsLoading(false);
