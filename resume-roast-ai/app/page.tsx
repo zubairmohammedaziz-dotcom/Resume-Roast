@@ -666,7 +666,9 @@ async function handleAnalyze() {
             analysisStage={analysisStage}
             onFileChange={(file) => {
               setSelectedFile(file);
-              setStatus("");
+              setStatus(
+                `FILE DEBUG: name=${file.name} | type=${file.type || "empty"} | size=${file.size} | lastModified=${file.lastModified}`
+              );
               setJobRecommendations([]);
               setAnalysisStage("idle");
 
