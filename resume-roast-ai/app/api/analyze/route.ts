@@ -1006,6 +1006,9 @@ Return only the structured result required by the schema.
       },
 
       max_output_tokens: 10000,
+    }, {
+      timeout: 45_000,
+      maxRetries: 0,
     });
 
     stage = "openai_response";
