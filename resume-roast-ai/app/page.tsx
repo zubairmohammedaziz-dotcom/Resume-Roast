@@ -327,7 +327,9 @@ async function handleAnalyze() {
     return;
   }
 
-  if (selectedFile.size > 4 * 1024 * 1024) {
+  const resumeFile = selectedFile;
+
+  if (resumeFile.size > 4 * 1024 * 1024) {
     setStatus("Your resume must be 4 MB or smaller. Please upload a smaller file.");
     return;
   }
@@ -364,6 +366,18 @@ async function handleAnalyze() {
       setAnalysisStage("evaluating");
       setStatus("Evaluating ATS and recruiter readiness...");
     }, 1800));
+
+    debugStage = "json_post_probe_started";
+    const probeResponse = await fetch("/api/dashboard/data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "android_network_probe" }),
+    });
+
+    debugStage = "json_post_probe_received";
+    setAnalysisStage("idle");
+    setStatus(`POST TEST: HTTP ${probeResponse.status}`);
+    return;
 
     debugStage = "fetch_started";
     const response = await fetch("/api/analyze", {
@@ -413,7 +427,7 @@ async function handleAnalyze() {
     const reportData: Report = {
       success: true,
       message: data.message || "Resume analyzed successfully.",
-      fileName: data.fileName || selectedFile.name,
+      fileName: data.fileName || resumeFile.name,
 
       candidateName:
         typeof data.candidateName === "string"
@@ -506,7 +520,7 @@ async function handleAnalyze() {
     };
 
     setReport(reportData);
-    saveReport(reportData, selectedFile.name);
+    saveReport(reportData, resumeFile.name);
 
     setAnalysisStage("matching");
     setStatus("Finding relevant opportunities...");
