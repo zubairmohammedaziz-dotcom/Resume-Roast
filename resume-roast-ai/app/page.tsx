@@ -301,10 +301,23 @@ export default function Home() {
 
 
 async function handleAnalyze() {
-  if (authStatus === "loading") return;
+  console.log("[ANALYZE DEBUG]", {
+    authStatus,
+    hasSession: !!session,
+    hasSelectedFile: !!selectedFile,
+    fileSize: selectedFile?.size,
+  });
+
+  if (authStatus === "loading") {
+    setStatus("Still checking your sign-in session. Please refresh and try again.");
+    return;
+  }
 
   if (!session) {
-    await signIn("google");
+    setStatus("Your session is not authenticated. Please sign in again.");
+    await signIn("google", {
+      callbackUrl: window.location.href,
+    });
     return;
   }
 
