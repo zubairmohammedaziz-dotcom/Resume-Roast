@@ -367,18 +367,6 @@ async function handleAnalyze() {
       setStatus("Evaluating ATS and recruiter readiness...");
     }, 1800));
 
-    debugStage = "json_post_probe_started";
-    const probeResponse = await fetch("/api/dashboard/data", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type: "android_network_probe" }),
-    });
-
-    debugStage = "json_post_probe_received";
-    setAnalysisStage("idle");
-    setStatus(`POST TEST: HTTP ${probeResponse.status}`);
-    return;
-
     debugStage = "fetch_started";
     const response = await fetch("/api/analyze", {
       method: "POST",
