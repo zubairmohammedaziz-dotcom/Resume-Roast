@@ -399,7 +399,6 @@ async function handleAnalyze() {
       const details = [
         storageUploadError.message,
         storageUploadError.statusCode,
-        storageUploadError.error,
       ].filter(Boolean).join(" | ");
       throw new Error(`Supabase upload failed: ${details || "Unknown storage error"}`);
     }
