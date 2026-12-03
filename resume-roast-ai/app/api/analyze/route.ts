@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import openai from "../../../lib/openai";
+import * as mammoth from "mammoth";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -833,10 +834,10 @@ Before returning the response, silently verify:
 
 export async function POST(req: NextRequest) {
   let claimedFreeClaimId: string | null = null;
+  let storagePath: string | null = null;
   let stage = "session_validation";
   const startedAt = Date.now();
-
-  console.info("[ANALYZE] Request started");
+  const bucket = "resume-uploads";
 
   try {
     const session = await getServerSession(authOptions);
@@ -845,50 +846,95 @@ export async function POST(req: NextRequest) {
 
     if (!userId || !email) {
       return NextResponse.json(
-        { success: false, code: "AUTH_REQUIRED", message: "Please sign in with Google before analyzing your resume." },
+        {
+          success: false,
+          code: "AUTH_REQUIRED",
+          message: "Please sign in with Google before analyzing your resume.",
+        },
         { status: 401 }
       );
     }
 
-    stage = "resume_upload";
-    console.info("[ANALYZE] Session validated");
+    stage = "upload_metadata";
+    const body = await req.json();
+    const requestedPath = String(body.path ?? "");
+    const fileName = String(body.fileName ?? "").split(/[\\/]/).pop() ?? "";
+    const extension = fileName.split(".").pop()?.toLowerCase() ?? "";
 
-    const formData = await req.formData();
-    const file = formData.get("resume");
-
-    if (!(file instanceof File)) {
+    if (
+      !requestedPath ||
+      requestedPath.split("/").length !== 2 ||
+      requestedPath.split("/")[0] !== userId ||
+      !/^[0-9a-f-]{36}\.(pdf|docx)$/i.test(requestedPath.split("/")[1]) ||
+      !["pdf", "docx"].includes(extension) ||
+      !requestedPath.toLowerCase().endsWith(`.${extension}`)
+    ) {
       return NextResponse.json(
-        {
-          success: false,
-          message: "No resume uploaded.",
-        },
+        { success: false, message: "Invalid resume upload. Please upload again." },
         { status: 400 }
       );
     }
 
-    if (file.size === 0) {
+    // Set cleanup path only after validating ownership and file path.
+    storagePath = requestedPath;
+
+    stage = "storage_download";
+    const { data: file, error: downloadError } = await supabaseAdmin.storage
+      .from(bucket)
+      .download(storagePath);
+
+    if (downloadError || !file) {
+      console.error("[ANALYZE] Storage download failed:", downloadError);
       return NextResponse.json(
-        {
-          success: false,
-          message: "The uploaded resume is empty.",
-        },
+        { success: false, message: "Unable to retrieve your uploaded resume. Please upload it again." },
         { status: 400 }
       );
     }
 
-    if (file.size > 4 * 1024 * 1024) {
+    if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
       return NextResponse.json(
-        {
-          success: false,
-          message: "The resume must be 4 MB or smaller.",
-        },
+        { success: false, message: "Your resume must be between 1 byte and 10 MB." },
         { status: 413 }
       );
+    }
+
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    if (extension === "pdf" && buffer.subarray(0, 5).toString() !== "%PDF-") {
+      return NextResponse.json(
+        { success: false, message: "This does not appear to be a valid PDF file." },
+        { status: 400 }
+      );
+    }
+
+    if (extension === "docx" && buffer.subarray(0, 2).toString() !== "PK") {
+      return NextResponse.json(
+        { success: false, message: "This does not appear to be a valid DOCX file." },
+        { status: 400 }
+      );
+    }
+
+    let resumeText = "";
+
+    if (extension === "docx") {
+      stage = "docx_extraction";
+      const extracted = await mammoth.extractRawText({ buffer });
+      resumeText = extracted.value.trim();
+
+      if (!resumeText) {
+        throw new Error("We could not extract text from this DOCX. Please check the document and try again.");
+      }
+
+      if (resumeText.length > 120000) {
+        resumeText = resumeText.slice(0, 120000);
+      }
     }
 
     stage = "subscription_lookup";
     console.info("[ANALYZE] Resume validated", {
       sizeBytes: file.size,
+      extension,
       elapsedMs: Date.now() - startedAt,
     });
 
@@ -907,7 +953,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    console.info("[ANALYZE] Subscription lookup completed");
     const subscription = subscriptions?.[0];
     const plan = String(subscription?.plan ?? "").trim().toLowerCase();
     const status = String(subscription?.status ?? "").trim().toLowerCase();
@@ -923,23 +968,13 @@ export async function POST(req: NextRequest) {
     const isAdmin =
       email === (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
 
-    console.info("[ANALYZE] Account access checked", { isPro, isAdmin });
-
     if (!isPro && !isAdmin) {
       stage = "free_analysis_claim";
-      console.info("[ANALYZE] Free-analysis RPC started");
 
-      const rpcStartedAt = Date.now();
       const { data: claimed, error: claimError } = await supabaseAdmin.rpc(
         "claim_free_analysis_v2",
         { p_user_id: userId }
       );
-
-      console.info("[ANALYZE] Free-analysis RPC finished", {
-        elapsedMs: Date.now() - rpcStartedAt,
-        returnedClaim: typeof claimed === "string" && !!claimed,
-        hasError: !!claimError,
-      });
 
       if (claimError) {
         console.error("Free analysis claim failed:", claimError);
@@ -949,12 +984,12 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      if (typeof claimed !== 'string' || !claimed) {
+      if (typeof claimed !== "string" || !claimed) {
         return NextResponse.json(
           {
             success: false,
             code: "FREE_ANALYSIS_USED",
-            message: "Your one free resume analysis has been used. Upgrade to Pro for unlimited analyses."
+            message: "Your one free resume analysis has been used. Upgrade to Pro for unlimited analyses.",
           },
           { status: 403 }
         );
@@ -963,84 +998,75 @@ export async function POST(req: NextRequest) {
       claimedFreeClaimId = claimed;
     }
 
-    stage = "file_encoding";
-    console.info("[ANALYZE] File encoding started");
-    const arrayBuffer = await file.arrayBuffer();
-    const base64 = Buffer.from(arrayBuffer).toString("base64");
-    console.info("[ANALYZE] File encoding completed", {
-      elapsedMs: Date.now() - startedAt,
-      base64Length: base64.length,
-    });
-
     stage = "openai_request";
-    console.info("[ANALYZE] OpenAI request started", {
-      elapsedMs: Date.now() - startedAt,
-    });
-
-    const response = await openai.responses.create({
-      model: "gpt-4.1",
-
-      instructions: SYSTEM_INSTRUCTIONS,
-
-      input: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "input_text",
-              text: `
+    const content = extension === "pdf"
+      ? [
+          {
+            type: "input_text" as const,
+            text: `
 Analyze the attached resume and create a deep candidate evidence profile.
 
 The profile must preserve every supported fact needed to later write a
 high-quality tailored resume.
 
 File name:
-${file.name}
+${fileName}
 
 Return only the structured result required by the schema.
 `,
-            },
+          },
+          {
+            type: "input_file" as const,
+            filename: fileName,
+            file_data: `data:application/pdf;base64,${buffer.toString("base64")}`,
+          },
+        ]
+      : [
+          {
+            type: "input_text" as const,
+            text: `
+Analyze the following resume and create a deep candidate evidence profile.
+Preserve every supported fact. Do not invent missing information.
 
-            {
-              type: "input_file",
-              filename: file.name,
-              file_data: `data:${
-                file.type || "application/pdf"
-              };base64,${base64}`,
-            },
-          ],
-        },
-      ],
+File name: ${fileName}
 
-      text: {
-        format: {
-          type: "json_schema",
-          name: "resume_analysis",
-          strict: true,
-          schema: analysisSchema,
+RESUME TEXT:
+${resumeText}
+
+Return only the structured result required by the schema.
+`,
+          },
+        ];
+
+    const response = await openai.responses.create(
+      {
+        model: "gpt-4.1",
+        instructions: SYSTEM_INSTRUCTIONS,
+        input: [{ role: "user", content }],
+        text: {
+          format: {
+            type: "json_schema",
+            name: "resume_analysis",
+            strict: true,
+            schema: analysisSchema,
+          },
         },
+        max_output_tokens: 10000,
       },
-
-      max_output_tokens: 10000,
-    }, {
-      timeout: 45_000,
-      maxRetries: 0,
-    });
+      {
+        timeout: 45_000,
+        maxRetries: 0,
+      }
+    );
 
     stage = "openai_response";
-    console.info("[ANALYZE] OpenAI request completed", {
-      elapsedMs: Date.now() - startedAt,
-      responseStatus: response.status,
-    });
-
     const outputText = response.output_text?.trim();
 
     if (!outputText) {
-      console.error("Analyze API returned no output:", {
+      console.error("[ANALYZE] Empty AI response:", {
         responseId: response.id,
         status: response.status,
       });
-
       throw new Error("The AI returned an empty analysis.");
     }
 
@@ -1051,16 +1077,12 @@ Return only the structured result required by the schema.
     } catch (error) {
       console.error("Unable to parse resume analysis:", {
         responseId: response.id,
-        outputText,
         error,
       });
-
       throw new Error("The resume analysis could not be processed.");
     }
 
-    const candidateProfile = sanitizeCandidateProfile(
-      data.candidateProfile
-    );
+    const candidateProfile = sanitizeCandidateProfile(data.candidateProfile);
 
     const experience =
       candidateProfile.experience.length > 0
@@ -1085,66 +1107,39 @@ Return only the structured result required by the schema.
     const jobMatches = sanitizeJobMatches(data.jobMatches);
 
     stage = "response_serialization";
-    console.info("[ANALYZE] Preparing successful response", {
-      elapsedMs: Date.now() - startedAt,
-    });
 
     return NextResponse.json({
       success: true,
       showUpgradePrompt: !isPro && !isAdmin,
       message: "Resume analyzed successfully!",
-      fileName: file.name,
-
+      fileName,
       candidateName: cleanString(data.candidateName),
-
       headline:
         cleanString(data.headline) ||
         cleanString(data.professionalIdentity) ||
         "Professional Candidate",
-
       contact: {
         email: cleanString(data.contact?.email),
         phone: cleanString(data.contact?.phone),
         location: cleanString(data.contact?.location),
         linkedin: cleanString(data.contact?.linkedin),
       },
-
       careerLevel: cleanString(data.careerLevel),
       totalExperience: cleanString(data.totalExperience),
       professionalIdentity: cleanString(data.professionalIdentity),
-
       atsScore: clampScore(data.atsScore),
       recruiterScore: clampScore(data.recruiterScore),
-
-      hiringProbability: normalizeHiringProbability(
-        data.hiringProbability
-      ),
-
+      hiringProbability: normalizeHiringProbability(data.hiringProbability),
       roast:
         cleanString(data.roast) ||
         "The resume has useful experience but needs stronger positioning.",
-
       strengths: uniqueStrings(data.strengths, 8),
       weaknesses: uniqueStrings(data.weaknesses, 8),
       missingKeywords: uniqueStrings(data.missingKeywords, 15),
-
       improvedSummary: cleanString(data.improvedSummary),
-
-      rewrittenBullets: uniqueStrings(
-        data.rewrittenBullets,
-        15
-      ),
-
-      optimizedSkills: uniqueStrings(
-        data.optimizedSkills,
-        25
-      ),
-
-      interviewQuestions: uniqueStrings(
-        data.interviewQuestions,
-        10
-      ),
-
+      rewrittenBullets: uniqueStrings(data.rewrittenBullets, 15),
+      optimizedSkills: uniqueStrings(data.optimizedSkills, 25),
+      interviewQuestions: uniqueStrings(data.interviewQuestions, 10),
       candidateProfile: {
         ...candidateProfile,
         experience,
@@ -1152,12 +1147,10 @@ Return only the structured result required by the schema.
         certifications,
         projects,
       },
-
       experience,
       education,
       certifications,
       projects,
-
       jobMatches,
     });
   } catch (error) {
@@ -1166,7 +1159,7 @@ Return only the structured result required by the schema.
         .from("user_usage")
         .update({
           free_analysis_used: false,
-          free_analysis_claim_id: null
+          free_analysis_claim_id: null,
         })
         .eq("free_analysis_claim_id", claimedFreeClaimId)
         .eq("free_analysis_used", true);
@@ -1192,6 +1185,16 @@ Return only the structured result required by the schema.
       },
       { status: 500 }
     );
+  } finally {
+    if (storagePath) {
+      const { error: cleanupError } = await supabaseAdmin.storage
+        .from(bucket)
+        .remove([storagePath]);
+
+      if (cleanupError) {
+        console.warn("[ANALYZE] Temporary resume cleanup failed:", cleanupError);
+      }
+    }
   }
 }
 

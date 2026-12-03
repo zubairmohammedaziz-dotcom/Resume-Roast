@@ -18,6 +18,7 @@ const TailorResume = dynamic(() => import("../components/TailorResume"), {
 });
 import type { JobMatch, Report } from "../types/report";
 import { limitJobMatches } from "../lib/freeLimits";
+import { supabase } from "../lib/supabase";
 
 type WorkspaceTab = "overview" | "jobs" | "tailor";
 
@@ -329,8 +330,14 @@ async function handleAnalyze() {
 
   const resumeFile = selectedFile;
 
-  if (resumeFile.size > 4 * 1024 * 1024) {
-    setStatus("Your resume must be 4 MB or smaller. Please upload a smaller file.");
+  const extension = resumeFile.name.split(".").pop()?.toLowerCase();
+  if (!["pdf", "docx"].includes(extension || "")) {
+    setStatus("Please upload a PDF or DOCX resume.");
+    return;
+  }
+
+  if (resumeFile.size <= 0 || resumeFile.size > 10 * 1024 * 1024) {
+    setStatus("Your resume must be 10 MB or smaller. Please upload a smaller file.");
     return;
   }
 
@@ -352,25 +359,57 @@ async function handleAnalyze() {
     setAnalysisStage("uploading");
     setStatus("Uploading your resume...");
 
-    debugStage = "formdata_creation";
-    const formData = new FormData();
-    formData.append("resume", selectedFile);
-    debugStage = "formdata_ready";
+    debugStage = "requesting_upload_url";
+    const uploadUrlResponse = await fetch("/api/analyze/upload-url", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fileName: resumeFile.name,
+        fileSize: resumeFile.size,
+        mimeType: resumeFile.type,
+      }),
+    });
 
-    progressTimers.push(window.setTimeout(() => {
-      setAnalysisStage("extracting");
-      setStatus("Extracting your experience and skills...");
-    }, 700));
+    const uploadDetails = await uploadUrlResponse.json();
 
-    progressTimers.push(window.setTimeout(() => {
-      setAnalysisStage("evaluating");
-      setStatus("Evaluating ATS and recruiter readiness...");
-    }, 1800));
+    if (!uploadUrlResponse.ok || !uploadDetails.success) {
+      if (uploadUrlResponse.status === 401) {
+        setStatus("Your session has expired. Please sign in again.");
+        await signIn("google");
+        return;
+      }
+      throw new Error(uploadDetails.message || "Unable to prepare the secure upload.");
+    }
 
-    debugStage = "fetch_started";
+    debugStage = "direct_storage_upload";
+    const { error: storageUploadError } = await supabase.storage
+      .from("resume-uploads")
+      .uploadToSignedUrl(
+        uploadDetails.path,
+        uploadDetails.token,
+        resumeFile,
+        {
+          contentType: uploadDetails.mimeType,
+          upsert: false,
+        }
+      );
+
+    if (storageUploadError) {
+      console.error("[UPLOAD] Supabase upload failed:", storageUploadError);
+      throw new Error("Resume upload failed. Please check your connection and try again.");
+    }
+
+    setAnalysisStage("extracting");
+    setStatus("Upload complete. Extracting your experience and skills...");
+
+    debugStage = "analysis_request";
     const response = await fetch("/api/analyze", {
       method: "POST",
-      body: formData,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        path: uploadDetails.path,
+        fileName: resumeFile.name,
+      }),
     });
     debugStage = "response_received";
 
@@ -383,7 +422,7 @@ async function handleAnalyze() {
       data = {
         success: false,
         message: response.status === 413
-          ? "Your resume is too large. Please upload a file under 4 MB."
+          ? "Your resume is too large. Please upload a file under 10 MB."
           : "The server returned an unreadable response. Please try again.",
       };
     }
@@ -565,7 +604,9 @@ async function handleAnalyze() {
       error instanceof Error ? error.message : String(error);
 
     console.error("Analyze failure details:", errorMessage);
-    setStatus(`DEBUG [${debugStage}]: ${errorMessage || "Network error."}`);
+    setStatus(
+      errorMessage || "Unable to upload your resume. Please check your connection and try again."
+    );
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));
     setIsLoading(false);
@@ -666,9 +707,7 @@ async function handleAnalyze() {
             analysisStage={analysisStage}
             onFileChange={(file) => {
               setSelectedFile(file);
-              setStatus(
-                `FILE DEBUG: name=${file.name} | type=${file.type || "empty"} | size=${file.size} | lastModified=${file.lastModified}`
-              );
+              setStatus("Resume uploaded. Ready to analyze.");
               setJobRecommendations([]);
               setAnalysisStage("idle");
 
@@ -868,12 +907,12 @@ function UploadWorkspace({
               </span>
 
               <p className="mt-5 text-xs text-zinc-700">
-                PDF, DOC or DOCX · Maximum 5 MB
+                PDF or DOCX · Maximum 10 MB
               </p>
 
               <input
                 type="file"
-                accept=".pdf,.doc,.docx"
+                accept=".pdf,.docx"
                 className="sr-only"
                 onChange={(event) => {
                   const file = event.target.files?.[0];

@@ -1023,15 +1023,61 @@ function DecisionStrategyView({
           </div>
           <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-700">{savedJobs.length} saved</span>
         </div>
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 space-y-2 md:hidden">
+          {rankedJobs.slice(0, 6).map((job, index) => {
+            const intel = getOpportunityIntelligence(job);
+            const score = getDecisionScore(job, intel);
+
+            return (
+              <button
+                key={`leader-mobile-${getJobKey(job)}`}
+                type="button"
+                onClick={() => onSelectJob(job)}
+                className="w-full rounded-xl border border-white/[0.08] bg-black/20 p-4 text-left transition hover:border-orange-500/25"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] text-xs font-bold text-zinc-500">
+                      {index + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="line-clamp-2 text-sm font-semibold text-white">{job.role}</p>
+                      <p className="mt-1 truncate text-xs text-zinc-600">{job.company}</p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-lg border border-orange-500/20 bg-orange-500/[0.06] px-3 py-2 text-sm font-bold text-orange-300">
+                    {score}
+                  </span>
+                </div>
+
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  <LeaderboardValue label="Match" value={`${intel.match}%`} />
+                  <LeaderboardValue label="Ready" value={`${intel.readiness}%`} />
+                  <LeaderboardValue label="Risk" value={intel.gapRisk} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 hidden overflow-x-auto md:block">
           <div className="min-w-[760px] space-y-2">
             {rankedJobs.slice(0, 6).map((job, index) => {
               const intel = getOpportunityIntelligence(job);
               const score = getDecisionScore(job, intel);
+
               return (
-                <button key={`leader-${getJobKey(job)}`} type="button" onClick={() => onSelectJob(job)} className="grid w-full grid-cols-[42px_1.5fr_0.7fr_0.7fr_0.7fr_90px] items-center gap-3 rounded-xl border border-white/[0.07] bg-black/20 px-3 py-3 text-left transition hover:border-orange-500/25 hover:bg-orange-500/[0.025]">
+                <button
+                  key={`leader-${getJobKey(job)}`}
+                  type="button"
+                  onClick={() => onSelectJob(job)}
+                  className="grid w-full grid-cols-[42px_1.5fr_0.7fr_0.7fr_0.7fr_90px] items-center gap-3 rounded-xl border border-white/[0.07] bg-black/20 px-3 py-3 text-left transition hover:border-orange-500/25 hover:bg-orange-500/[0.025]"
+                >
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] text-xs font-bold text-zinc-500">{index + 1}</span>
-                  <div className="min-w-0"><p className="truncate text-sm font-semibold text-white">{job.role}</p><p className="mt-0.5 truncate text-[10px] text-zinc-700">{job.company}</p></div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-white">{job.role}</p>
+                    <p className="mt-0.5 truncate text-[10px] text-zinc-700">{job.company}</p>
+                  </div>
                   <LeaderboardValue label="Match" value={`${intel.match}%`} />
                   <LeaderboardValue label="Ready" value={`${intel.readiness}%`} />
                   <LeaderboardValue label="Risk" value={intel.gapRisk} />
@@ -1382,36 +1428,82 @@ function CompareModal({ jobs, onClose, onTailor }: { jobs: LiveJobMatch[]; onClo
           <button type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.09] text-zinc-500 hover:text-white" aria-label="Close"><X className="h-4 w-4" /></button>
         </div>
 
-        <div className="overflow-x-auto p-5 sm:p-7">
-          <div className="grid min-w-[820px] gap-4" style={{ gridTemplateColumns: `180px repeat(${jobs.length}, minmax(210px, 1fr))` }}>
-            <CompareHeaderCell label="Opportunity" />
-            {jobs.map((job) => <CompareJobHeader key={getJobKey(job)} job={job} />)}
+        <div className="p-4 sm:p-7">
+          <div className="space-y-3 md:hidden">
+            {jobs.map((job) => {
+              const intel = getOpportunityIntelligence(job);
 
-            <CompareHeaderCell label="Profile match" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-match`} value={`${getOpportunityIntelligence(job).match}%`} />)}
+              return (
+                <section key={`compare-mobile-${getJobKey(job)}`} className="rounded-xl border border-white/[0.08] bg-[#101010] p-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-600">{job.company}</p>
+                  <h4 className="mt-1 text-sm font-semibold leading-5 text-white">{job.role}</h4>
 
-            <CompareHeaderCell label="Readiness" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-ready`} value={`${getOpportunityIntelligence(job).readiness}%`} />)}
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    {[
+                      ["Profile match", `${intel.match}%`],
+                      ["Readiness", `${intel.readiness}%`],
+                      ["Skill gaps", `${job.missingSkills?.length || 0}`],
+                      ["Risk level", intel.gapRisk],
+                      ["Salary", job.salary || "Not disclosed"],
+                      ["Location", job.location || "India"],
+                    ].map(([label, value]) => (
+                      <div key={label} className="min-w-0">
+                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">
+                          {label}
+                        </p>
+                        <CompareValue value={value} />
+                      </div>
+                    ))}
+                  </div>
 
-            <CompareHeaderCell label="Skill gaps" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-gaps`} value={`${job.missingSkills?.length || 0}`} />)}
+                  <div className="mt-3 rounded-xl border border-white/[0.08] bg-black/20 p-3">
+                    <p className="text-xs font-semibold text-white">{intel.verdict}</p>
+                    <button
+                      type="button"
+                      onClick={() => onTailor(job)}
+                      className="mt-3 min-h-10 text-xs font-semibold text-orange-400 hover:text-orange-300"
+                    >
+                      Prepare application →
+                    </button>
+                  </div>
+                </section>
+              );
+            })}
+          </div>
 
-            <CompareHeaderCell label="Risk" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-risk`} value={getOpportunityIntelligence(job).gapRisk} />)}
+          <div className="hidden overflow-x-auto md:block">
+            <div className="grid min-w-[820px] gap-4" style={{ gridTemplateColumns: `180px repeat(${jobs.length}, minmax(210px, 1fr))` }}>
+              <CompareHeaderCell label="Opportunity" />
+              {jobs.map((job) => <CompareJobHeader key={getJobKey(job)} job={job} />)}
 
-            <CompareHeaderCell label="Salary" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-salary`} value={job.salary || "Not disclosed"} />)}
+              <CompareHeaderCell label="Profile match" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-match`} value={`${getOpportunityIntelligence(job).match}%`} />)}
 
-            <CompareHeaderCell label="Location" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-location`} value={job.location || "India"} />)}
+              <CompareHeaderCell label="Readiness" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-ready`} value={`${getOpportunityIntelligence(job).readiness}%`} />)}
 
-            <CompareHeaderCell label="Recommended action" />
-            {jobs.map((job) => (
-              <div key={`${getJobKey(job)}-action`} className="rounded-xl border border-white/[0.08] bg-[#101010] p-4">
-                <p className="text-sm font-semibold text-white">{getOpportunityIntelligence(job).verdict}</p>
-                <button type="button" onClick={() => onTailor(job)} className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-orange-400 hover:text-orange-300">Prepare <ArrowRight className="h-3.5 w-3.5" /></button>
-              </div>
-            ))}
+              <CompareHeaderCell label="Skill gaps" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-gaps`} value={`${job.missingSkills?.length || 0}`} />)}
+
+              <CompareHeaderCell label="Risk" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-risk`} value={getOpportunityIntelligence(job).gapRisk} />)}
+
+              <CompareHeaderCell label="Salary" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-salary`} value={job.salary || "Not disclosed"} />)}
+
+              <CompareHeaderCell label="Location" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-location`} value={job.location || "India"} />)}
+
+              <CompareHeaderCell label="Recommended action" />
+              {jobs.map((job) => (
+                <div key={`${getJobKey(job)}-action`} className="rounded-xl border border-white/[0.08] bg-[#101010] p-4">
+                  <p className="text-sm font-semibold text-white">{getOpportunityIntelligence(job).verdict}</p>
+                  <button type="button" onClick={() => onTailor(job)} className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-orange-400 hover:text-orange-300">
+                    Prepare <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

@@ -1,0 +1,5 @@
+.env*
+**/.env*
+**/*.backup
+**/*.backup.*
+resume-roast-ai/=
