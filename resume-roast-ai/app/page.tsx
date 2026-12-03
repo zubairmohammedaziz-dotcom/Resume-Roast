@@ -396,7 +396,12 @@ async function handleAnalyze() {
 
     if (storageUploadError) {
       console.error("[UPLOAD] Supabase upload failed:", storageUploadError);
-      throw new Error("Resume upload failed. Please check your connection and try again.");
+      const details = [
+        storageUploadError.message,
+        storageUploadError.statusCode,
+        storageUploadError.error,
+      ].filter(Boolean).join(" | ");
+      throw new Error(`Supabase upload failed: ${details || "Unknown storage error"}`);
     }
 
     setAnalysisStage("extracting");
