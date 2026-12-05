@@ -98,6 +98,43 @@ const workspaceTabs: {
   },
 ];
 
+function uploadResumeForAnalysis(
+  formData: FormData
+): Promise<{ ok: boolean; status: number; text: () => Promise<string> }> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+
+    xhr.open("POST", `${window.location.origin}/api/analyze`, true);
+    xhr.withCredentials = true;
+    xhr.timeout = 120000;
+
+    xhr.onload = () => {
+      resolve({
+        ok: xhr.status >= 200 && xhr.status < 300,
+        status: xhr.status,
+        text: () => Promise.resolve(xhr.responseText || ""),
+      });
+    };
+
+    xhr.onerror = () => {
+      reject(new Error(
+        `Upload network error (HTTP status ${xhr.status || "unavailable"}). The browser could not complete the request.`
+      ));
+    };
+
+    xhr.ontimeout = () => {
+      reject(new Error("Resume upload timed out after 120 seconds."));
+    };
+
+    xhr.onabort = () => {
+      reject(new Error("Resume upload was cancelled."));
+    };
+
+    // Let the browser set the multipart Content-Type and boundary.
+    xhr.send(formData);
+  });
+}
+
 export default function Home() {
   const { data: session, status: authStatus } = useSession();
   const [jobRecommendations, setJobRecommendations] = useState<JobMatch[]>([]);
@@ -365,10 +402,7 @@ async function handleAnalyze() {
     const formData = new FormData();
     formData.append("file", resumeFile);
 
-    const response = await fetch("/api/analyze", {
-      method: "POST",
-      body: formData,
-    });
+    const response = await uploadResumeForAnalysis(formData);
     debugStage = "response_received";
 
     const responseText = await response.text();
