@@ -4,6 +4,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import openai from "../../../lib/openai";
 import * as mammoth from "mammoth";
+import { randomUUID } from "crypto";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -856,10 +857,86 @@ export async function POST(req: NextRequest) {
     }
 
     stage = "upload_metadata";
-    const body = await req.json();
-    const requestedPath = String(body.path ?? "");
-    const fileName = String(body.fileName ?? "").split(/[\\/]/).pop() ?? "";
-    const extension = fileName.split(".").pop()?.toLowerCase() ?? "";
+
+    let requestedPath = "";
+    let fileName = "";
+    let extension = "";
+
+    const contentType = req.headers.get("content-type") ?? "";
+
+    if (contentType.includes("multipart/form-data")) {
+      stage = "direct_upload";
+
+      const formData = await req.formData();
+      const entry = formData.get("file");
+
+      if (!entry || typeof entry === "string") {
+        return NextResponse.json(
+          { success: false, message: "Resume file is missing." },
+          { status: 400 }
+        );
+      }
+
+      const directFile = entry as File;
+      fileName = directFile.name.split(/[\\/]/).pop() ?? "";
+      extension = fileName.split(".").pop()?.toLowerCase() ?? "";
+
+      if (!["pdf", "docx"].includes(extension)) {
+        return NextResponse.json(
+          { success: false, message: "Please upload a PDF or DOCX resume." },
+          { status: 400 }
+        );
+      }
+
+      if (directFile.size <= 0 || directFile.size > 10 * 1024 * 1024) {
+        return NextResponse.json(
+          { success: false, message: "Resume must be between 1 byte and 10 MB." },
+          { status: 413 }
+        );
+      }
+
+      const expectedMime =
+        extension === "pdf"
+          ? "application/pdf"
+          : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+      if (
+        directFile.type &&
+        directFile.type !== expectedMime &&
+        directFile.type !== "application/octet-stream"
+      ) {
+        return NextResponse.json(
+          { success: false, message: "The file type does not match its extension." },
+          { status: 400 }
+        );
+      }
+
+      requestedPath = `${userId}/${randomUUID()}.${extension}`;
+      const directBuffer = Buffer.from(await directFile.arrayBuffer());
+
+      const { error: uploadError } = await supabaseAdmin.storage
+        .from(bucket)
+        .upload(requestedPath, directBuffer, {
+          contentType: expectedMime,
+          cacheControl: "3600",
+          upsert: false,
+        });
+
+      if (uploadError) {
+        console.error("[ANALYZE] Direct upload failed:", uploadError);
+        return NextResponse.json(
+          { success: false, message: "Unable to upload your resume. Please try again." },
+          { status: 500 }
+        );
+      }
+
+      storagePath = requestedPath;
+    } else {
+      const body = await req.json();
+      requestedPath = String(body.path ?? "");
+      fileName = String(body.fileName ?? "").split(/[\\/]/).pop() ?? "";
+      extension = fileName.split(".").pop()?.toLowerCase() ?? "";
+    }
 
     if (
       !requestedPath ||

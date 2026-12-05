@@ -359,51 +359,15 @@ async function handleAnalyze() {
     setAnalysisStage("uploading");
     setStatus("Uploading your resume...");
 
-    debugStage = "same_origin_upload";
+    debugStage = "direct_multipart_analyze";
+    setStatus("Uploading your resume and analyzing your experience...");
+
     const formData = new FormData();
     formData.append("file", resumeFile);
 
-    const uploadResponse = await fetch("/api/analyze/upload", {
-      method: "POST",
-      body: formData,
-    });
-
-    const uploadResponseText = await uploadResponse.text();
-    let uploadDetails;
-
-    try {
-      uploadDetails = uploadResponseText
-        ? JSON.parse(uploadResponseText)
-        : {};
-    } catch {
-      throw new Error(
-        `Upload endpoint returned an invalid response (HTTP ${uploadResponse.status}).`
-      );
-    }
-
-    if (!uploadResponse.ok || !uploadDetails.success || !uploadDetails.path) {
-      if (uploadResponse.status === 401) {
-        setStatus("Your session has expired. Please sign in again.");
-        await signIn("google");
-        return;
-      }
-
-      throw new Error(
-        uploadDetails.message || "Unable to upload your resume securely."
-      );
-    }
-
-    setAnalysisStage("extracting");
-    setStatus("Upload complete. Extracting your experience and skills...");
-
-    debugStage = "analysis_request";
     const response = await fetch("/api/analyze", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        path: uploadDetails.path,
-        fileName: resumeFile.name,
-      }),
+      body: formData,
     });
     debugStage = "response_received";
 
