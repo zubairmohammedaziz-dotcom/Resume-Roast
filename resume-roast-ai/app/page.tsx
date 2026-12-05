@@ -607,9 +607,11 @@ async function handleAnalyze() {
     const errorMessage =
       error instanceof Error ? error.message : String(error);
 
+    console.error("Analyze failure stage:", debugStage);
     console.error("Analyze failure details:", errorMessage);
+
     setStatus(
-      errorMessage || "Unable to upload your resume. Please check your connection and try again."
+      `DEBUG [${debugStage}]: ${errorMessage || "Request failed. Check your connection."}`
     );
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));
