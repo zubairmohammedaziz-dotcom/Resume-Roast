@@ -359,49 +359,38 @@ async function handleAnalyze() {
     setAnalysisStage("uploading");
     setStatus("Uploading your resume...");
 
-    debugStage = "requesting_upload_url";
-    const uploadUrlResponse = await fetch("/api/analyze/upload-url", {
+    debugStage = "same_origin_upload";
+    const formData = new FormData();
+    formData.append("file", resumeFile);
+
+    const uploadResponse = await fetch("/api/analyze/upload", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fileName: resumeFile.name,
-        fileSize: resumeFile.size,
-        mimeType: resumeFile.type,
-      }),
+      body: formData,
     });
 
-    const uploadDetails = await uploadUrlResponse.json();
+    const uploadResponseText = await uploadResponse.text();
+    let uploadDetails;
 
-    if (!uploadUrlResponse.ok || !uploadDetails.success) {
-      if (uploadUrlResponse.status === 401) {
+    try {
+      uploadDetails = uploadResponseText
+        ? JSON.parse(uploadResponseText)
+        : {};
+    } catch {
+      throw new Error(
+        `Upload endpoint returned an invalid response (HTTP ${uploadResponse.status}).`
+      );
+    }
+
+    if (!uploadResponse.ok || !uploadDetails.success || !uploadDetails.path) {
+      if (uploadResponse.status === 401) {
         setStatus("Your session has expired. Please sign in again.");
         await signIn("google");
         return;
       }
-      throw new Error(uploadDetails.message || "Unable to prepare the secure upload.");
-    }
 
-    debugStage = "direct_storage_upload";
-    const { error: storageUploadError } = await supabase.storage
-      .from("resume-uploads")
-      .uploadToSignedUrl(
-        uploadDetails.path,
-        uploadDetails.token,
-        resumeFile,
-        {
-          contentType: uploadDetails.mimeType,
-          cacheControl: "3600",
-          upsert: false,
-        }
+      throw new Error(
+        uploadDetails.message || "Unable to upload your resume securely."
       );
-
-    if (storageUploadError) {
-      console.error("[UPLOAD] Supabase upload failed:", storageUploadError);
-      const details = [
-        storageUploadError.message,
-        storageUploadError.statusCode,
-      ].filter(Boolean).join(" | ");
-      throw new Error(`Supabase upload failed: ${details || "Unknown storage error"}`);
     }
 
     setAnalysisStage("extracting");
