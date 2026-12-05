@@ -390,6 +390,7 @@ async function handleAnalyze() {
         resumeFile,
         {
           contentType: uploadDetails.mimeType,
+          cacheControl: "3600",
           upsert: false,
         }
       );
