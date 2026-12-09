@@ -385,89 +385,20 @@ async function handleAnalyze() {
     setAnalysisStage("uploading");
     setStatus("Uploading your resume...");
 
-    debugStage = "requesting_signed_upload";
-    setStatus("Preparing secure resume upload...");
+    debugStage = "same_origin_multipart_upload";
+    setStatus("Uploading your resume securely and starting analysis...");
 
-    const uploadUrlResponse = await fetch("/api/analyze/upload-url", {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      cache: "no-store",
-      body: JSON.stringify({
-        fileName: resumeFile.name,
-        fileSize: resumeFile.size,
-        mimeType: resumeFile.type || "application/octet-stream",
-      }),
-    });
-
-    const uploadUrlData = await uploadUrlResponse.json();
-
-    if (!uploadUrlResponse.ok || !uploadUrlData.success) {
-      setAnalysisStage("idle");
-
-      if (uploadUrlResponse.status === 401) {
-        setStatus("Your session has expired. Please sign in again.");
-        await signIn("google");
-        return;
-      }
-
-      setStatus(
-        uploadUrlData.message || "Unable to prepare the secure upload."
-      );
-      return;
-    }
-
-    debugStage = "direct_supabase_upload";
-    setStatus("Uploading your resume securely...");
-
-    try {
-      const { error: storageUploadError } = await supabase.storage
-        .from("resume-uploads")
-        .uploadToSignedUrl(
-          uploadUrlData.path,
-          uploadUrlData.token,
-          resumeFile,
-          {
-            contentType: uploadUrlData.mimeType,
-            upsert: false,
-          }
-        );
-
-      if (storageUploadError) {
-        console.error("[ANALYZE DEBUG] Supabase upload failed:", storageUploadError);
-        setAnalysisStage("idle");
-        setStatus(`Storage upload error: ${storageUploadError.message}`);
-        return;
-      }
-    } catch (uploadError) {
-      const message = uploadError instanceof Error
-        ? `${uploadError.name}: ${uploadError.message}`
-        : String(uploadError);
-
-      console.error("[ANALYZE DEBUG] Signed upload threw:", uploadError);
-      setAnalysisStage("idle");
-      setStatus(`Signed upload exception: ${message}`);
-      return;
-    }
-
-    debugStage = "submitting_uploaded_resume";
-    setStatus("Resume uploaded. Starting analysis...");
+    const formData = new FormData();
+    formData.append("file", resumeFile);
 
     const response = await fetch("/api/analyze", {
       method: "POST",
       credentials: "include",
       headers: {
         Accept: "application/json",
-        "Content-Type": "application/json",
       },
       cache: "no-store",
-      body: JSON.stringify({
-        path: uploadUrlData.path,
-        fileName: resumeFile.name,
-      }),
+      body: formData,
     });
 
     debugStage = "response_received";
