@@ -423,25 +423,33 @@ async function handleAnalyze() {
     debugStage = "direct_supabase_upload";
     setStatus("Uploading your resume securely...");
 
-    const { error: storageUploadError } = await supabase.storage
-      .from("resume-uploads")
-      .uploadToSignedUrl(
-        uploadUrlData.path,
-        uploadUrlData.token,
-        resumeFile,
-        {
-          contentType: uploadUrlData.mimeType,
-          upsert: false,
-        }
-      );
+    try {
+      const { error: storageUploadError } = await supabase.storage
+        .from("resume-uploads")
+        .uploadToSignedUrl(
+          uploadUrlData.path,
+          uploadUrlData.token,
+          resumeFile,
+          {
+            contentType: uploadUrlData.mimeType,
+            upsert: false,
+          }
+        );
 
-    if (storageUploadError) {
-      console.error("[ANALYZE DEBUG] Supabase upload failed:", storageUploadError);
+      if (storageUploadError) {
+        console.error("[ANALYZE DEBUG] Supabase upload failed:", storageUploadError);
+        setAnalysisStage("idle");
+        setStatus(`Storage upload error: ${storageUploadError.message}`);
+        return;
+      }
+    } catch (uploadError) {
+      const message = uploadError instanceof Error
+        ? `${uploadError.name}: ${uploadError.message}`
+        : String(uploadError);
+
+      console.error("[ANALYZE DEBUG] Signed upload threw:", uploadError);
       setAnalysisStage("idle");
-      setStatus(
-        storageUploadError.message ||
-          "Resume upload failed. Please try again."
-      );
+      setStatus(`Signed upload exception: ${message}`);
       return;
     }
 
