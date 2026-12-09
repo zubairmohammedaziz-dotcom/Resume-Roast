@@ -857,22 +857,19 @@ export async function POST(req: NextRequest) {
     }
 
     stage = "upload_metadata";
-
     let requestedPath = "";
     let fileName = "";
     let extension = "";
-
+    let resumeBuffer: Buffer | null = null;
     const contentType = req.headers.get("content-type") ?? "";
 
-    if (contentType.includes("multipart/form-data")) {
-      stage = "direct_upload";
-
+    if (contentType.toLowerCase().includes("multipart/form-data")) {
+      stage = "multipart_parse";
       const formData = await req.formData();
       const entry = formData.get("file");
-
       if (!entry || typeof entry === "string") {
         return NextResponse.json(
-          { success: false, message: "Resume file is missing." },
+          { success: false, code: "FILE_MISSING", message: "Resume file is missing." },
           { status: 400 }
         );
       }
@@ -880,117 +877,98 @@ export async function POST(req: NextRequest) {
       const directFile = entry as File;
       fileName = directFile.name.split(/[\\/]/).pop() ?? "";
       extension = fileName.split(".").pop()?.toLowerCase() ?? "";
-
       if (!["pdf", "docx"].includes(extension)) {
         return NextResponse.json(
-          { success: false, message: "Please upload a PDF or DOCX resume." },
+          { success: false, code: "FILE_TYPE_INVALID", message: "Please upload a PDF or DOCX resume." },
           { status: 400 }
         );
       }
-
       if (directFile.size <= 0 || directFile.size > 10 * 1024 * 1024) {
         return NextResponse.json(
-          { success: false, message: "Resume must be between 1 byte and 10 MB." },
+          { success: false, code: "FILE_SIZE_INVALID", message: "Resume must be between 1 byte and 10 MB." },
           { status: 413 }
         );
       }
 
-      const expectedMime =
-        extension === "pdf"
-          ? "application/pdf"
-          : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-
-      if (
-        directFile.type &&
-        directFile.type !== expectedMime &&
-        directFile.type !== "application/octet-stream"
-      ) {
+      const expectedMime = extension === "pdf"
+        ? "application/pdf"
+        : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      if (directFile.type && directFile.type !== expectedMime && directFile.type !== "application/octet-stream") {
         return NextResponse.json(
-          { success: false, message: "The file type does not match its extension." },
+          { success: false, code: "FILE_MIME_MISMATCH", message: "The file type does not match its extension." },
           { status: 400 }
         );
       }
-
-      requestedPath = `${userId}/${randomUUID()}.${extension}`;
-      const directBuffer = Buffer.from(await directFile.arrayBuffer());
-
-      const { error: uploadError } = await supabaseAdmin.storage
-        .from(bucket)
-        .upload(requestedPath, directBuffer, {
-          contentType: expectedMime,
-          cacheControl: "3600",
-          upsert: false,
-        });
-
-      if (uploadError) {
-        console.error("[ANALYZE] Direct upload failed:", uploadError);
-        return NextResponse.json(
-          { success: false, message: "Unable to upload your resume. Please try again." },
-          { status: 500 }
-        );
-      }
-
-      storagePath = requestedPath;
+      stage = "file_buffer";
+      resumeBuffer = Buffer.from(await directFile.arrayBuffer());
     } else {
+      stage = "storage_path_request";
       const body = await req.json();
       requestedPath = String(body.path ?? "");
       fileName = String(body.fileName ?? "").split(/[\\/]/).pop() ?? "";
       extension = fileName.split(".").pop()?.toLowerCase() ?? "";
+
+      if (
+        !requestedPath ||
+        requestedPath.split("/").length !== 2 ||
+        requestedPath.split("/")[0] !== userId ||
+        !/^[0-9a-f-]{36}\.(pdf|docx)$/i.test(requestedPath.split("/")[1]) ||
+        !["pdf", "docx"].includes(extension) ||
+        !requestedPath.toLowerCase().endsWith(`.${extension}`)
+      ) {
+        return NextResponse.json(
+          { success: false, code: "UPLOAD_PATH_INVALID", message: "Invalid resume upload. Please upload again." },
+          { status: 400 }
+        );
+      }
+
+      storagePath = requestedPath;
+      stage = "storage_download";
+      const { data: file, error: downloadError } = await supabaseAdmin.storage
+        .from(bucket)
+        .download(storagePath);
+      if (downloadError || !file) {
+        console.error("[ANALYZE] Storage download failed:", downloadError);
+        return NextResponse.json(
+          { success: false, code: "STORAGE_DOWNLOAD_FAILED", message: "Unable to retrieve your uploaded resume. Please upload it again." },
+          { status: 400 }
+        );
+      }
+      if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
+        return NextResponse.json(
+          { success: false, code: "FILE_SIZE_INVALID", message: "Your resume must be between 1 byte and 10 MB." },
+          { status: 413 }
+        );
+      }
+      resumeBuffer = Buffer.from(await file.arrayBuffer());
     }
 
-    if (
-      !requestedPath ||
-      requestedPath.split("/").length !== 2 ||
-      requestedPath.split("/")[0] !== userId ||
-      !/^[0-9a-f-]{36}\.(pdf|docx)$/i.test(requestedPath.split("/")[1]) ||
-      !["pdf", "docx"].includes(extension) ||
-      !requestedPath.toLowerCase().endsWith(`.${extension}`)
-    ) {
+    if (!resumeBuffer || resumeBuffer.byteLength <= 0 || resumeBuffer.byteLength > 10 * 1024 * 1024) {
       return NextResponse.json(
-        { success: false, message: "Invalid resume upload. Please upload again." },
-        { status: 400 }
-      );
-    }
-
-    // Set cleanup path only after validating ownership and file path.
-    storagePath = requestedPath;
-
-    stage = "storage_download";
-    const { data: file, error: downloadError } = await supabaseAdmin.storage
-      .from(bucket)
-      .download(storagePath);
-
-    if (downloadError || !file) {
-      console.error("[ANALYZE] Storage download failed:", downloadError);
-      return NextResponse.json(
-        { success: false, message: "Unable to retrieve your uploaded resume. Please upload it again." },
-        { status: 400 }
-      );
-    }
-
-    if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
-      return NextResponse.json(
-        { success: false, message: "Your resume must be between 1 byte and 10 MB." },
+        { success: false, code: "FILE_BUFFER_INVALID", message: "Resume is empty or exceeds 10 MB." },
         { status: 413 }
       );
     }
-
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
-    if (extension === "pdf" && buffer.subarray(0, 5).toString() !== "%PDF-") {
+    if (extension === "pdf" && resumeBuffer.subarray(0, 5).toString() !== "%PDF-") {
       return NextResponse.json(
-        { success: false, message: "This does not appear to be a valid PDF file." },
+        { success: false, code: "PDF_SIGNATURE_INVALID", message: "This does not appear to be a valid PDF file." },
+        { status: 400 }
+      );
+    }
+    if (extension === "docx" && resumeBuffer.subarray(0, 2).toString() !== "PK") {
+      return NextResponse.json(
+        { success: false, code: "DOCX_SIGNATURE_INVALID", message: "This does not appear to be a valid DOCX file." },
         { status: 400 }
       );
     }
 
-    if (extension === "docx" && buffer.subarray(0, 2).toString() !== "PK") {
-      return NextResponse.json(
-        { success: false, message: "This does not appear to be a valid DOCX file." },
-        { status: 400 }
-      );
-    }
+    const buffer = resumeBuffer;
+    console.info("[ANALYZE] File received and validated", {
+      stage,
+      sizeBytes: buffer.byteLength,
+      extension,
+      elapsedMs: Date.now() - startedAt,
+    });
 
     let resumeText = "";
 
@@ -1009,8 +987,8 @@ export async function POST(req: NextRequest) {
     }
 
     stage = "subscription_lookup";
-    console.info("[ANALYZE] Resume validated", {
-      sizeBytes: file.size,
+    console.info("[ANALYZE] Subscription verification started", {
+      sizeBytes: buffer.byteLength,
       extension,
       elapsedMs: Date.now() - startedAt,
     });
@@ -1115,6 +1093,11 @@ Return only the structured result required by the schema.
           },
         ];
 
+    console.info("[ANALYZE] OpenAI request started", {
+      extension,
+      inputBytes: buffer.byteLength,
+      elapsedMs: Date.now() - startedAt,
+    });
     const response = await openai.responses.create(
       {
         model: "gpt-4.1",
@@ -1137,6 +1120,11 @@ Return only the structured result required by the schema.
     );
 
     stage = "openai_response";
+    console.info("[ANALYZE] OpenAI response received", {
+      responseId: response.id,
+      status: response.status,
+      elapsedMs: Date.now() - startedAt,
+    });
     const outputText = response.output_text?.trim();
 
     if (!outputText) {
@@ -1184,6 +1172,10 @@ Return only the structured result required by the schema.
     const jobMatches = sanitizeJobMatches(data.jobMatches);
 
     stage = "response_serialization";
+    console.info("[ANALYZE] Returning successful analysis", {
+      responseId: response.id,
+      elapsedMs: Date.now() - startedAt,
+    });
 
     return NextResponse.json({
       success: true,

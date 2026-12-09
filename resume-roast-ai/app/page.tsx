@@ -98,43 +98,6 @@ const workspaceTabs: {
   },
 ];
 
-function uploadResumeForAnalysis(
-  formData: FormData
-): Promise<{ ok: boolean; status: number; text: () => Promise<string> }> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-
-    xhr.open("POST", `${window.location.origin}/api/analyze`, true);
-    xhr.withCredentials = true;
-    xhr.timeout = 120000;
-
-    xhr.onload = () => {
-      resolve({
-        ok: xhr.status >= 200 && xhr.status < 300,
-        status: xhr.status,
-        text: () => Promise.resolve(xhr.responseText || ""),
-      });
-    };
-
-    xhr.onerror = () => {
-      reject(new Error(
-        `Upload network error (HTTP status ${xhr.status || "unavailable"}). The browser could not complete the request.`
-      ));
-    };
-
-    xhr.ontimeout = () => {
-      reject(new Error("Resume upload timed out after 120 seconds."));
-    };
-
-    xhr.onabort = () => {
-      reject(new Error("Resume upload was cancelled."));
-    };
-
-    // Let the browser set the multipart Content-Type and boundary.
-    xhr.send(formData);
-  });
-}
-
 export default function Home() {
   const { data: session, status: authStatus } = useSession();
   const [jobRecommendations, setJobRecommendations] = useState<JobMatch[]>([]);
@@ -338,6 +301,32 @@ export default function Home() {
   }, [jobRecommendations, report]);
 
 
+/**
+ * Uploads a resume using XHR so mobile browsers expose upload progress and
+ * distinct network/timeout/abort failures. Keep FormData's Content-Type
+ * browser-generated (including its multipart boundary).
+ */
+async function uploadResumeWithFetch(
+  url: string,
+  formData: FormData
+): Promise<{ status: number; ok: boolean; text: string }> {
+  const response = await fetch(url, {
+    method: "POST",
+    body: formData,
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+    },
+    cache: "no-store",
+  });
+
+  return {
+    status: response.status,
+    ok: response.ok,
+    text: await response.text(),
+  };
+}
+
 async function handleAnalyze() {
   let debugStage = "handler_started";
   console.log("[ANALYZE DEBUG]", {
@@ -396,13 +385,83 @@ async function handleAnalyze() {
     setAnalysisStage("uploading");
     setStatus("Uploading your resume...");
 
-    debugStage = "direct_multipart_analyze";
-    setStatus("Uploading your resume and analyzing your experience...");
+    debugStage = "requesting_signed_upload";
+    setStatus("Preparing secure resume upload...");
 
-    const formData = new FormData();
-    formData.append("file", resumeFile);
+    const uploadUrlResponse = await fetch("/api/analyze/upload-url", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+      body: JSON.stringify({
+        fileName: resumeFile.name,
+        fileSize: resumeFile.size,
+        mimeType: resumeFile.type || "application/octet-stream",
+      }),
+    });
 
-    const response = await uploadResumeForAnalysis(formData);
+    const uploadUrlData = await uploadUrlResponse.json();
+
+    if (!uploadUrlResponse.ok || !uploadUrlData.success) {
+      setAnalysisStage("idle");
+
+      if (uploadUrlResponse.status === 401) {
+        setStatus("Your session has expired. Please sign in again.");
+        await signIn("google");
+        return;
+      }
+
+      setStatus(
+        uploadUrlData.message || "Unable to prepare the secure upload."
+      );
+      return;
+    }
+
+    debugStage = "direct_supabase_upload";
+    setStatus("Uploading your resume securely...");
+
+    const { error: storageUploadError } = await supabase.storage
+      .from("resume-uploads")
+      .uploadToSignedUrl(
+        uploadUrlData.path,
+        uploadUrlData.token,
+        resumeFile,
+        {
+          contentType: uploadUrlData.mimeType,
+          upsert: false,
+        }
+      );
+
+    if (storageUploadError) {
+      console.error("[ANALYZE DEBUG] Supabase upload failed:", storageUploadError);
+      setAnalysisStage("idle");
+      setStatus(
+        storageUploadError.message ||
+          "Resume upload failed. Please try again."
+      );
+      return;
+    }
+
+    debugStage = "submitting_uploaded_resume";
+    setStatus("Resume uploaded. Starting analysis...");
+
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+      body: JSON.stringify({
+        path: uploadUrlData.path,
+        fileName: resumeFile.name,
+      }),
+    });
+
     debugStage = "response_received";
 
     const responseText = await response.text();
@@ -599,7 +658,7 @@ async function handleAnalyze() {
     console.error("Analyze failure details:", errorMessage);
 
     setStatus(
-      `DEBUG [${debugStage}]: ${errorMessage || "Request failed. Check your connection."}`
+      errorMessage || "Resume analysis failed. Please check your connection and try again."
     );
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));
