@@ -658,7 +658,7 @@ async function handleAnalyze() {
     console.error("Analyze failure details:", errorMessage);
 
     setStatus(
-      errorMessage || "Resume analysis failed. Please check your connection and try again."
+      `Failed at stage: ${debugStage}. Error: ${errorMessage || "Unknown network error"}`
     );
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));
