@@ -391,37 +391,47 @@ async function handleAnalyze() {
     const formData = new FormData();
     formData.append("file", resumeFile);
 
-    console.log("[Resume Debug] Fetch starting", {
+    console.log("[Resume Debug] XHR upload starting", {
       origin: window.location.origin,
-      userAgent: navigator.userAgent,
       fileName: resumeFile.name,
       fileSize: resumeFile.size,
       fileType: resumeFile.type,
-      formDataHasFile: formData.has("file"),
       timestamp: new Date().toISOString(),
     });
 
-    let response: Response;
-    try {
-      response = await fetch("/api/analyze", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          Accept: "application/json",
-        },
-        cache: "no-store",
-        body: formData,
-      });
-      console.log("[Resume Debug] Fetch resolved", response.status);
-    } catch (fetchError) {
-      console.error("[Resume Debug] Fetch rejected", {
-        name: fetchError instanceof Error ? fetchError.name : "unknown",
-        message: fetchError instanceof Error ? fetchError.message : String(fetchError),
-        stack: fetchError instanceof Error ? fetchError.stack : undefined,
-        timestamp: new Date().toISOString(),
-      });
-      throw fetchError;
-    }
+    const response = await new Promise<Response>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/analyze");
+      xhr.withCredentials = true;
+      xhr.setRequestHeader("Accept", "application/json");
+
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          console.log("[Resume Debug] Upload progress", {
+            loaded: event.loaded,
+            total: event.total,
+          });
+        }
+      };
+
+      xhr.onload = () => {
+        console.log("[Resume Debug] XHR completed", xhr.status);
+        resolve(new Response(xhr.responseText, {
+          status: xhr.status,
+          statusText: xhr.statusText,
+          headers: {
+            "Content-Type": xhr.getResponseHeader("Content-Type") || "application/json",
+          },
+        }));
+      };
+
+      xhr.onerror = () => reject(new Error("XHR network error"));
+      xhr.onabort = () => reject(new Error("XHR upload aborted"));
+      xhr.ontimeout = () => reject(new Error("XHR upload timed out"));
+      xhr.timeout = 120000;
+
+      xhr.send(formData);
+    });
 
     debugStage = "response_received";
 
