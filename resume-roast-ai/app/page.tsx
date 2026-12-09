@@ -391,15 +391,37 @@ async function handleAnalyze() {
     const formData = new FormData();
     formData.append("file", resumeFile);
 
-    const response = await fetch("/api/analyze", {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        Accept: "application/json",
-      },
-      cache: "no-store",
-      body: formData,
+    console.log("[Resume Debug] Fetch starting", {
+      origin: window.location.origin,
+      userAgent: navigator.userAgent,
+      fileName: resumeFile.name,
+      fileSize: resumeFile.size,
+      fileType: resumeFile.type,
+      formDataHasFile: formData.has("file"),
+      timestamp: new Date().toISOString(),
     });
+
+    let response: Response;
+    try {
+      response = await fetch("/api/analyze", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          Accept: "application/json",
+        },
+        cache: "no-store",
+        body: formData,
+      });
+      console.log("[Resume Debug] Fetch resolved", response.status);
+    } catch (fetchError) {
+      console.error("[Resume Debug] Fetch rejected", {
+        name: fetchError instanceof Error ? fetchError.name : "unknown",
+        message: fetchError instanceof Error ? fetchError.message : String(fetchError),
+        stack: fetchError instanceof Error ? fetchError.stack : undefined,
+        timestamp: new Date().toISOString(),
+      });
+      throw fetchError;
+    }
 
     debugStage = "response_received";
 
