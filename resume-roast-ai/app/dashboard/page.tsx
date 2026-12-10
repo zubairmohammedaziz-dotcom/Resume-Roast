@@ -85,6 +85,7 @@ export default function Dashboard() {
   const [applicationCompany, setApplicationCompany] = useState("");
   const [applicationRole, setApplicationRole] = useState("");
   const [applicationLoading, setApplicationLoading] = useState(false);
+  const [trackingJobUrl, setTrackingJobUrl] = useState<string | null>(null);
 
   const [historyLoaded, setHistoryLoaded] = useState(false);
   const [planLoaded, setPlanLoaded] = useState(false);
@@ -488,6 +489,65 @@ export default function Dashboard() {
       body: JSON.stringify({ type: "job", job: jobToDelete }),
     }).catch((error) => console.error("Saved job delete sync failed:", error));
     setMessage("Saved opportunity removed.");
+  }
+
+  async function addSavedJobToTracker(job: SavedJob) {
+    const jobUrl = job.url.trim().toLowerCase();
+    const jobCompany = job.company.trim().toLowerCase();
+    const jobRole = job.role.trim().toLowerCase();
+
+    const alreadyTracked = applications.some((application) => {
+      const tracked = application.job_data;
+      const trackedUrl =
+        typeof tracked?.url === "string" ? tracked.url.trim().toLowerCase() : "";
+      const trackedCompany =
+        typeof tracked?.company === "string"
+          ? tracked.company.trim().toLowerCase()
+          : "";
+      const trackedRole =
+        typeof tracked?.role === "string" ? tracked.role.trim().toLowerCase() : "";
+
+      return (
+        (jobUrl !== "" && trackedUrl === jobUrl) ||
+        (trackedCompany === jobCompany && trackedRole === jobRole)
+      );
+    });
+
+    if (alreadyTracked) {
+      setMessage("This opportunity is already in your application tracker.");
+      return;
+    }
+
+    setTrackingJobUrl(job.url);
+    try {
+      const response = await fetch("/api/dashboard/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          job: {
+            company: job.company,
+            role: job.role,
+            location: job.location,
+            url: job.url,
+            salary: job.salary,
+            match: job.match,
+          },
+          status: "applied",
+          appliedAt: new Date().toISOString(),
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to track application.");
+
+      setApplications((current) => [data.application, ...current]);
+      setMessage("Opportunity added to your application tracker.");
+    } catch (error) {
+      console.error("Saved job tracking failed:", error);
+      setMessage("Unable to track this opportunity. Please try again.");
+    } finally {
+      setTrackingJobUrl(null);
+    }
   }
 
   async function addApplication(event: React.FormEvent<HTMLFormElement>) {
@@ -1009,6 +1069,8 @@ export default function Dashboard() {
                   key={`${job.company}-${job.role}-${job.url}-${index}`}
                   job={job}
                   onDelete={deleteSavedJob}
+                  onApply={addSavedJobToTracker}
+                  tracking={trackingJobUrl === job.url}
                 />
               ))}
             </div>
@@ -1401,9 +1463,13 @@ function ReportCard({
 function JobCard({
   job,
   onDelete,
+  onApply,
+  tracking,
 }: {
   job: SavedJob;
   onDelete: (job: SavedJob) => void;
+  onApply: (job: SavedJob) => void;
+  tracking: boolean;
 }) {
   return (
     <article className="rounded-[1.4rem] border border-white/[0.08] bg-[#0b0b0b] p-5 transition hover:border-orange-500/25 sm:p-6">
@@ -1451,6 +1517,15 @@ function JobCard({
           }`}
         >
           <Trash2 className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onApply(job)}
+          disabled={tracking}
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/[0.07] px-4 py-2.5 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/[0.12] disabled:cursor-wait disabled:opacity-60"
+        >
+          {tracking ? "Adding..." : "I've Applied"}
         </button>
 
         {isValidExternalUrl(job.url) ? (
