@@ -328,13 +328,6 @@ async function uploadResumeWithFetch(
 }
 
 async function handleAnalyze() {
-  let debugStage = "handler_started";
-  console.log("[ANALYZE DEBUG]", {
-    authStatus,
-    hasSession: !!session,
-    hasSelectedFile: !!selectedFile,
-    fileSize: selectedFile?.size,
-  });
 
   if (authStatus === "loading") {
     setStatus("Still checking your sign-in session. Please refresh and try again.");
@@ -367,7 +360,6 @@ async function handleAnalyze() {
     return;
   }
 
-  debugStage = "file_validated";
 
   trackEvent("analysis_started", {
     file_type: selectedFile.name.split(".").pop()?.toLowerCase() || "unknown",
@@ -385,19 +377,11 @@ async function handleAnalyze() {
     setAnalysisStage("uploading");
     setStatus("Uploading your resume...");
 
-    debugStage = "same_origin_multipart_upload";
     setStatus("Uploading your resume securely and starting analysis...");
 
     const formData = new FormData();
     formData.append("file", resumeFile);
 
-    console.log("[Resume Debug] XHR upload starting", {
-      origin: window.location.origin,
-      fileName: resumeFile.name,
-      fileSize: resumeFile.size,
-      fileType: resumeFile.type,
-      timestamp: new Date().toISOString(),
-    });
 
     const response = await new Promise<Response>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
@@ -405,17 +389,7 @@ async function handleAnalyze() {
       xhr.withCredentials = true;
       xhr.setRequestHeader("Accept", "application/json");
 
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable) {
-          console.log("[Resume Debug] Upload progress", {
-            loaded: event.loaded,
-            total: event.total,
-          });
-        }
-      };
-
       xhr.onload = () => {
-        console.log("[Resume Debug] XHR completed", xhr.status);
         resolve(new Response(xhr.responseText, {
           status: xhr.status,
           statusText: xhr.statusText,
@@ -433,7 +407,6 @@ async function handleAnalyze() {
       xhr.send(formData);
     });
 
-    debugStage = "response_received";
 
     const responseText = await response.text();
     let data;
@@ -615,21 +588,14 @@ async function handleAnalyze() {
       setUpgradeModalOpen(true);
     }
   } catch (error) {
-    console.error("Resume analysis error:", error);
 
     trackEvent("analysis_failed", {
       failure_type: "unexpected_error",
     });
 
     setAnalysisStage("idle");
-    const errorMessage =
-      error instanceof Error ? error.message : String(error);
-
-    console.error("Analyze failure stage:", debugStage);
-    console.error("Analyze failure details:", errorMessage);
-
     setStatus(
-      `Failed at stage: ${debugStage}. Error: ${errorMessage || "Unknown network error"}`
+      "Resume analysis couldn't be completed. Please check your connection and try again."
     );
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));

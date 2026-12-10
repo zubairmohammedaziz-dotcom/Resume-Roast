@@ -1247,10 +1247,7 @@ Return only the structured result required by the schema.
     return NextResponse.json(
       {
         success: false,
-        message:
-          error instanceof Error
-            ? error.message
-            : "AI analysis failed. Check terminal logs.",
+        message: "Resume analysis failed. Please try again later.",
       },
       { status: 500 }
     );
