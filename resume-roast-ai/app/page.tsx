@@ -830,10 +830,10 @@ function UploadWorkspace({
   return (
     <section
       id="resume-analyzer"
-      className="mx-auto mt-20 max-w-6xl overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#0b0b0b] shadow-[0_28px_90px_rgba(0,0,0,0.35)]"
+      className="mx-auto mt-8 max-w-6xl overflow-hidden sm:mt-20 rounded-[2rem] border border-white/[0.09] bg-[#0b0b0b] shadow-[0_28px_90px_rgba(0,0,0,0.35)]"
     >
-      <div className="grid lg:grid-cols-[0.85fr_1.15fr]">
-        <div className="relative overflow-hidden border-b border-white/[0.08] p-5 sm:p-8 lg:border-b-0 lg:border-r lg:p-12">
+      <div className="grid min-w-0 lg:grid-cols-[0.85fr_1.15fr]">
+        <div className="relative min-w-0 overflow-hidden border-b border-white/[0.08] p-4 sm:p-8 lg:border-b-0 lg:border-r lg:p-12">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.13),transparent_46%)]" />
 
           <div className="relative">
@@ -841,7 +841,7 @@ function UploadWorkspace({
               Resume intelligence
             </p>
 
-            <h2 className="mt-5 max-w-lg text-3xl font-semibold leading-[1.1] tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
+            <h2 className="mt-4 max-w-lg text-2xl font-semibold leading-tight tracking-[-0.04em] text-white sm:mt-5 sm:text-4xl md:text-5xl">
               Build an application recruiters understand.
             </h2>
 
@@ -850,7 +850,7 @@ function UploadWorkspace({
               analysis to a targeted application.
             </p>
 
-            <div className="mt-10 space-y-3">
+            <div className="mt-6 space-y-3 sm:mt-10">
               <ProcessItem
                 number="01"
                 title="Analyze"
@@ -870,16 +870,16 @@ function UploadWorkspace({
               />
             </div>
 
-            <div className="mt-10 flex items-center gap-2 text-xs text-zinc-600">
+            <div className="mt-6 flex items-start gap-2 text-xs leading-5 text-zinc-600 sm:mt-10">
               <ShieldIcon />
               Your document is used only to generate your analysis.
             </div>
           </div>
         </div>
 
-        <div className="p-5 sm:p-8 lg:p-12">
+        <div className="min-w-0 p-4 sm:p-8 lg:p-12">
           {!selectedFile ? (
-            <label className="group flex min-h-[360px] cursor-pointer flex-col items-center justify-center rounded-[1.6rem] border border-dashed border-zinc-700 bg-black/25 px-6 text-center transition duration-200 hover:border-orange-500/60 hover:bg-orange-500/[0.035]">
+            <label className="group flex min-h-[260px] cursor-pointer sm:min-h-[360px] flex-col items-center justify-center rounded-[1.6rem] border border-dashed border-zinc-700 bg-black/25 px-6 text-center transition duration-200 hover:border-orange-500/60 hover:bg-orange-500/[0.035]">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-[#111111] text-orange-400">
                 <UploadIcon />
               </div>
@@ -952,7 +952,7 @@ function UploadWorkspace({
                 type="button"
                 onClick={onAnalyze}
                 disabled={isLoading}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 text-sm font-semibold text-black transition hover:bg-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/60 focus:ring-offset-2 focus:ring-offset-[#0b0b0b] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-5 flex min-h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-4 text-base font-semibold text-black transition hover:bg-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/60 focus:ring-offset-2 focus:ring-offset-[#0b0b0b] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isLoading ? (
                   <>
@@ -970,7 +970,7 @@ function UploadWorkspace({
           )}
 
           {status && !isLoading && (
-            <p className="mt-4 text-center text-sm text-zinc-500">
+            <p role="status" className="mt-4 break-words px-2 text-center text-sm leading-6 text-zinc-400">
               {status}
             </p>
           )}
