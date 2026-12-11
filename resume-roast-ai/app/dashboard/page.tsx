@@ -61,7 +61,7 @@ type Application = {
     location?: string;
     url?: string;
   };
-  status: "applied" | "assessment" | "interview" | "offered" | "rejected" | "withdrawn";
+  status: "started" | "applied" | "assessment" | "interview" | "offered" | "rejected" | "withdrawn";
   applied_at: string;
   updated_at?: string;
   interview_at: string | null;
@@ -998,6 +998,7 @@ export default function Dashboard() {
                       onChange={(event) => void updateApplication(application.id, { status: event.target.value })}
                       className="mt-2 min-h-10 w-full rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
                     >
+                      <option value="started">Application started</option>
                       <option value="applied">Applied</option>
                       <option value="assessment">Assessment</option>
                       <option value="interview">Interview</option>

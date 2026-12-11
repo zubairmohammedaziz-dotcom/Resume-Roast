@@ -86,6 +86,8 @@ const PIPELINE_STORAGE_KEY = "offernhire_job_pipeline";
 export default function JobMatches({ jobs }: Props) {
   const [savedJobs, setSavedJobs] = useState<string[]>([]);
   const [message, setMessage] = useState("");
+  const [pendingApply, setPendingApply] = useState<LiveJobMatch | null>(null);
+  const [applicationSaving, setApplicationSaving] = useState(false);
   const [openSearchMenu, setOpenSearchMenu] = useState<string | null>(null);
   const [selectedJob, setSelectedJob] = useState<LiveJobMatch | null>(null);
   const [compareJobs, setCompareJobs] = useState<LiveJobMatch[]>([]);
@@ -313,6 +315,81 @@ export default function JobMatches({ jobs }: Props) {
     }
   }
 
+  async function registerApplicationStarted(job: LiveJobMatch) {
+    setPendingApply(job);
+    try {
+      const response = await fetch("/api/dashboard/applications", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          job: {
+            company: job.company,
+            role: job.role,
+            location: job.location,
+            salary: job.salary,
+            url: job.url,
+            match: job.match,
+            source: job.source,
+          },
+          status: "started",
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        setMessage(data.error || "Could not add this opportunity to your tracker yet.");
+      }
+    } catch {
+      setMessage("Could not start tracker entry. You can still complete the application and confirm afterward.");
+    }
+  }
+
+  async function confirmApplicationSubmitted() {
+    if (!pendingApply || applicationSaving) return;
+
+    setApplicationSaving(true);
+    try {
+      const response = await fetch("/api/dashboard/applications", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          job: {
+            company: pendingApply.company,
+            role: pendingApply.role,
+            location: pendingApply.location,
+            salary: pendingApply.salary,
+            url: pendingApply.url,
+            match: pendingApply.match,
+            source: pendingApply.source,
+          },
+          status: "applied",
+          appliedAt: new Date().toISOString(),
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        setMessage(data.error || "Unable to save this application.");
+        return;
+      }
+
+      setMessage(
+        data.updated
+          ? `${pendingApply.role} updated to Applied in your tracker.`
+          : data.duplicate
+            ? "This role is already in your application tracker."
+            : `${pendingApply.role} added to your application tracker.`
+      );
+      setPendingApply(null);
+    } catch {
+      setMessage("Unable to save your application. Please try again.");
+    } finally {
+      setApplicationSaving(false);
+    }
+  }
+
   function toggleCompare(job: LiveJobMatch) {
     const key = getJobKey(job);
     const alreadySelected = compareJobs.some((item) => getJobKey(item) === key);
@@ -456,6 +533,35 @@ export default function JobMatches({ jobs }: Props) {
         </label>
         </div>
       </div>
+
+      {pendingApply && (
+        <div className="mt-4 rounded-2xl border border-orange-500/25 bg-orange-500/[0.05] p-4 sm:p-5">
+          <p className="text-sm font-semibold text-white">
+            Did you submit your application?
+          </p>
+          <p className="mt-1 text-xs leading-5 text-zinc-400">
+            {pendingApply.role} at {pendingApply.company}. After completing the application in the new tab, return here and confirm to add it to your tracker.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={applicationSaving}
+              onClick={confirmApplicationSubmitted}
+              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-orange-400 disabled:opacity-50"
+            >
+              {applicationSaving ? "Saving..." : "Yes, I submitted it"}
+            </button>
+            <button
+              type="button"
+              disabled={applicationSaving}
+              onClick={() => setPendingApply(null)}
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/[0.09] px-4 py-2 text-sm text-zinc-300 hover:bg-white/[0.04] disabled:opacity-50"
+            >
+              Not yet
+            </button>
+          </div>
+        </div>
+      )}
 
       {message && (
         <div
@@ -679,6 +785,7 @@ export default function JobMatches({ jobs }: Props) {
                           href={job.url}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => void registerApplicationStarted(job)}
                           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-5 py-2.5 text-sm font-semibold text-emerald-300 transition hover:border-emerald-400/40 hover:bg-emerald-500/[0.13]"
                         >
                           Apply externally <ExternalLink className="h-4 w-4" />
@@ -738,6 +845,7 @@ export default function JobMatches({ jobs }: Props) {
           onClose={() => setSelectedJob(null)}
           onSave={() => handleSave(selectedJob)}
           onTailor={() => handleTailor(selectedJob)}
+          onApply={() => void registerApplicationStarted(selectedJob)}
           pipelineStage={pipeline[getJobKey(selectedJob)] || "interested"}
           onPipelineChange={(stage) => updatePipeline(selectedJob, stage)}
         />
@@ -1282,6 +1390,7 @@ function JobIntelligenceModal({
   onClose,
   onSave,
   onTailor,
+  onApply,
   pipelineStage,
   onPipelineChange,
 }: {
@@ -1290,6 +1399,7 @@ function JobIntelligenceModal({
   onClose: () => void;
   onSave: () => void;
   onTailor: () => void;
+  onApply: () => void;
   pipelineStage: PipelineStage;
   onPipelineChange: (stage: PipelineStage) => void;
 }) {
@@ -1391,7 +1501,7 @@ function JobIntelligenceModal({
               <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} /> {saved ? "Saved" : "Save opportunity"}
             </button>
             {hasDirectApply && (
-              <a href={job.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-5 text-sm font-semibold text-emerald-300">
+              <a href={job.url} target="_blank" rel="noopener noreferrer" onClick={onApply} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-5 text-sm font-semibold text-emerald-300">
                 Apply externally <ExternalLink className="h-4 w-4" />
               </a>
             )}

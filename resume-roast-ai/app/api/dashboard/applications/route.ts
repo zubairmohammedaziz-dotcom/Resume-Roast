@@ -7,6 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const statuses = [
+  "started",
   "applied",
   "assessment",
   "interview",
@@ -67,6 +68,60 @@ export async function POST(request: NextRequest) {
     const status: ApplicationStatus = statuses.includes(body.status)
       ? body.status
       : "applied";
+
+    const { data: existingApplications, error: lookupError } = await supabaseAdmin
+      .from("user_applications")
+      .select("id, job_data, status, applied_at")
+      .eq("user_id", userId);
+
+    if (lookupError) throw lookupError;
+
+    const incomingJob = body.job as Record<string, unknown>;
+    const incomingUrl =
+      typeof incomingJob.url === "string" ? incomingJob.url.trim().toLowerCase() : "";
+    const incomingCompany =
+      typeof incomingJob.company === "string" ? incomingJob.company.trim().toLowerCase() : "";
+    const incomingRole =
+      typeof incomingJob.role === "string" ? incomingJob.role.trim().toLowerCase() : "";
+
+    const duplicate = (existingApplications || []).find((item) => {
+      const existingJob = item.job_data as Record<string, unknown>;
+      const existingUrl =
+        typeof existingJob.url === "string" ? existingJob.url.trim().toLowerCase() : "";
+      const existingCompany =
+        typeof existingJob.company === "string" ? existingJob.company.trim().toLowerCase() : "";
+      const existingRole =
+        typeof existingJob.role === "string" ? existingJob.role.trim().toLowerCase() : "";
+
+      return (
+        (incomingUrl && existingUrl === incomingUrl) ||
+        (incomingCompany === existingCompany && incomingRole === existingRole)
+      );
+    });
+
+    if (duplicate) {
+      if (status === "applied" && duplicate.status === "started") {
+        const { data: updated, error: updateError } = await supabaseAdmin
+          .from("user_applications")
+          .update({
+            status: "applied",
+            applied_at:
+              typeof body.appliedAt === "string"
+                ? body.appliedAt
+                : new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("user_id", userId)
+          .eq("id", duplicate.id)
+          .select("*")
+          .single();
+
+        if (updateError) throw updateError;
+        return response({ application: updated, duplicate: true, updated: true });
+      }
+
+      return response({ application: duplicate, duplicate: true });
+    }
 
     const { data, error } = await supabaseAdmin
       .from("user_applications")
