@@ -383,30 +383,15 @@ async function handleAnalyze() {
     formData.append("file", resumeFile);
 
 
-    const response = await new Promise<Response>((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open("POST", "/api/analyze");
-      xhr.withCredentials = true;
-      xhr.setRequestHeader("Accept", "application/json");
-
-      xhr.onload = () => {
-        resolve(new Response(xhr.responseText, {
-          status: xhr.status,
-          statusText: xhr.statusText,
-          headers: {
-            "Content-Type": xhr.getResponseHeader("Content-Type") || "application/json",
-          },
-        }));
-      };
-
-      xhr.onerror = () => reject(new Error("XHR network error"));
-      xhr.onabort = () => reject(new Error("XHR upload aborted"));
-      xhr.ontimeout = () => reject(new Error("XHR upload timed out"));
-      xhr.timeout = 120000;
-
-      xhr.send(formData);
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      body: formData,
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+      },
+      cache: "no-store",
     });
-
 
     const responseText = await response.text();
     let data;
@@ -588,14 +573,22 @@ async function handleAnalyze() {
       setUpgradeModalOpen(true);
     }
   } catch (error) {
+    console.error("[ANALYZE FRONTEND FAILURE]", {
+      error,
+      message: error instanceof Error ? error.message : String(error),
+      name: error instanceof Error ? error.name : typeof error,
+      timestamp: new Date().toISOString(),
+    });
 
     trackEvent("analysis_failed", {
-      failure_type: "unexpected_error",
+      failure_type: error instanceof Error ? error.name : "unknown_error",
     });
 
     setAnalysisStage("idle");
     setStatus(
-      "Resume analysis couldn't be completed. Please check your connection and try again."
+      error instanceof Error
+        ? `Analysis failed: ${error.message}`
+        : "Analysis failed. Check browser console for details."
     );
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));
