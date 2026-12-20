@@ -18,6 +18,7 @@ const TailorResume = dynamic(() => import("../components/TailorResume"), {
 });
 import type { JobMatch, Report } from "../types/report";
 import { limitJobMatches } from "../lib/freeLimits";
+import { supabase } from "../lib/supabase";
 
 type WorkspaceTab = "overview" | "jobs" | "tailor";
 
@@ -352,25 +353,66 @@ async function handleAnalyze() {
     setAnalysisStage("uploading");
     setStatus("Uploading your resume...");
 
-    debugStage = "formdata_creation";
-    const formData = new FormData();
-    formData.append("resume", selectedFile);
-    debugStage = "formdata_ready";
+    debugStage = "requesting_signed_upload";
+    const uploadUrlResponse = await fetch("/api/analyze/upload-url", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+      body: JSON.stringify({
+        fileName: resumeFile.name,
+        fileSize: resumeFile.size,
+        mimeType: resumeFile.type || "application/octet-stream",
+      }),
+    });
 
-    progressTimers.push(window.setTimeout(() => {
-      setAnalysisStage("extracting");
-      setStatus("Extracting your experience and skills...");
-    }, 700));
+    const uploadUrlData = await uploadUrlResponse.json();
 
-    progressTimers.push(window.setTimeout(() => {
-      setAnalysisStage("evaluating");
-      setStatus("Evaluating ATS and recruiter readiness...");
-    }, 1800));
+    if (!uploadUrlResponse.ok || !uploadUrlData.success) {
+      if (uploadUrlResponse.status === 401) {
+        setStatus("Your session has expired. Please sign in again.");
+        await signIn("google");
+        return;
+      }
+      throw new Error(uploadUrlData.message || "Unable to prepare the secure upload.");
+    }
 
-    debugStage = "fetch_started";
+    debugStage = "direct_supabase_upload";
+    setStatus("Uploading your resume securely...");
+
+    const { error: storageUploadError } = await supabase.storage
+      .from("resume-uploads")
+      .uploadToSignedUrl(
+        uploadUrlData.path,
+        uploadUrlData.token,
+        resumeFile,
+        {
+          contentType: uploadUrlData.mimeType,
+          cacheControl: "3600",
+          upsert: false,
+        }
+      );
+
+    if (storageUploadError) {
+      throw new Error(storageUploadError.message || "Resume upload failed.");
+    }
+
+    debugStage = "submitting_uploaded_resume";
     const response = await fetch("/api/analyze", {
       method: "POST",
-      body: formData,
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        path: uploadUrlData.path,
+        fileName: resumeFile.name,
+      }),
+      cache: "no-store",
     });
     debugStage = "response_received";
 
@@ -565,7 +607,7 @@ async function handleAnalyze() {
       error instanceof Error ? error.message : String(error);
 
     console.error("Analyze failure details:", errorMessage);
-    setStatus(`DEBUG [${debugStage}]: ${errorMessage || "Network error."}`);
+    setStatus(errorMessage || "Unable to analyze your resume. Please try again.");
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));
     setIsLoading(false);
@@ -666,9 +708,7 @@ async function handleAnalyze() {
             analysisStage={analysisStage}
             onFileChange={(file) => {
               setSelectedFile(file);
-              setStatus(
-                `FILE DEBUG: name=${file.name} | type=${file.type || "empty"} | size=${file.size} | lastModified=${file.lastModified}`
-              );
+              setStatus("Resume uploaded. Ready to analyze.");
               setJobRecommendations([]);
               setAnalysisStage("idle");
 

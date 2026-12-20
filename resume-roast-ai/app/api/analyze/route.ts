@@ -832,6 +832,7 @@ Before returning the response, silently verify:
 `;
 
 export async function POST(req: NextRequest) {
+  let uploadedStoragePath: string | null = null;
   let claimedFreeClaimId: string | null = null;
   let stage = "session_validation";
   const startedAt = Date.now();
@@ -853,15 +854,66 @@ export async function POST(req: NextRequest) {
     stage = "resume_upload";
     console.info("[ANALYZE] Session validated");
 
-    const formData = await req.formData();
-    const file = formData.get("resume");
+    let file: File | null = null;
+    const contentType = req.headers.get("content-type") ?? "";
+
+    if (contentType.toLowerCase().includes("application/json")) {
+      const body = await req.json();
+      const requestedPath = String(body.path ?? "");
+      const requestedFileName = String(body.fileName ?? "").split(/[\\\\/]/).pop() ?? "";
+      const segments = requestedPath.split("/");
+      const pathFileName = segments[1] ?? "";
+      const extension = requestedFileName.split(".").pop()?.toLowerCase() ?? "";
+      const validUuidFile = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(pdf|docx)$/i;
+
+      if (
+        segments.length !== 2 ||
+        segments[0] !== userId ||
+        !validUuidFile.test(pathFileName) ||
+        !["pdf", "docx"].includes(extension) ||
+        pathFileName.split(".").pop()?.toLowerCase() !== extension
+      ) {
+        return NextResponse.json(
+          { success: false, message: "Invalid resume upload reference." },
+          { status: 400 }
+        );
+      }
+
+      uploadedStoragePath = requestedPath;
+      stage = "storage_download";
+
+      const { data: storedFile, error: downloadError } = await supabaseAdmin
+        .storage.from("resume-uploads").download(uploadedStoragePath);
+
+      if (downloadError || !storedFile) {
+        console.error("[ANALYZE] Storage download failed:", downloadError);
+        return NextResponse.json(
+          { success: false, message: "Unable to retrieve your uploaded resume. Please upload it again." },
+          { status: 400 }
+        );
+      }
+
+      if (storedFile.size === 0 || storedFile.size > 4 * 1024 * 1024) {
+        return NextResponse.json(
+          { success: false, message: "The resume must be 4 MB or smaller." },
+          { status: 413 }
+        );
+      }
+
+      file = new File(
+        [await storedFile.arrayBuffer()],
+        requestedFileName,
+        { type: extension === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }
+      );
+    } else {
+      const formData = await req.formData();
+      const entry = formData.get("resume");
+      file = entry instanceof File ? entry : null;
+    }
 
     if (!(file instanceof File)) {
       return NextResponse.json(
-        {
-          success: false,
-          message: "No resume uploaded.",
-        },
+        { success: false, message: "No resume uploaded." },
         { status: 400 }
       );
     }
@@ -1192,6 +1244,16 @@ Return only the structured result required by the schema.
       },
       { status: 500 }
     );
+  } finally {
+    if (uploadedStoragePath) {
+      const { error: cleanupError } = await supabaseAdmin.storage
+        .from("resume-uploads")
+        .remove([uploadedStoragePath]);
+
+      if (cleanupError) {
+        console.error("[ANALYZE] Temporary resume cleanup failed:", cleanupError);
+      }
+    }
   }
 }
 
