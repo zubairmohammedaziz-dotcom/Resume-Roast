@@ -65,13 +65,13 @@ export default function ResumePreview({
   ].filter((item): item is string => Boolean(item?.trim()));
 
   return (
-    <div className="mt-5 overflow-x-auto rounded-[1.5rem] border border-white/10 bg-[#111111] p-3 sm:p-5 lg:p-7">
+    <div className="mt-5 min-w-0 overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#111111] p-2 sm:p-5 lg:p-7">
       <article
         id="resume-preview"
-        className="resume-preview mx-auto min-h-[1120px] w-[794px] bg-white px-[58px] py-[52px] text-slate-900 shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
+        className="resume-preview mx-auto min-h-[1120px] w-full max-w-[794px] bg-white px-4 py-7 text-slate-900 shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:px-[58px] sm:py-[52px]"
       >
         <header className="border-b border-slate-300 pb-6 text-center">
-          <h1 className="text-[30px] font-semibold uppercase tracking-[0.08em] text-slate-950">
+          <h1 className="break-words text-[30px] font-semibold uppercase tracking-[0.08em] text-slate-950">
             {name}
           </h1>
 
@@ -80,7 +80,7 @@ export default function ResumePreview({
           </p>
 
           {contactItems.length > 0 && (
-            <p className="mx-auto mt-3 max-w-[650px] text-[10.5px] leading-5 text-slate-500">
+            <p className="mx-auto mt-3 max-w-[650px] break-words text-[10.5px] leading-5 text-slate-500">
               {contactItems.join("  •  ")}
             </p>
           )}
@@ -108,7 +108,7 @@ export default function ResumePreview({
                     <div className="flex items-start justify-between gap-8">
                       <div className="min-w-0">
                         {item.jobTitle && (
-                          <h3 className="text-[12px] font-semibold text-slate-950">
+                          <h3 className="break-words text-[12px] font-semibold text-slate-950">
                             {item.jobTitle}
                           </h3>
                         )}
