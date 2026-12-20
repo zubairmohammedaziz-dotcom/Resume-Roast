@@ -115,7 +115,7 @@ export default function Hero() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid min-w-0 grid-cols-3 gap-1.5 sm:gap-2">
                 <MetricPill label="Best match" value="89" suffix="%" />
                 <MetricPill
                   label="Interview ready"
@@ -222,8 +222,8 @@ function MetricPill({
   suffix?: string;
 }) {
   return (
-    <div className="min-w-[82px] rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-3 text-left">
-      <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-zinc-700">
+    <div className="min-w-0 rounded-xl border border-white/[0.08] bg-white/[0.025] px-2 py-3 text-left sm:px-3">
+      <p className="break-words text-[8px] font-semibold uppercase tracking-[0.08em] text-zinc-700 sm:text-[9px] sm:tracking-[0.15em]">
         {label}
       </p>
 

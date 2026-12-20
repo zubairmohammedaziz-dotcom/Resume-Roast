@@ -589,7 +589,7 @@ export default function Pricing({ checkoutOnly = false }: { checkoutOnly?: boole
     <section
       id="pricing"
       aria-labelledby="pricing-heading"
-      className="relative mt-24 overflow-hidden rounded-[2rem] border border-white/10 bg-zinc-950 px-5 py-16 shadow-2xl shadow-black/40 sm:px-6 md:px-12 md:py-20"
+      className="relative mt-16 overflow-hidden rounded-[2rem] border border-white/10 bg-zinc-950 px-4 py-12 shadow-2xl shadow-black/40 sm:mt-24 sm:px-6 sm:py-16 md:px-12 md:py-20"
     >
       <div
         aria-hidden="true"
@@ -617,7 +617,7 @@ export default function Pricing({ checkoutOnly = false }: { checkoutOnly?: boole
 
           <h2
             id="pricing-heading"
-            className="mt-5 text-4xl font-black tracking-tight text-white md:text-5xl"
+            className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl md:text-5xl"
           >
             {isPro
               ? "You’re on Pro. Keep building stronger applications."

@@ -607,7 +607,7 @@ async function handleAnalyze() {
       error instanceof Error ? error.message : String(error);
 
     console.error("Analyze failure details:", errorMessage);
-    setStatus(`DEBUG [${debugStage}]: ${errorMessage || "Network error."}`);
+    setStatus(errorMessage || "Unable to analyze your resume. Please try again.");
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));
     setIsLoading(false);
@@ -708,9 +708,7 @@ async function handleAnalyze() {
             analysisStage={analysisStage}
             onFileChange={(file) => {
               setSelectedFile(file);
-              setStatus(
-                `FILE DEBUG: name=${file.name} | type=${file.type || "empty"} | size=${file.size} | lastModified=${file.lastModified}`
-              );
+              setStatus("Resume uploaded. Ready to analyze.");
               setJobRecommendations([]);
               setAnalysisStage("idle");
 
