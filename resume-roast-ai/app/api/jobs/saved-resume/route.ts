@@ -58,8 +58,9 @@ export async function GET() {
       const isPro =
         ["pro", "pro_monthly"].includes(plan) &&
         ["active", "authenticated"].includes(status) &&
-        (periodEnd === null ||
-          (Number.isFinite(periodEnd) && periodEnd > Date.now()));
+        periodEnd !== null &&
+        Number.isFinite(periodEnd) &&
+        periodEnd > Date.now();
 
       if (!isPro) {
         return response(

@@ -109,7 +109,7 @@ function timestampToIso(
 
 async function fetchSubscription(
   subscriptionId: string
-): Promise<SubscriptionEntity | null> {
+): Promise<SubscriptionEntity> {
   const keyId =
     process.env.RAZORPAY_KEY_ID;
 
@@ -117,11 +117,7 @@ async function fetchSubscription(
     process.env.RAZORPAY_KEY_SECRET;
 
   if (!keyId || !keySecret) {
-    console.error(
-      "Razorpay API credentials are missing."
-    );
-
-    return null;
+    throw new Error("Razorpay API credentials are missing.");
   }
 
   const razorpay = new Razorpay({
@@ -137,50 +133,22 @@ async function fetchSubscription(
 
     return subscription as unknown as SubscriptionEntity;
   } catch (error) {
-    console.error(
-      "Unable to fetch Razorpay subscription:",
-      error
-    );
-
-    return null;
+    console.error("Unable to fetch Razorpay subscription:", error);
+    throw new Error("Unable to fetch the latest Razorpay subscription state.");
   }
 }
 
 function getSubscriptionStatus(
-  eventName: string,
-  razorpayStatus?: string
-) {
-  if (
-    eventName === "subscription.cancelled" ||
-    eventName === "subscription.completed"
-  ) {
-    return "inactive";
-  }
+  razorpayStatus: string | undefined,
+  currentPeriodEnd: string | null
+): "active" | "inactive" {
+  const status = razorpayStatus?.trim().toLowerCase();
 
-  if (
-    eventName === "subscription.halted" ||
-    eventName === "subscription.paused"
-  ) {
-    return "inactive";
-  }
-
-  if (
-    eventName === "payment.captured" ||
-    eventName === "subscription.activated" ||
-    eventName === "subscription.authenticated" ||
-    eventName === "subscription.charged"
-  ) {
-    return "active";
-  }
-
-  if (
-    razorpayStatus === "active" ||
-    razorpayStatus === "authenticated"
-  ) {
-    return "active";
-  }
-
-  return "inactive";
+  return (
+    (status === "active" || status === "authenticated") &&
+    currentPeriodEnd !== null &&
+    new Date(currentPeriodEnd).getTime() > Date.now()
+  ) ? "active" : "inactive";
 }
 
 export async function POST(request: Request) {
@@ -326,14 +294,14 @@ export async function POST(request: Request) {
       so we can access the notes added during
       create-subscription.
     */
-    if (
-      !subscription &&
-      subscriptionId
-    ) {
-      subscription =
-        await fetchSubscription(
-          subscriptionId
-        );
+    if (subscriptionId) {
+      // Always use Razorpay's latest state, not a potentially delayed webhook snapshot.
+      subscription = await fetchSubscription(subscriptionId);
+    } else {
+      return NextResponse.json(
+        { success: false, error: "Webhook has no subscription ID." },
+        { status: 500, headers: noCacheHeaders }
+      );
     }
 
     const subscriptionNotes =
@@ -396,37 +364,47 @@ export async function POST(request: Request) {
       );
     }
 
-    const status =
-      getSubscriptionStatus(
-        eventName,
-        subscription?.status
-      );
+    const razorpayCurrentEnd =
+      timestampToIso(subscription?.current_end);
 
     const currentPeriodEnd =
-      timestampToIso(
-        subscription?.current_end
-      ) ||
-      timestampToIso(
-        subscription?.ended_at
-      ) ||
-      new Date(
-        Date.now() +
-          31 * 24 * 60 * 60 * 1000
-      ).toISOString();
+      razorpayCurrentEnd ||
+      timestampToIso(subscription?.ended_at);
+
+    const status = getSubscriptionStatus(
+      subscription?.status,
+      razorpayCurrentEnd
+    );
+
+    if (!currentPeriodEnd) {
+      console.error("Razorpay subscription has no reliable expiry date.", {
+        eventName,
+        subscriptionId,
+        razorpayStatus: subscription?.status,
+      });
+
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Subscription expiry date is unavailable.",
+        },
+        {
+          status: 500,
+          headers: noCacheHeaders,
+        }
+      );
+    }
+
+    let resolvedUserId = userId;
 
     const subscriptionRecord = {
-      user_id:
-        userId || userEmail,
+      user_id: resolvedUserId,
       user_email: userEmail,
       plan: "pro_monthly",
       status,
       current_period_end:
         currentPeriodEnd,
-      cancel_at_period_end:
-        eventName ===
-          "subscription.cancelled" ||
-        eventName ===
-          "subscription.completed",
+      cancel_at_period_end: false,
       razorpay_customer_id:
         subscription?.customer_id ||
         payment?.customer_id ||
@@ -458,7 +436,7 @@ export async function POST(request: Request) {
         error,
       } = await supabaseAdmin
         .from("subscriptions")
-        .select("id")
+        .select("id, user_id")
         .eq(
           "razorpay_subscription_id",
           subscriptionId
@@ -466,14 +444,15 @@ export async function POST(request: Request) {
         .limit(1);
 
       if (error) {
-        console.error(
-          "Subscription ID lookup failed:",
-          error
+        console.error("Subscription ID lookup failed:", error);
+        return NextResponse.json(
+          { success: false, error: "Subscription lookup failed." },
+          { status: 500, headers: noCacheHeaders }
         );
       }
 
-      existingSubscriptionId =
-        data?.[0]?.id || null;
+      existingSubscriptionId = data?.[0]?.id || null;
+      resolvedUserId = data?.[0]?.user_id || resolvedUserId;
     }
 
     if (
@@ -490,9 +469,10 @@ export async function POST(request: Request) {
         .limit(1);
 
       if (error) {
-        console.error(
-          "User ID subscription lookup failed:",
-          error
+        console.error("User ID subscription lookup failed:", error);
+        return NextResponse.json(
+          { success: false, error: "User subscription lookup failed." },
+          { status: 500, headers: noCacheHeaders }
         );
       }
 
@@ -509,20 +489,39 @@ export async function POST(request: Request) {
         error,
       } = await supabaseAdmin
         .from("subscriptions")
-        .select("id")
+        .select("id, user_id")
         .eq("user_email", userEmail)
         .limit(1);
 
       if (error) {
-        console.error(
-          "Email subscription lookup failed:",
-          error
+        console.error("Email subscription lookup failed:", error);
+        return NextResponse.json(
+          { success: false, error: "Email subscription lookup failed." },
+          { status: 500, headers: noCacheHeaders }
         );
       }
 
-      existingSubscriptionId =
-        data?.[0]?.id || null;
+      existingSubscriptionId = data?.[0]?.id || null;
+      resolvedUserId = data?.[0]?.user_id || "";
+
+      if (!resolvedUserId) {
+        return NextResponse.json(
+          { success: false, error: "Unable to resolve the OffernHire user ID." },
+          { status: 500, headers: noCacheHeaders }
+        );
+      }
+
+      subscriptionRecord.user_id = resolvedUserId;
     }
+
+    if (!resolvedUserId) {
+      return NextResponse.json(
+        { success: false, error: "Unable to resolve the OffernHire user ID." },
+        { status: 500, headers: noCacheHeaders }
+      );
+    }
+
+    subscriptionRecord.user_id = resolvedUserId;
 
     let databaseError = null;
 

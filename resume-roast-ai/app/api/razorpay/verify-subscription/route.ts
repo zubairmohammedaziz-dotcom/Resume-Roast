@@ -301,15 +301,28 @@ export async function POST(request: Request) {
       );
     }
 
+    const currentEnd = subscription.current_end;
     const currentPeriodEnd =
-      subscription.current_end
-        ? new Date(
-            subscription.current_end * 1000
-          ).toISOString()
-        : new Date(
-            Date.now() +
-              31 * 24 * 60 * 60 * 1000
-          ).toISOString();
+      typeof currentEnd === "number" && Number.isFinite(currentEnd)
+        ? new Date(currentEnd * 1000).toISOString()
+        : null;
+
+    if (
+      !["active", "authenticated"].includes(
+        String(subscription.status ?? "").toLowerCase()
+      ) ||
+      !currentPeriodEnd ||
+      new Date(currentPeriodEnd).getTime() <= Date.now()
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          pending: true,
+          error: "Razorpay has not confirmed an active subscription with a valid billing period yet.",
+        },
+        { status: 409, headers: noCacheHeaders }
+      );
+    }
 
     const subscriptionRecord = {
       user_id: userId,
@@ -330,18 +343,34 @@ export async function POST(request: Request) {
     };
 
     const {
-      data: existingSubscriptions,
+      data: subscriptionMatches,
       error: lookupError,
     } = await supabaseAdmin
       .from("subscriptions")
       .select("id")
-      .or(
-        `user_id.eq.${userId},user_email.eq.${userEmail}`
-      )
-      .order("created_at", {
-        ascending: false,
-      })
+      .eq("razorpay_subscription_id", subscriptionId)
       .limit(1);
+
+    let existingSubscriptions = subscriptionMatches;
+
+    if (!lookupError && !existingSubscriptions?.length) {
+      const { data, error } = await supabaseAdmin
+        .from("subscriptions")
+        .select("id")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      if (error) {
+        console.error("User subscription lookup error:", error);
+        return NextResponse.json(
+          { success: false, error: "Payment verified, but subscription activation failed." },
+          { status: 500, headers: noCacheHeaders }
+        );
+      }
+
+      existingSubscriptions = data;
+    }
 
     if (lookupError) {
       console.error(

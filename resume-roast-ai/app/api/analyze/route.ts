@@ -970,7 +970,9 @@ export async function POST(req: NextRequest) {
     const isPro =
       ["pro", "pro_monthly"].includes(plan) &&
       ["active", "authenticated"].includes(status) &&
-      (periodEnd === null || (!Number.isNaN(periodEnd) && periodEnd > Date.now()));
+      periodEnd !== null &&
+      !Number.isNaN(periodEnd) &&
+      periodEnd > Date.now();
 
     const isAdmin =
       email === (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
