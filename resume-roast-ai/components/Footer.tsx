@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   FileText,
   HelpCircle,
@@ -16,19 +17,13 @@ export default function Footer() {
               href="/"
               className="inline-flex items-center gap-3"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 font-black text-black">
-                O
-              </span>
-
-              <div>
-                <h3 className="text-xl font-black text-white">
-                  OffernHire
-                </h3>
-
-                <p className="text-xs text-zinc-500">
-                  Your AI Career Copilot
-                </p>
-              </div>
+              <Image
+                src="/branding/offernhire-logo.png"
+                alt="OffernHire — From Resume to Offer Letter, Your Career Copilot"
+                width={420}
+                height={140}
+                className="h-auto w-[240px] max-w-full"
+              />
             </Link>
 
             <p className="mt-4 text-sm leading-7 text-zinc-400">

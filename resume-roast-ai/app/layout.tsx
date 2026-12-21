@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.offernhire.com"),
 
   title: {
-    default: "OffernHire | AI Career Copilot for Job Seekers",
+    default: "OffernHire | Your Career Copilot",
     template: "%s | OffernHire",
   },
 
@@ -46,11 +46,12 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "OffernHire | AI Career Copilot",
+    title: "OffernHire | Your Career Copilot",
     description:
       "Analyze resumes, tailor resumes, generate cover letters and prepare for interviews.",
     url: "https://www.offernhire.com",
     siteName: "OffernHire",
+    images: [{ url: "/branding/offernhire-logo.png", alt: "OffernHire — From Resume to Offer Letter, Your Career Copilot" }],
     type: "website",
   },
 };
