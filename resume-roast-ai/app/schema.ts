@@ -3,7 +3,7 @@ export const organizationSchema = {
   "@type": "Organization",
   name: "OffernHire",
   url: "https://www.offernhire.com",
-  logo: "https://www.offernhire.com/logo.png",
+  logo: "https://www.offernhire.com/branding/offernhire-logo.png",
   description:
     "OffernHire is an AI Career Copilot helping job seekers analyze resumes, improve ATS scores, tailor resumes, generate cover letters, prepare for interviews and discover relevant jobs.",
   sameAs: []
