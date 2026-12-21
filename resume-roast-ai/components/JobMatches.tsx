@@ -316,7 +316,20 @@ export default function JobMatches({ jobs }: Props) {
   }
 
   async function registerApplicationStarted(job: LiveJobMatch) {
+    if (!job.url) {
+      setMessage("Application URL is unavailable for this opportunity.");
+      return;
+    }
+
+    const applicationTab = window.open("about:blank", "_blank");
+
+    if (!applicationTab) {
+      setMessage("Please allow pop-ups for OffernHire and try again.");
+      return;
+    }
+
     setPendingApply(job);
+
     try {
       const response = await fetch("/api/dashboard/applications", {
         method: "POST",
@@ -337,11 +350,23 @@ export default function JobMatches({ jobs }: Props) {
       });
 
       const data = await response.json();
+
       if (!response.ok) {
-        setMessage(data.error || "Could not add this opportunity to your tracker yet.");
+        applicationTab.close();
+        setMessage(data.error || "Unable to save this opportunity.");
+        return;
       }
+
+      setMessage(
+        data.duplicate
+          ? "This opportunity is already in your tracker."
+          : `${job.role} saved to your application tracker.`
+      );
+
+      applicationTab.location.href = job.url;
     } catch {
-      setMessage("Could not start tracker entry. You can still complete the application and confirm afterward.");
+      applicationTab.close();
+      setMessage("Unable to save this opportunity. Please try again.");
     }
   }
 
@@ -781,15 +806,13 @@ export default function JobMatches({ jobs }: Props) {
                       </button>
 
                       {hasDirectApply ? (
-                        <a
-                          href={job.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <button
+                          type="button"
                           onClick={() => void registerApplicationStarted(job)}
                           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-5 py-2.5 text-sm font-semibold text-emerald-300 transition hover:border-emerald-400/40 hover:bg-emerald-500/[0.13]"
                         >
                           Apply externally <ExternalLink className="h-4 w-4" />
-                        </a>
+                        </button>
                       ) : (
                         <div className="relative" ref={searchMenuOpen ? menuAreaRef : undefined}>
                           <button
@@ -1455,9 +1478,9 @@ function JobIntelligenceModal({
               <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} /> {saved ? "Saved" : "Save opportunity"}
             </button>
             {hasDirectApply && (
-              <a href={job.url} target="_blank" rel="noopener noreferrer" onClick={onApply} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-5 text-sm font-semibold text-emerald-300">
+              <button type="button" onClick={onApply} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-5 text-sm font-semibold text-emerald-300">
                 Apply externally <ExternalLink className="h-4 w-4" />
-              </a>
+              </button>
             )}
             <button type="button" onClick={onTailor} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-bold text-black hover:bg-orange-400">
               Prepare application <ArrowRight className="h-4 w-4" />
