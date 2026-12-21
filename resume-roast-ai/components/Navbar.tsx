@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 
@@ -60,19 +61,14 @@ export default function Navbar() {
           onClick={closeMobileMenu}
           className="flex min-w-0 items-center gap-3"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500 text-lg font-black text-black sm:h-10 sm:w-10">
-            O
-          </div>
-
-          <div className="min-w-0">
-            <p className="truncate text-sm font-black text-white sm:text-lg">
-              OffernHire AI
-            </p>
-
-            <p className="hidden text-xs text-zinc-500 sm:block">
-              From Resume to Offer Letter — AI Career Copilot
-            </p>
-          </div>
+          <Image
+            src="/branding/offernhire-logo.png"
+            alt="OffernHire — From Resume to Offer Letter, Your Career Copilot"
+            width={420}
+            height={140}
+            priority
+            className="h-auto w-[190px] sm:w-[280px] md:w-[320px]"
+          />
         </Link>
 
         {/* Desktop Navigation */}
