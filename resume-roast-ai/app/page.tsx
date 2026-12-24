@@ -22,6 +22,16 @@ import { supabase } from "../lib/supabase";
 
 type WorkspaceTab = "overview" | "jobs" | "tailor";
 
+type SelectedJob = JobMatch & {
+  url?: string;
+  source?: string;
+  postedAt?: string;
+  employmentType?: string;
+  isLive?: boolean;
+  description?: string;
+  tailoringBrief: string;
+};
+
 type AnalyticsParameters = Record<
   string,
   string | number | boolean
@@ -101,6 +111,7 @@ const workspaceTabs: {
 export default function Home() {
   const { data: session, status: authStatus } = useSession();
   const [jobRecommendations, setJobRecommendations] = useState<JobMatch[]>([]);
+  const [selectedJob, setSelectedJob] = useState<SelectedJob | null>(null);
   const [jobsLoading, setJobsLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [status, setStatus] = useState("");
@@ -212,26 +223,6 @@ export default function Home() {
 
     void loadSavedReportAndFindJobs();
   }, [authStatus]);
-
-  useEffect(() => {
-    function openTailorWorkspace() {
-      setActiveTab("tailor");
-
-      trackEvent("tailor_started", {
-        source: "job_match",
-      });
-
-      window.setTimeout(() => {
-        document.getElementById("workspace-main")?.focus();
-      }, 150);
-    }
-
-    window.addEventListener("tailor-job", openTailorWorkspace);
-
-    return () => {
-      window.removeEventListener("tailor-job", openTailorWorkspace);
-    };
-  }, []);
 
   useEffect(() => {
     const sections = [
@@ -675,6 +666,83 @@ async function handleAnalyze() {
     }, 50);
   }
 
+  function prepareSelectedJob(
+    job: JobMatch & {
+      url?: string;
+      source?: string;
+      postedAt?: string;
+      employmentType?: string;
+      isLive?: boolean;
+      description?: string;
+    },
+    brief: string
+  ) {
+    setSelectedJob({ ...job, tailoringBrief: brief });
+    changeWorkspaceTab("tailor");
+  }
+
+  async function applyToSelectedJob() {
+    if (!selectedJob?.url) {
+      setStatus("Application URL is unavailable for this opportunity.");
+      return;
+    }
+
+    let applicationUrl: URL;
+    try {
+      applicationUrl = new URL(selectedJob.url);
+      if (!["https:", "http:"].includes(applicationUrl.protocol)) {
+        throw new Error("Unsupported application URL");
+      }
+    } catch {
+      setStatus("This opportunity has an invalid application URL.");
+      return;
+    }
+
+    const applicationTab = window.open("about:blank", "_blank");
+    if (!applicationTab) {
+      setStatus("Please allow pop-ups for OffernHire and try again.");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/dashboard/applications", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          job: {
+            company: selectedJob.company,
+            role: selectedJob.role,
+            location: selectedJob.location,
+            salary: selectedJob.salary,
+            url: applicationUrl.toString(),
+            match: selectedJob.match,
+            source: selectedJob.source,
+          },
+          status: "started",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        applicationTab.close();
+        setStatus(data.error || "Unable to save this opportunity.");
+        return;
+      }
+
+      setStatus(
+        data.duplicate
+          ? "This opportunity is already in your application tracker."
+          : "Application started and saved to your tracker."
+      );
+      applicationTab.location.href = applicationUrl.toString();
+    } catch {
+      applicationTab.close();
+      setStatus("Unable to save this opportunity. Please try again.");
+    }
+  }
+
   function startNewAnalysis() {
     trackEvent("new_analysis_started", {
       source: "workspace",
@@ -794,6 +862,7 @@ async function handleAnalyze() {
                   jobs={displayedJobs}
                   loading={jobsLoading}
                   onContinue={() => changeWorkspaceTab("tailor")}
+                  onPrepareJob={prepareSelectedJob}
                 />
               </div>
 
@@ -804,7 +873,11 @@ async function handleAnalyze() {
                 hidden={activeTab !== "tailor"}
                 className="p-3 sm:p-5 xl:p-6"
               >
-                <TailorResume report={report} />
+                <TailorResume
+                  report={report}
+                  job={selectedJob}
+                  onApply={applyToSelectedJob}
+                />
               </div>
             </section>
           </div>
@@ -1300,10 +1373,22 @@ function JobsWorkspace({
   jobs,
   loading,
   onContinue,
+  onPrepareJob,
 }: {
   jobs: JobMatch[];
   loading: boolean;
   onContinue: () => void;
+  onPrepareJob: (
+    job: JobMatch & {
+      url?: string;
+      source?: string;
+      postedAt?: string;
+      employmentType?: string;
+      isLive?: boolean;
+      description?: string;
+    },
+    brief: string
+  ) => void;
 }) {
   return (
     <div className="mx-auto max-w-[1320px]">
@@ -1326,7 +1411,7 @@ function JobsWorkspace({
       {loading ? (
         <JobLoadingState />
       ) : jobs.length > 0 ? (
-        <JobMatches jobs={jobs} />
+        <JobMatches jobs={jobs} onPrepareJob={onPrepareJob} />
       ) : (
         <EmptyState
           icon={<BriefcaseIcon />}

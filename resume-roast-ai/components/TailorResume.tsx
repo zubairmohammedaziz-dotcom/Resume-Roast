@@ -8,6 +8,13 @@ import ResumePreview from "./ResumePreview";
 
 type Props = {
   report: Report;
+  job: {
+    company: string;
+    role: string;
+    url?: string;
+    tailoringBrief: string;
+  } | null;
+  onApply: () => void;
 };
 
 type WorkspacePanel = "resume" | "cover-letter" | "interview";
@@ -65,7 +72,7 @@ type PremiumCoverLetterResult = {
   qualityScore?: number;
 };
 
-export default function TailorResume({ report }: Props) {
+export default function TailorResume({ report, job, onApply }: Props) {
   const [jobDescription, setJobDescription] = useState("");
   const [result, setResult] = useState<TailoredResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -137,31 +144,12 @@ export default function TailorResume({ report }: Props) {
       : report.projects || [];
 
   useEffect(() => {
-    function handleTailorJob(event: Event) {
-      const customEvent = event as CustomEvent<string>;
+    if (!job) return;
 
-      if (typeof customEvent.detail === "string") {
-        setJobDescription(customEvent.detail);
-        setActivePanel("resume");
-        setMessage("Job details added. Review and tailor your resume.");
-
-        window.setTimeout(() => {
-          document
-            .getElementById("job-description")
-            ?.focus();
-        }, 500);
-      }
-    }
-
-    window.addEventListener("tailor-job", handleTailorJob);
-
-    return () => {
-      window.removeEventListener(
-        "tailor-job",
-        handleTailorJob
-      );
-    };
-  }, []);
+    setJobDescription(job.tailoringBrief);
+    setActivePanel("resume");
+    setMessage("Job details added. Review and tailor your resume.");
+  }, [job]);
 
   async function handleTailor() {
     if (jobDescription.trim().length < 20) {
@@ -502,6 +490,17 @@ export default function TailorResume({ report }: Props) {
                 }
               />
             </nav>
+
+            {job?.url && (
+              <button
+                type="button"
+                onClick={onApply}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 font-semibold text-black transition hover:bg-orange-400"
+              >
+                Apply to {job.company}
+                <span aria-hidden="true">↗</span>
+              </button>
+            )}
           </div>
         </aside>
 

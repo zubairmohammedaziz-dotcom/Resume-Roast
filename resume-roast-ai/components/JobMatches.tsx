@@ -53,6 +53,7 @@ type LiveJobMatch = JobMatch & {
 
 type Props = {
   jobs: JobMatch[];
+  onPrepareJob: (job: LiveJobMatch, brief: string) => void;
 };
 
 type Platform = {
@@ -83,7 +84,7 @@ type OpportunityIntelligence = {
 const MAX_COMPARE_JOBS = 3;
 const PIPELINE_STORAGE_KEY = "offernhire_job_pipeline";
 
-export default function JobMatches({ jobs }: Props) {
+export default function JobMatches({ jobs, onPrepareJob }: Props) {
   const [savedJobs, setSavedJobs] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [pendingApply, setPendingApply] = useState<LiveJobMatch | null>(null);
@@ -255,12 +256,7 @@ export default function JobMatches({ jobs }: Props) {
   if (normalizedJobs.length === 0) return null;
 
   function handleTailor(job: LiveJobMatch) {
-    window.dispatchEvent(
-      new CustomEvent("tailor-job", {
-        detail: buildTailoringBrief(job),
-      })
-    );
-
+    onPrepareJob(job, buildTailoringBrief(job));
     setSelectedJob(null);
     setMessage(`${job.role} at ${job.company} is ready in your application workspace.`);
   }
