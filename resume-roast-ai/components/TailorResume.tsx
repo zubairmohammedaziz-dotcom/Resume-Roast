@@ -567,7 +567,7 @@ p { margin: 0 0 14px; text-align: left; }
                   setMessage("The application link is invalid or unavailable.");
                 }
               }}
-              canApply={Boolean(result && targetJob?.url)}
+              canApply={Boolean(result)}
               onCopy={() =>
                 copyText(
                   previewSummary,
