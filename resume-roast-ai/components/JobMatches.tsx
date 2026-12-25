@@ -95,6 +95,7 @@ export default function JobMatches({ jobs }: Props) {
   const [sortMode, setSortMode] = useState<SortMode>("best");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [locationFilter, setLocationFilter] = useState("");
   const [pipeline, setPipeline] = useState<PipelineMap>({});
   const menuAreaRef = useRef<HTMLDivElement | null>(null);
 
@@ -110,6 +111,10 @@ export default function JobMatches({ jobs }: Props) {
       const locationText = `${job.location || ""} ${job.employmentType || ""}`.toLowerCase();
 
       if (searchQuery.trim() && !searchableText.includes(searchQuery.trim().toLowerCase())) {
+        return false;
+      }
+
+      if (locationFilter.trim() && !locationText.includes(locationFilter.trim().toLowerCase())) {
         return false;
       }
 
@@ -147,7 +152,7 @@ export default function JobMatches({ jobs }: Props) {
 
       return Number(b.match || 0) - Number(a.match || 0);
     });
-  }, [filterMode, normalizedJobs, pipeline, savedJobs, searchQuery, sortMode]);
+  }, [filterMode, locationFilter, normalizedJobs, pipeline, savedJobs, searchQuery, sortMode]);
 
   const liveJobCount = useMemo(
     () =>
@@ -257,7 +262,17 @@ export default function JobMatches({ jobs }: Props) {
   function handleTailor(job: LiveJobMatch) {
     window.dispatchEvent(
       new CustomEvent("tailor-job", {
-        detail: buildTailoringBrief(job),
+        detail: {
+          description: buildTailoringBrief(job),
+          job: {
+            role: job.role,
+            company: job.company,
+            location: job.location,
+            salary: job.salary,
+            source: job.source,
+            url: job.url,
+          },
+        },
       })
     );
 
@@ -434,6 +449,58 @@ export default function JobMatches({ jobs }: Props) {
 
   return (
     <section className="mt-8" aria-labelledby="opportunity-hub-title">
+      <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-[#0b0b0b] p-3 sm:p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <label className="relative block w-full lg:max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-700" />
+            <span className="sr-only">Search opportunities</span>
+            <input
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search role, company or skill"
+              className="min-h-11 w-full rounded-xl border border-white/[0.09] bg-[#111] pl-10 pr-4 text-sm text-zinc-200 outline-none transition placeholder:text-zinc-700 focus:border-orange-500/40"
+            />
+          </label>
+          <label className="relative block w-full lg:max-w-xs">
+            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-700" />
+            <span className="sr-only">Filter by location</span>
+            <input
+              value={locationFilter}
+              onChange={(event) => setLocationFilter(event.target.value)}
+              placeholder="Location (city or remote)"
+              className="min-h-11 w-full rounded-xl border border-white/[0.09] bg-[#111] pl-10 pr-4 text-sm text-zinc-200 outline-none transition placeholder:text-zinc-700 focus:border-orange-500/40"
+            />
+          </label>
+
+          <div className="flex flex-wrap gap-2" aria-label="Opportunity filters">
+          <FilterButton active={filterMode === "all"} onClick={() => setFilterMode("all")}>All</FilterButton>
+          <FilterButton active={filterMode === "live"} onClick={() => setFilterMode("live")}>Live</FilterButton>
+          <FilterButton active={filterMode === "remote"} onClick={() => setFilterMode("remote")}>Remote / Hybrid</FilterButton>
+          <FilterButton active={filterMode === "saved"} onClick={() => setFilterMode("saved")}>Saved</FilterButton>
+          <FilterButton active={filterMode === "pipeline"} onClick={() => setFilterMode("pipeline")}>Pipeline</FilterButton>
+        </div>
+
+        <label className="flex items-center gap-2 text-xs text-zinc-600">
+          <Filter className="h-3.5 w-3.5" />
+          <span className="sr-only">Sort opportunities</span>
+          <select
+            value={sortMode}
+            onChange={(event) => setSortMode(event.target.value as SortMode)}
+            className="min-h-10 rounded-xl border border-white/[0.09] bg-[#111] px-3 text-sm text-zinc-300 outline-none transition focus:border-orange-500/40"
+          >
+            <option value="best">Best profile match</option>
+            <option value="fresh">Recently posted</option>
+            <option value="fewest-gaps">Fewest skill gaps</option>
+            <option value="salary">Highest salary signal</option>
+          </select>
+        </label>
+        </div>
+      </div>
+      <header className="mb-5 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] px-5 py-5 sm:px-6">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-orange-400">Recommended opportunities</p>
+        <h2 className="mt-2 text-2xl font-semibold text-white">Choose your target role</h2>
+        <p className="mt-2 text-sm text-zinc-500">Filter the opportunities, compare role fit, and choose where to apply.</p>
+      </header>
       <header className="overflow-hidden rounded-[1.75rem] border border-white/[0.08] bg-[#0d0d0d] shadow-[0_28px_90px_rgba(0,0,0,0.28)]">
         <div className="grid gap-7 p-5 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-end lg:p-8">
           <div>
@@ -520,44 +587,6 @@ export default function JobMatches({ jobs }: Props) {
         onTailor={handleTailor}
         onPipelineChange={updatePipeline}
       />
-
-      <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-[#0b0b0b] p-3 sm:p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <label className="relative block w-full lg:max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-700" />
-            <span className="sr-only">Search opportunities</span>
-            <input
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search role, company, city or skill"
-              className="min-h-11 w-full rounded-xl border border-white/[0.09] bg-[#111] pl-10 pr-4 text-sm text-zinc-200 outline-none transition placeholder:text-zinc-700 focus:border-orange-500/40"
-            />
-          </label>
-
-          <div className="flex flex-wrap gap-2" aria-label="Opportunity filters">
-          <FilterButton active={filterMode === "all"} onClick={() => setFilterMode("all")}>All</FilterButton>
-          <FilterButton active={filterMode === "live"} onClick={() => setFilterMode("live")}>Live</FilterButton>
-          <FilterButton active={filterMode === "remote"} onClick={() => setFilterMode("remote")}>Remote / Hybrid</FilterButton>
-          <FilterButton active={filterMode === "saved"} onClick={() => setFilterMode("saved")}>Saved</FilterButton>
-          <FilterButton active={filterMode === "pipeline"} onClick={() => setFilterMode("pipeline")}>Pipeline</FilterButton>
-        </div>
-
-        <label className="flex items-center gap-2 text-xs text-zinc-600">
-          <Filter className="h-3.5 w-3.5" />
-          <span className="sr-only">Sort opportunities</span>
-          <select
-            value={sortMode}
-            onChange={(event) => setSortMode(event.target.value as SortMode)}
-            className="min-h-10 rounded-xl border border-white/[0.09] bg-[#111] px-3 text-sm text-zinc-300 outline-none transition focus:border-orange-500/40"
-          >
-            <option value="best">Best profile match</option>
-            <option value="fresh">Recently posted</option>
-            <option value="fewest-gaps">Fewest skill gaps</option>
-            <option value="salary">Highest salary signal</option>
-          </select>
-        </label>
-        </div>
-      </div>
 
       {pendingApply && (
         <div className="mt-4 rounded-2xl border border-orange-500/25 bg-orange-500/[0.05] p-4 sm:p-5">
