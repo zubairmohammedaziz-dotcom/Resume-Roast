@@ -53,6 +53,7 @@ type LiveJobMatch = JobMatch & {
 
 type Props = {
   jobs: JobMatch[];
+  onContinue: () => void;
 };
 
 type Platform = {
@@ -83,7 +84,7 @@ type OpportunityIntelligence = {
 const MAX_COMPARE_JOBS = 3;
 const PIPELINE_STORAGE_KEY = "offernhire_job_pipeline";
 
-export default function JobMatches({ jobs }: Props) {
+export default function JobMatches({ jobs, onContinue }: Props) {
   const [savedJobs, setSavedJobs] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [pendingApply, setPendingApply] = useState<LiveJobMatch | null>(null);
@@ -114,7 +115,7 @@ export default function JobMatches({ jobs }: Props) {
         return false;
       }
 
-      if (locationFilter.trim() && !locationText.includes(locationFilter.trim().toLowerCase())) {
+      if (locationFilter && locationFilter !== "all" && !locationText.includes(locationFilter.toLowerCase())) {
         return false;
       }
 
@@ -465,18 +466,24 @@ export default function JobMatches({ jobs }: Props) {
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search role, company or skill"
-              className="min-h-12 w-full rounded-xl border border-white/[0.12] bg-[#111] pl-10 pr-4 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-orange-500/60"
+              className="min-h-12 w-full rounded-xl border border-2 border-orange-500/35 bg-[#111] pl-10 pr-4 text-sm font-medium text-white outline-none transition placeholder:text-zinc-400 focus:border-orange-400"
             />
           </label>
           <label className="relative block min-w-0">
-            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-orange-400" />
             <span className="sr-only">Filter by location</span>
-            <input
-              value={locationFilter}
-              onChange={(event) => setLocationFilter(event.target.value)}
-              placeholder="Location — city, state or Remote"
-              className="min-h-12 w-full rounded-xl border border-white/[0.12] bg-[#111] pl-10 pr-4 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-orange-500/60"
-            />
+            <select
+              value={locationFilter || "all"}
+              onChange={(event) => setLocationFilter(event.target.value === "all" ? "" : event.target.value)}
+              className="min-h-12 w-full appearance-none rounded-xl border-2 border-orange-500/45 bg-[#111] pl-10 pr-4 text-sm font-medium text-white outline-none transition focus:border-orange-400"
+            >
+              <option value="all">All locations</option>
+              {[...new Set(normalizedJobs.map((job) => job.location?.trim()).filter((location): location is string => Boolean(location)))].sort().map((location) => (
+                <option key={location} value={location}>{location}</option>
+              ))}
+              <option value="remote">Remote</option>
+              <option value="hybrid">Hybrid</option>
+            </select>
           </label>
         </div>
         <div className="mt-3 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
@@ -502,11 +509,18 @@ export default function JobMatches({ jobs }: Props) {
             </select>
           </label>
         </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+          <p className="text-sm font-semibold text-zinc-200">{visibleJobs.length} of {normalizedJobs.length} opportunities shown</p>
+          <button type="button" onClick={() => { setSearchQuery(""); setLocationFilter(""); setFilterMode("all"); setSortMode("best"); }} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-orange-400 hover:text-white">Clear filters</button>
+        </div>
       </section>
-      <header className="mb-5 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] px-5 py-5 sm:px-6">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-orange-400">Recommended opportunities</p>
-        <h2 className="mt-2 text-2xl font-semibold text-white">Choose your target role</h2>
-        <p className="mt-2 text-sm text-zinc-500">Filter the opportunities, compare role fit, and choose where to apply.</p>
+      <header className="mb-5 flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.12] bg-[#0d0d0d] px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-orange-400">Recommended opportunities</p>
+          <h2 className="mt-2 text-2xl font-semibold text-white">Choose your target role</h2>
+          <p className="mt-2 text-sm text-zinc-400">Filter the opportunities, compare role fit, and choose where to apply.</p>
+        </div>
+        <button type="button" onClick={onContinue} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-black transition hover:bg-orange-400">Paste job manually <ArrowRight className="h-4 w-4" /></button>
       </header>
       <header className="overflow-hidden rounded-[1.75rem] border border-white/[0.08] bg-[#0d0d0d] shadow-[0_28px_90px_rgba(0,0,0,0.28)]">
         <div className="grid gap-7 p-5 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-end lg:p-8">
@@ -1607,7 +1621,7 @@ function CompareValue({ value }: { value: string }) {
 
 function FilterButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={`min-h-9 rounded-xl border px-3 text-xs font-semibold transition ${active ? "border-orange-500/30 bg-orange-500/[0.08] text-orange-300" : "border-white/[0.08] bg-black/20 text-zinc-500 hover:text-white"}`}>
+    <button type="button" onClick={onClick} className={`min-h-9 rounded-xl border px-3 text-xs font-semibold transition ${active ? "border-orange-400 bg-orange-500 text-black shadow-[0_0_0_1px_rgba(249,115,22,0.35)]" : "border-white/25 bg-[#171717] text-zinc-200 hover:border-orange-400 hover:bg-orange-500/10 hover:text-white"}`}>
       {children}
     </button>
   );
