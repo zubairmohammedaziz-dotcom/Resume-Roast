@@ -1307,26 +1307,10 @@ function JobsWorkspace({
 }) {
   return (
     <div className="mx-auto max-w-[1320px]">
-      <WorkspacePageHeader
-        eyebrow="Recommended opportunities"
-        title="Choose your target role"
-        description="Select a suggested role or paste your own job description in the tailoring workspace."
-        action={
-          <button
-            type="button"
-            onClick={onContinue}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.09] bg-black/20 px-5 py-3 text-sm font-medium text-zinc-300 transition hover:border-orange-500/50 hover:text-white"
-          >
-            Paste job manually
-            <ArrowRightIcon />
-          </button>
-        }
-      />
-
       {loading ? (
         <JobLoadingState />
       ) : jobs.length > 0 ? (
-        <JobMatches jobs={jobs} />
+        <JobMatches jobs={jobs} onContinue={onContinue} />
       ) : (
         <EmptyState
           icon={<BriefcaseIcon />}
