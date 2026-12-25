@@ -67,6 +67,7 @@ type PremiumCoverLetterResult = {
 
 export default function TailorResume({ report }: Props) {
   const [jobDescription, setJobDescription] = useState("");
+  const [targetJob, setTargetJob] = useState<{ role?: string; company?: string; location?: string; url?: string } | null>(null);
   const [result, setResult] = useState<TailoredResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [activePanel, setActivePanel] =
@@ -138,19 +139,28 @@ export default function TailorResume({ report }: Props) {
 
   useEffect(() => {
     function handleTailorJob(event: Event) {
-      const customEvent = event as CustomEvent<string>;
+      const customEvent = event as CustomEvent<
+        string | {
+          description?: string;
+          job?: { role?: string; company?: string; location?: string; url?: string };
+        }
+      >;
+      const detail = customEvent.detail;
+      const description = typeof detail === "string" ? detail : detail?.description;
 
-      if (typeof customEvent.detail === "string") {
-        setJobDescription(customEvent.detail);
-        setActivePanel("resume");
-        setMessage("Job details added. Review and tailor your resume.");
+      if (!description?.trim()) return;
 
-        window.setTimeout(() => {
-          document
-            .getElementById("job-description")
-            ?.focus();
-        }, 500);
-      }
+      setJobDescription(description);
+      setTargetJob(typeof detail === "string" ? null : detail.job || null);
+      setResult(null);
+      setCoverLetterResult(null);
+      setCoverLetterDraft("");
+      setActivePanel("resume");
+      setMessage("Job details added. Review and tailor your resume.");
+
+      window.setTimeout(() => {
+        document.getElementById("job-description")?.focus();
+      }, 500);
     }
 
     window.addEventListener("tailor-job", handleTailorJob);
@@ -254,24 +264,47 @@ export default function TailorResume({ report }: Props) {
       return;
     }
 
-    const blob = new Blob([letter], {
-      type: "text/plain;charset=utf-8",
-    });
+    const escapeHtml = (value: string) =>
+      value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    const paragraphs = letter
+      .split(/\n\s*\n/)
+      .map((paragraph) => paragraph.trim())
+      .filter(Boolean)
+      .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`)
+      .join("\n");
+    const subject = coverLetterResult?.subjectLine
+      ? `<p class="subject"><strong>Subject:</strong> ${escapeHtml(coverLetterResult.subjectLine)}</p>`
+      : "";
+    const documentHtml = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cover Letter</title>
+<style>
+@page { size: A4; margin: 25mm 22mm; }
+body { font-family: Arial, Helvetica, sans-serif; color: #202124; font-size: 11pt; line-height: 1.65; }
+main { max-width: 720px; margin: 0 auto; }
+h1 { margin: 0 0 22px; font-size: 17pt; letter-spacing: .4px; text-align: left; }
+.subject { margin: 0 0 20px; padding: 10px 0; border-top: 1px solid #d7dce2; border-bottom: 1px solid #d7dce2; }
+p { margin: 0 0 14px; text-align: left; }
+</style>
+</head>
+<body><main><h1>${escapeHtml(candidateName)}</h1>${subject}${paragraphs}</main></body>
+</html>`;
 
+    const blob = new Blob([documentHtml], {
+      type: "application/msword;charset=utf-8",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-
     link.href = url;
-    link.download = `${candidateName
-      .replace(/[^a-zA-Z0-9_-]/g, "_")
-      .replace(/_+/g, "_")}_Cover_Letter.txt`;
-
+    link.download = `${candidateName.replace(/[^a-zA-Z0-9_-]/g, "_").replace(/_+/g, "_")}_Cover_Letter.doc`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-
-    setMessage("Cover letter downloaded.");
+    setMessage("Formatted cover letter downloaded.");
   }
 
   async function generatePremiumCoverLetter() {
@@ -521,6 +554,20 @@ export default function TailorResume({ report }: Props) {
               certifications={previewCertifications}
               projects={previewProjects}
               onDownload={downloadTailoredResume}
+              onApply={() => {
+                if (!targetJob?.url) {
+                  setMessage("The original job application link is unavailable. Return to Job Matches to reopen this role.");
+                  return;
+                }
+                try {
+                  const url = new URL(targetJob.url);
+                  if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Invalid URL");
+                  window.open(url.toString(), "_blank", "noopener,noreferrer");
+                } catch {
+                  setMessage("The application link is invalid or unavailable.");
+                }
+              }}
+              canApply={Boolean(result && targetJob?.url)}
               onCopy={() =>
                 copyText(
                   previewSummary,
@@ -615,6 +662,8 @@ function ResumeWorkspace({
   certifications,
   projects,
   onDownload,
+  onApply,
+  canApply,
   onCopy,
   onPrint,
 }: {
@@ -631,6 +680,8 @@ function ResumeWorkspace({
   certifications: string[];
   projects: NonNullable<TailoredResult["projects"]>;
   onDownload: () => void;
+  onApply: () => void;
+  canApply: boolean;
   onCopy: () => void;
   onPrint: () => void;
 }) {
@@ -670,6 +721,15 @@ function ResumeWorkspace({
             onClick={onDownload}
             variant="primary"
           />
+
+          {canApply && (
+            <ActionButton
+              label="Apply to role"
+              icon={<ArrowUpRightIcon />}
+              onClick={onApply}
+              variant="primary"
+            />
+          )}
         </div>
       </div>
 
@@ -1408,5 +1468,13 @@ function DownloadIcon() {
 function SpinnerIcon() {
   return (
     <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+  );
+}
+
+function ArrowUpRightIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
+      <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
