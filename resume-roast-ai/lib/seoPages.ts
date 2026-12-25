@@ -607,22 +607,168 @@ export const seoPages: Record<string, SEOPage> = {
   },
 
   "behavioral-interview-questions": {
-    title: "Behavioral Interview Questions | Examples and Preparation",
-    description: "Prepare for behavioral interviews with common question types, practical answer structures and guidance for using real work examples.",
-    heading: "Prepare for Behavioral Interview Questions",
-    intro: "Behavioral interviews explore how you have handled situations at work. Prepare specific examples that show your judgment, communication and approach to challenges.",
-    keyword: "behavioral interview questions",
-    ctaLabel: "Prepare for an Interview",
-    ctaHref: "/#resume-analyzer",
+    title: "20 Behavioral Interview Questions and Sample Answers | OffernHire",
+    description: "Prepare for behavioral interviews with 20 common questions, practical STAR sample answers, and tips for freshers and experienced professionals.",
+    heading: "20 Behavioral Interview Questions and How to Answer Them",
+    intro: "Behavioral interview questions ask you to explain how you handled real situations. Interviewers use your examples to assess problem-solving, teamwork, communication, adaptability and ownership. This guide covers common questions, sample STAR answers and practical preparation tips.",
+    keyword: "behavioral interview questions and answers",
+    ctaLabel: "Explore Interview Questions",
+    ctaHref: "/interview-questions-by-role",
     sections: [
-      { heading: "What are behavioral interview questions?", paragraphs: ["These questions ask you to describe how you acted in a real situation. Employers may use them to understand how you solve problems, work with others, respond to pressure and learn from experience."] },
-      { heading: "Common behavioral question themes", bullets: ["Describe a difficult problem you solved", "Tell me about a disagreement with a colleague", "Give an example of handling competing priorities", "Describe a mistake and what you learned", "Tell me about a time you took initiative"], paragraphs: ["Prepare examples that are relevant to the role. Avoid memorizing generic answers that do not reflect your own experience."] },
-      { heading: "Build answers with specific evidence", paragraphs: ["Explain the situation briefly, clarify your responsibility, describe the actions you personally took and share the outcome. Be ready to answer follow-up questions about your decisions."] }
+      {
+        heading: "What are behavioral interview questions?",
+        paragraphs: [
+          "Behavioral interview questions focus on situations you have experienced rather than what you might do in a hypothetical scenario. Interviewers want to understand how you approach challenges, make decisions, work with others and learn from outcomes.",
+          "Questions often begin with phrases such as 'Tell me about a time when', 'Describe a situation where' or 'Give me an example of'. Your answer should explain the context, your individual contribution and what happened as a result."
+        ]
+      },
+      {
+        heading: "How to answer behavioral interview questions using STAR",
+        paragraphs: [
+          "The STAR method gives your answer a clear structure. Keep the background brief and spend most of your time explaining the actions you personally took.",
+          "Situation: Describe the context and the challenge.",
+          "Task: Explain your responsibility or what needed to be achieved.",
+          "Action: Describe the specific steps and decisions you took.",
+          "Result: Explain the outcome and what you learned. Use numbers only when you can support them with real evidence."
+        ]
+      },
+      {
+        heading: "20 common behavioral interview questions",
+        bullets: [
+          "Tell me about a time you solved a difficult problem.",
+          "Describe a disagreement you had with a colleague. How did you handle it?",
+          "Give an example of working with someone whose approach differed from yours.",
+          "Tell me about a time you worked under a tight deadline.",
+          "Describe a situation where you had to manage competing priorities.",
+          "Tell me about a mistake you made and how you responded.",
+          "Give an example of receiving constructive feedback.",
+          "Describe a time you had to adapt to an unexpected change.",
+          "Tell me about a time you took initiative without being asked.",
+          "Describe a situation where you had to learn something quickly.",
+          "Give an example of helping a team achieve a shared goal.",
+          "Tell me about a time you handled a difficult customer or stakeholder.",
+          "Describe a situation where you had to make a decision with limited information.",
+          "Tell me about a time you persuaded others to consider your idea.",
+          "Give an example of taking responsibility for a challenging task.",
+          "Describe a time when your first approach did not work. What did you do next?",
+          "Tell me about a time you demonstrated leadership.",
+          "Give an example of handling pressure while maintaining quality.",
+          "Describe a time you identified an opportunity to improve a process.",
+          "Tell me about an achievement you are proud of and the role you played."
+        ],
+        paragraphs: [
+          "Do not prepare twenty unrelated scripts. Build a collection of genuine examples that can demonstrate more than one skill. Adapt the emphasis of each answer to the question being asked."
+        ]
+      },
+      {
+        heading: "Sample STAR answer: resolving a disagreement",
+        paragraphs: [
+          "Question: Tell me about a time you disagreed with a colleague.",
+          "Situation: During a team assignment, a colleague and I had different views about how to approach a task.",
+          "Task: We needed to agree on a practical approach and complete the work together.",
+          "Action: I listened to the colleague's reasoning, explained my concerns and compared both approaches against the task requirements. We agreed on a way forward that addressed the main concerns from both sides.",
+          "Result: We were able to move forward as a team. The experience reinforced the importance of listening, discussing evidence and focusing on the shared objective.",
+          "This is an illustrative structure, not a personal achievement to copy. Replace the scenario and outcome with an experience that genuinely happened to you."
+        ]
+      },
+      {
+        heading: "Sample STAR answer: managing competing priorities",
+        paragraphs: [
+          "Question: Describe a time you had to manage multiple deadlines.",
+          "Situation: I had several tasks to complete within the same period, each with different deadlines and levels of urgency.",
+          "Task: I needed to organise the work so that important commitments were not missed.",
+          "Action: I reviewed the deadlines, identified dependencies, divided the work into manageable steps and communicated early where priorities needed clarification.",
+          "Result: I had a clearer plan for completing the work and managing expectations. In your own answer, explain the actual outcome and any lessons you learned.",
+          "Use a real example from work, an internship or an academic project. Do not claim that every deadline was met unless that is what happened."
+        ]
+      },
+      {
+        heading: "Sample STAR answer: learning from a mistake",
+        paragraphs: [
+          "Question: Tell me about a mistake you made.",
+          "Situation: While working on an assignment, I overlooked an important detail that affected part of the work.",
+          "Task: I needed to correct the issue and understand how to prevent it from happening again.",
+          "Action: I acknowledged the oversight, reviewed the work, corrected the affected part and introduced a more deliberate checking step before completion.",
+          "Result: The experience taught me to verify important details rather than rely on assumptions. Use your own example and explain the actual consequences honestly."
+        ]
+      },
+      {
+        heading: "Sample STAR answer: taking initiative",
+        paragraphs: [
+          "Question: Tell me about a time you took initiative.",
+          "Situation: I noticed that a recurring task was becoming difficult to track because the information was spread across different places.",
+          "Task: I wanted to make the process easier to follow without disrupting the team's existing responsibilities.",
+          "Action: I discussed the issue with the relevant people and suggested a simple shared tracking approach. I helped organise the information so that progress and pending work were easier to review.",
+          "Result: The approach provided a clearer view of the work. When preparing your answer, describe the actual improvement and do not add unsupported time or productivity figures."
+        ]
+      },
+      {
+        heading: "How freshers can answer behavioral interview questions",
+        paragraphs: [
+          "You do not need years of full-time employment to give a strong behavioral answer. Academic projects, internships, volunteering, extracurricular activities and personal responsibilities can all provide relevant examples.",
+          "Choose a specific situation in which you made a meaningful contribution. Explain what you were responsible for, what you personally did and what you learned. Be clear about whether the example came from education, a project or professional experience.",
+          "Avoid presenting a team's achievement as entirely your own. Interviewers value honest explanations of individual contribution."
+        ]
+      },
+      {
+        heading: "How experienced professionals should prepare",
+        paragraphs: [
+          "Choose examples from different stages of your career that demonstrate relevant skills and increasing responsibility. Prepare to explain the business context, your role, the constraints you faced and the decisions you made.",
+          "Where possible, describe outcomes using verifiable evidence such as delivery, quality, customer feedback or measurable improvements. Explain your personal contribution separately from the team's work.",
+          "Prepare for follow-up questions. Interviewers may ask why you chose a particular approach, what alternatives you considered and what you would do differently today."
+        ]
+      },
+      {
+        heading: "How to prepare answers for a specific role",
+        paragraphs: [
+          "Review the job description and identify the capabilities the employer emphasises. A role involving customer interaction may require examples of communication and conflict resolution, while a leadership role may require examples of ownership, decision-making and developing others.",
+          "Prepare a small set of genuine examples that cover several relevant capabilities. Practise explaining each answer aloud, keep the context concise and make your own actions clear.",
+          "For more structured preparation, explore our STAR method interview guide, interview questions by role and interview preparation guide."
+        ]
+      },
+      {
+        heading: "Common mistakes to avoid",
+        paragraphs: [],
+        bullets: [
+          "Giving a general answer without describing a specific situation.",
+          "Spending too much time explaining the background and too little on your actions.",
+          "Using 'we' throughout without clarifying your personal contribution.",
+          "Memorising scripts that sound unnatural or do not reflect your experience.",
+          "Inventing numbers, achievements or outcomes.",
+          "Blaming colleagues instead of explaining how you handled the situation.",
+          "Failing to explain what you learned from a difficult experience."
+        ]
+      }
     ],
     faqs: [
-      { question: "How do I answer behavioral questions?", answer: "Use a clear structure such as STAR and support your answer with a real example, your own actions and a truthful outcome." },
-      { question: "Can I use an academic project as an example?", answer: "Yes. Projects, volunteering and other relevant situations can demonstrate skills, especially when you have limited work experience." },
-      { question: "Should I prepare different examples?", answer: "Yes. Prepare several examples that demonstrate different skills so you can answer a range of questions naturally." }
+      {
+        question: "What are the most common behavioral interview questions?",
+        answer: "Common questions cover problem-solving, teamwork, conflict, leadership, deadlines, mistakes, feedback, adaptability and initiative. Prepare genuine examples that demonstrate these skills."
+      },
+      {
+        question: "How do I answer behavioral interview questions?",
+        answer: "Use the STAR method: explain the Situation, Task, Action and Result. Keep the context brief, focus on your own actions and describe the real outcome."
+      },
+      {
+        question: "Can freshers answer behavioral interview questions?",
+        answer: "Yes. Freshers can use examples from academic projects, internships, volunteering, extracurricular activities and other relevant experiences."
+      },
+      {
+        question: "How long should a behavioral interview answer be?",
+        answer: "Aim for a focused answer of roughly one to two minutes, adjusting for the complexity of the example and the interviewer's follow-up questions."
+      },
+      {
+        question: "Should I memorise sample behavioral interview answers?",
+        answer: "No. Use sample answers to understand structure, not as scripts. Prepare your own experiences so your responses remain accurate and natural."
+      },
+      {
+        question: "What if I do not have a successful outcome to share?",
+        answer: "Be honest about what happened. Explain the actions you took, what you learned and what you would change. A thoughtful account of a setback can demonstrate accountability."
+      },
+      {
+        question: "How many examples should I prepare?",
+        answer: "Prepare around five to seven genuine examples that demonstrate different skills. Practise adapting them to different questions without changing the facts."
+      }
     ],
     related: ["star-method-interview-answers", "interview-questions-by-role", "how-to-prepare-for-an-interview"]
   },

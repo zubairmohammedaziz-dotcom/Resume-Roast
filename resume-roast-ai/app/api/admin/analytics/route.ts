@@ -5,7 +5,7 @@ import {
   protos,
 } from "@google-analytics/data";
 
-import { authOptions } from "../../auth/[...nextauth]/route";
+import { authOptions } from "@/lib/authOptions";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
