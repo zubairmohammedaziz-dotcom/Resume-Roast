@@ -3,11 +3,19 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Report } from "../types/report";
 import { downloadResumePdf } from "../lib/pdfResume";
+import { jsPDF } from "jspdf";
 import InterviewPrep from "./InterviewPrep";
 import ResumePreview from "./ResumePreview";
 
 type Props = {
   report: Report;
+  job: {
+    company: string;
+    role: string;
+    url?: string;
+    tailoringBrief: string;
+  } | null;
+  onApply: () => void;
 };
 
 type WorkspacePanel = "resume" | "cover-letter" | "interview";
@@ -65,7 +73,7 @@ type PremiumCoverLetterResult = {
   qualityScore?: number;
 };
 
-export default function TailorResume({ report }: Props) {
+export default function TailorResume({ report, job, onApply }: Props) {
   const [jobDescription, setJobDescription] = useState("");
   const [result, setResult] = useState<TailoredResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -137,31 +145,12 @@ export default function TailorResume({ report }: Props) {
       : report.projects || [];
 
   useEffect(() => {
-    function handleTailorJob(event: Event) {
-      const customEvent = event as CustomEvent<string>;
+    if (!job) return;
 
-      if (typeof customEvent.detail === "string") {
-        setJobDescription(customEvent.detail);
-        setActivePanel("resume");
-        setMessage("Job details added. Review and tailor your resume.");
-
-        window.setTimeout(() => {
-          document
-            .getElementById("job-description")
-            ?.focus();
-        }, 500);
-      }
-    }
-
-    window.addEventListener("tailor-job", handleTailorJob);
-
-    return () => {
-      window.removeEventListener(
-        "tailor-job",
-        handleTailorJob
-      );
-    };
-  }, []);
+    setJobDescription(job.tailoringBrief);
+    setActivePanel("resume");
+    setMessage("Job details added. Review and tailor your resume.");
+  }, [job]);
 
   async function handleTailor() {
     if (jobDescription.trim().length < 20) {
@@ -254,24 +243,111 @@ export default function TailorResume({ report }: Props) {
       return;
     }
 
-    const blob = new Blob([letter], {
-      type: "text/plain;charset=utf-8",
-    });
+    const pdf = new jsPDF({ unit: "mm", format: "a4" });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const margin = 22;
+    const contentWidth = pageWidth - margin * 2;
+    let y = 25;
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    const addPageIfNeeded = (height: number) => {
+      if (y + height > pageHeight - 22) {
+        pdf.addPage();
+        y = 24;
+      }
+    };
 
-    link.href = url;
-    link.download = `${candidateName
+    // Premium document header
+    pdf.setFillColor(245, 125, 40);
+    pdf.rect(margin, y, 12, 2, "F");
+    y += 12;
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(19);
+    pdf.setTextColor(25, 25, 25);
+    pdf.text(candidateName, margin, y);
+    y += 8;
+
+    const contact = report.contact || {};
+    const contactLine = [
+      contact.email,
+      contact.phone,
+      contact.location,
+      contact.linkedin,
+    ].filter(Boolean).join("  |  ");
+
+    if (contactLine) {
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(95, 95, 95);
+      const contactLines = pdf.splitTextToSize(contactLine, contentWidth);
+      pdf.text(contactLines, margin, y);
+      y += contactLines.length * 4 + 5;
+    } else {
+      y += 3;
+    }
+
+    pdf.setDrawColor(225, 225, 225);
+    pdf.line(margin, y, pageWidth - margin, y);
+    y += 12;
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(10);
+    pdf.setTextColor(225, 105, 25);
+    pdf.text("COVER LETTER", margin, y);
+    y += 9;
+
+    if (coverLetterResult?.subjectLine) {
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(11);
+      pdf.setTextColor(35, 35, 35);
+      const subjectLines = pdf.splitTextToSize(
+        coverLetterResult.subjectLine,
+        contentWidth
+      );
+      pdf.text(subjectLines, margin, y);
+      y += subjectLines.length * 5 + 7;
+    }
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10.5);
+    pdf.setTextColor(45, 45, 45);
+
+    const paragraphs = letter
+      .replace(/\r\n/g, "\n")
+      .split(/\n\s*\n/)
+      .map((paragraph) => paragraph.trim())
+      .filter(Boolean);
+
+    for (const paragraph of paragraphs) {
+      const lines = pdf.splitTextToSize(paragraph, contentWidth);
+      const paragraphHeight = lines.length * 5.8 + 5;
+      addPageIfNeeded(paragraphHeight);
+      pdf.text(lines, margin, y, { lineHeightFactor: 1.45 });
+      y += paragraphHeight;
+    }
+
+    // Consistent footer and page numbering
+    const pageCount = pdf.getNumberOfPages();
+    for (let page = 1; page <= pageCount; page++) {
+      pdf.setPage(page);
+      pdf.setDrawColor(230, 230, 230);
+      pdf.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(8);
+      pdf.setTextColor(130, 130, 130);
+      pdf.text("Prepared with OffernHire", margin, pageHeight - 10);
+      pdf.text(`${page} / ${pageCount}`, pageWidth - margin, pageHeight - 10, {
+        align: "right",
+      });
+    }
+
+    const filename = `${candidateName
       .replace(/[^a-zA-Z0-9_-]/g, "_")
-      .replace(/_+/g, "_")}_Cover_Letter.txt`;
+      .replace(/_+/g, "_")}_Cover_Letter.pdf`;
 
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    setMessage("Cover letter downloaded.");
+    pdf.save(filename);
+    setMessage("Professionally formatted cover letter PDF downloaded.");
   }
 
   async function generatePremiumCoverLetter() {
@@ -502,6 +578,25 @@ export default function TailorResume({ report }: Props) {
                 }
               />
             </nav>
+
+            {job && (
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={onApply}
+                  disabled={!job.url}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 font-semibold text-black transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Apply to {job.company}
+                  <span aria-hidden="true">↗</span>
+                </button>
+                {!job.url && (
+                  <p className="mt-2 text-xs leading-5 text-amber-400">
+                    The employer has not provided a direct application link for this opportunity.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </aside>
 

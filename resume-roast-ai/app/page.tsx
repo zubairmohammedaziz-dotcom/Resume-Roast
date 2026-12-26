@@ -22,6 +22,16 @@ import { supabase } from "../lib/supabase";
 
 type WorkspaceTab = "overview" | "jobs" | "tailor";
 
+type SelectedJob = JobMatch & {
+  url?: string;
+  source?: string;
+  postedAt?: string;
+  employmentType?: string;
+  isLive?: boolean;
+  description?: string;
+  tailoringBrief: string;
+};
+
 type AnalyticsParameters = Record<
   string,
   string | number | boolean
@@ -101,6 +111,7 @@ const workspaceTabs: {
 export default function Home() {
   const { data: session, status: authStatus } = useSession();
   const [jobRecommendations, setJobRecommendations] = useState<JobMatch[]>([]);
+  const [selectedJob, setSelectedJob] = useState<SelectedJob | null>(null);
   const [jobsLoading, setJobsLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [status, setStatus] = useState("");
@@ -212,26 +223,6 @@ export default function Home() {
 
     void loadSavedReportAndFindJobs();
   }, [authStatus]);
-
-  useEffect(() => {
-    function openTailorWorkspace() {
-      setActiveTab("tailor");
-
-      trackEvent("tailor_started", {
-        source: "job_match",
-      });
-
-      window.setTimeout(() => {
-        document.getElementById("workspace-main")?.focus();
-      }, 150);
-    }
-
-    window.addEventListener("tailor-job", openTailorWorkspace);
-
-    return () => {
-      window.removeEventListener("tailor-job", openTailorWorkspace);
-    };
-  }, []);
 
   useEffect(() => {
     const sections = [
@@ -367,6 +358,7 @@ async function handleAnalyze() {
   });
 
   const progressTimers: number[] = [];
+  let failureStage = "initialization";
 
   try {
     setIsLoading(true);
@@ -379,17 +371,55 @@ async function handleAnalyze() {
 
     setStatus("Uploading your resume securely and starting analysis...");
 
+    // Step 1: Upload the original file through our own server.
+    // This avoids direct browser-to-Supabase uploads on Android/Drive providers.
+    failureStage = "uploading resume to OffernHire server";
+
     const formData = new FormData();
-    formData.append("file", resumeFile);
+    formData.append("file", resumeFile, resumeFile.name);
 
+    const uploadResponse = await fetch("/api/analyze/upload", {
+      method: "POST",
+      credentials: "include",
+      headers: { Accept: "application/json" },
+      body: formData,
+      cache: "no-store",
+    });
 
+    const uploadResponseText = await uploadResponse.text();
+    let uploadData;
+
+    try {
+      uploadData = uploadResponseText ? JSON.parse(uploadResponseText) : {};
+    } catch {
+      throw new Error("The upload server returned an unreadable response.");
+    }
+
+    if (!uploadResponse.ok || !uploadData.success || !uploadData.path) {
+      throw new Error(
+        uploadData.message || "Unable to upload your resume. Please try again."
+      );
+    }
+
+    // Step 2: Ask the existing analysis API to process the stored resume.
+    setStatus("Resume uploaded. Starting analysis...");
+
+    failureStage = "starting resume analysis";
+    // Step 3: Ask the existing analysis API to process the stored resume.
+    setStatus("Resume uploaded. Starting analysis...");
+
+    failureStage = "starting resume analysis";
     const response = await fetch("/api/analyze", {
       method: "POST",
-      body: formData,
       credentials: "include",
       headers: {
+        "Content-Type": "application/json",
         Accept: "application/json",
       },
+      body: JSON.stringify({
+        path: uploadData.path,
+        fileName: resumeFile.name,
+      }),
       cache: "no-store",
     });
 
@@ -587,8 +617,8 @@ async function handleAnalyze() {
     setAnalysisStage("idle");
     setStatus(
       error instanceof Error
-        ? `Analysis failed: ${error.message}`
-        : "Analysis failed. Check browser console for details."
+        ? `Analysis failed during ${failureStage}: ${error.message}`
+        : `Analysis failed during ${failureStage}. Check browser console for details.`
     );
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));
@@ -655,6 +685,72 @@ async function handleAnalyze() {
     window.setTimeout(() => {
       document.getElementById("workspace-main")?.focus();
     }, 50);
+  }
+
+  function prepareSelectedJob(
+    job: JobMatch & {
+      url?: string;
+      source?: string;
+      postedAt?: string;
+      employmentType?: string;
+      isLive?: boolean;
+      description?: string;
+    },
+    brief: string
+  ) {
+    setSelectedJob({ ...job, tailoringBrief: brief });
+    changeWorkspaceTab("tailor");
+  }
+
+  async function applyToSelectedJob() {
+    if (!selectedJob?.url) {
+      setStatus("Application URL is unavailable for this opportunity.");
+      return;
+    }
+
+    const applicationTab = window.open("about:blank", "_blank");
+    if (!applicationTab) {
+      setStatus("Please allow pop-ups for OffernHire and try again.");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/dashboard/applications", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          job: {
+            company: selectedJob.company,
+            role: selectedJob.role,
+            location: selectedJob.location,
+            salary: selectedJob.salary,
+            url: selectedJob.url,
+            match: selectedJob.match,
+            source: selectedJob.source,
+          },
+          status: "started",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        applicationTab.close();
+        setStatus(data.error || "Unable to save this opportunity.");
+        return;
+      }
+
+      setStatus(
+        data.duplicate
+          ? "This opportunity is already in your application tracker."
+          : "Application started and saved to your tracker."
+      );
+      applicationTab.location.href = selectedJob.url;
+    } catch {
+      applicationTab.close();
+      setStatus("Unable to save this opportunity. Please try again.");
+    }
   }
 
   function startNewAnalysis() {
@@ -776,6 +872,7 @@ async function handleAnalyze() {
                   jobs={displayedJobs}
                   loading={jobsLoading}
                   onContinue={() => changeWorkspaceTab("tailor")}
+                  onPrepareJob={prepareSelectedJob}
                 />
               </div>
 
@@ -786,7 +883,11 @@ async function handleAnalyze() {
                 hidden={activeTab !== "tailor"}
                 className="p-3 sm:p-5 xl:p-6"
               >
-                <TailorResume report={report} />
+                <TailorResume
+                  report={report}
+                  job={selectedJob}
+                  onApply={applyToSelectedJob}
+                />
               </div>
             </section>
           </div>
@@ -1282,33 +1383,29 @@ function JobsWorkspace({
   jobs,
   loading,
   onContinue,
+  onPrepareJob,
 }: {
   jobs: JobMatch[];
   loading: boolean;
   onContinue: () => void;
+  onPrepareJob: (
+    job: JobMatch & {
+      url?: string;
+      source?: string;
+      postedAt?: string;
+      employmentType?: string;
+      isLive?: boolean;
+      description?: string;
+    },
+    brief: string
+  ) => void;
 }) {
   return (
     <div className="mx-auto max-w-[1320px]">
-      <WorkspacePageHeader
-        eyebrow="Recommended opportunities"
-        title="Choose your target role"
-        description="Select a suggested role or paste your own job description in the tailoring workspace."
-        action={
-          <button
-            type="button"
-            onClick={onContinue}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.09] bg-black/20 px-5 py-3 text-sm font-medium text-zinc-300 transition hover:border-orange-500/50 hover:text-white"
-          >
-            Paste job manually
-            <ArrowRightIcon />
-          </button>
-        }
-      />
-
       {loading ? (
         <JobLoadingState />
       ) : jobs.length > 0 ? (
-        <JobMatches jobs={jobs} />
+        <JobMatches jobs={jobs} onPrepareJob={onPrepareJob} onContinue={onContinue} />
       ) : (
         <EmptyState
           icon={<BriefcaseIcon />}

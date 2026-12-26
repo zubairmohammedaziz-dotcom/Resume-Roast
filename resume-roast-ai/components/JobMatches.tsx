@@ -53,6 +53,8 @@ type LiveJobMatch = JobMatch & {
 
 type Props = {
   jobs: JobMatch[];
+  onPrepareJob: (job: LiveJobMatch, brief: string) => void;
+  onContinue: () => void;
 };
 
 type Platform = {
@@ -83,7 +85,7 @@ type OpportunityIntelligence = {
 const MAX_COMPARE_JOBS = 3;
 const PIPELINE_STORAGE_KEY = "offernhire_job_pipeline";
 
-export default function JobMatches({ jobs }: Props) {
+export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
   const [savedJobs, setSavedJobs] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [pendingApply, setPendingApply] = useState<LiveJobMatch | null>(null);
@@ -95,12 +97,24 @@ export default function JobMatches({ jobs }: Props) {
   const [sortMode, setSortMode] = useState<SortMode>("best");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState("all");
   const [pipeline, setPipeline] = useState<PipelineMap>({});
   const menuAreaRef = useRef<HTMLDivElement | null>(null);
 
   const normalizedJobs = useMemo(
     () => ((jobs || []) as LiveJobMatch[]).filter(isLiveJobMatch),
     [jobs]
+  );
+
+  const availableLocations = useMemo(
+    () => Array.from(
+      new Set(
+        normalizedJobs
+          .map((job) => job.location?.trim())
+          .filter((location): location is string => Boolean(location))
+      )
+    ).sort((a, b) => a.localeCompare(b)),
+    [normalizedJobs]
   );
 
   const visibleJobs = useMemo(() => {
@@ -110,6 +124,13 @@ export default function JobMatches({ jobs }: Props) {
       const locationText = `${job.location || ""} ${job.employmentType || ""}`.toLowerCase();
 
       if (searchQuery.trim() && !searchableText.includes(searchQuery.trim().toLowerCase())) {
+        return false;
+      }
+
+      if (
+        selectedLocation !== "all" &&
+        (job.location || "").trim().toLowerCase() !== selectedLocation.toLowerCase()
+      ) {
         return false;
       }
 
@@ -147,7 +168,7 @@ export default function JobMatches({ jobs }: Props) {
 
       return Number(b.match || 0) - Number(a.match || 0);
     });
-  }, [filterMode, normalizedJobs, pipeline, savedJobs, searchQuery, sortMode]);
+  }, [filterMode, normalizedJobs, pipeline, savedJobs, searchQuery, selectedLocation, sortMode]);
 
   const liveJobCount = useMemo(
     () =>
@@ -255,12 +276,7 @@ export default function JobMatches({ jobs }: Props) {
   if (normalizedJobs.length === 0) return null;
 
   function handleTailor(job: LiveJobMatch) {
-    window.dispatchEvent(
-      new CustomEvent("tailor-job", {
-        detail: buildTailoringBrief(job),
-      })
-    );
-
+    onPrepareJob(job, buildTailoringBrief(job));
     setSelectedJob(null);
     setMessage(`${job.role} at ${job.company} is ready in your application workspace.`);
   }
@@ -316,7 +332,20 @@ export default function JobMatches({ jobs }: Props) {
   }
 
   async function registerApplicationStarted(job: LiveJobMatch) {
+    if (!job.url) {
+      setMessage("Application URL is unavailable for this opportunity.");
+      return;
+    }
+
+    const applicationTab = window.open("about:blank", "_blank");
+
+    if (!applicationTab) {
+      setMessage("Please allow pop-ups for OffernHire and try again.");
+      return;
+    }
+
     setPendingApply(job);
+
     try {
       const response = await fetch("/api/dashboard/applications", {
         method: "POST",
@@ -337,11 +366,23 @@ export default function JobMatches({ jobs }: Props) {
       });
 
       const data = await response.json();
+
       if (!response.ok) {
-        setMessage(data.error || "Could not add this opportunity to your tracker yet.");
+        applicationTab.close();
+        setMessage(data.error || "Unable to save this opportunity.");
+        return;
       }
+
+      setMessage(
+        data.duplicate
+          ? "This opportunity is already in your tracker."
+          : `${job.role} saved to your application tracker.`
+      );
+
+      applicationTab.location.href = job.url;
     } catch {
-      setMessage("Could not start tracker entry. You can still complete the application and confirm afterward.");
+      applicationTab.close();
+      setMessage("Unable to save this opportunity. Please try again.");
     }
   }
 
@@ -409,6 +450,78 @@ export default function JobMatches({ jobs }: Props) {
 
   return (
     <section className="mt-8" aria-labelledby="opportunity-hub-title">
+      <div className="mb-6 rounded-2xl border border-white/10 bg-[#111] p-4 shadow-lg sm:p-5">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-400">
+              Find opportunities
+            </p>
+            <p className="mt-1 text-sm text-zinc-400">
+              Search and refine jobs by location, availability and fit.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onContinue}
+            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/15 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-orange-500/60 hover:text-white"
+          >
+            Paste job manually
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(260px,1fr)_220px_220px]">
+          <label className="relative block">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400" />
+            <span className="sr-only">Search opportunities</span>
+            <input
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search role, company, city or skill"
+              className="h-12 w-full rounded-xl border border-white/15 bg-[#080808] pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-zinc-500 hover:border-white/25 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+            />
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-zinc-400">Location</span>
+            <select
+              value={selectedLocation}
+              onChange={(event) => setSelectedLocation(event.target.value)}
+              className="h-12 w-full rounded-xl border border-white/15 bg-[#080808] px-4 text-sm text-white outline-none transition hover:border-white/25 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+            >
+              <option value="all">All locations</option>
+              {availableLocations.map((location) => (
+                <option key={location} value={location}>{location}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-zinc-400">Sort by</span>
+            <select
+              value={sortMode}
+              onChange={(event) => setSortMode(event.target.value as SortMode)}
+              className="h-12 w-full rounded-xl border border-white/15 bg-[#080808] px-4 text-sm text-white outline-none transition hover:border-white/25 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+            >
+              <option value="best">Best profile match</option>
+              <option value="fresh">Recently posted</option>
+              <option value="fewest-gaps">Fewest skill gaps</option>
+              <option value="salary">Highest salary signal</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="mt-4 border-t border-white/10 pt-4">
+          <p className="mb-2 text-xs font-medium text-zinc-400">Quick filters</p>
+          <div className="flex flex-wrap gap-2" aria-label="Opportunity filters">
+            <FilterButton active={filterMode === "all"} onClick={() => setFilterMode("all")}>All jobs</FilterButton>
+            <FilterButton active={filterMode === "live"} onClick={() => setFilterMode("live")}>Live</FilterButton>
+            <FilterButton active={filterMode === "remote"} onClick={() => setFilterMode("remote")}>Remote / Hybrid</FilterButton>
+            <FilterButton active={filterMode === "saved"} onClick={() => setFilterMode("saved")}>Saved</FilterButton>
+            <FilterButton active={filterMode === "pipeline"} onClick={() => setFilterMode("pipeline")}>Pipeline</FilterButton>
+          </div>
+        </div>
+      </div>
+
       <header className="overflow-hidden rounded-[1.75rem] border border-white/[0.08] bg-[#0d0d0d] shadow-[0_28px_90px_rgba(0,0,0,0.28)]">
         <div className="grid gap-7 p-5 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-end lg:p-8">
           <div>
@@ -496,43 +609,7 @@ export default function JobMatches({ jobs }: Props) {
         onPipelineChange={updatePipeline}
       />
 
-      <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-[#0b0b0b] p-3 sm:p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <label className="relative block w-full lg:max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-700" />
-            <span className="sr-only">Search opportunities</span>
-            <input
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search role, company, city or skill"
-              className="min-h-11 w-full rounded-xl border border-white/[0.09] bg-[#111] pl-10 pr-4 text-sm text-zinc-200 outline-none transition placeholder:text-zinc-700 focus:border-orange-500/40"
-            />
-          </label>
 
-          <div className="flex flex-wrap gap-2" aria-label="Opportunity filters">
-          <FilterButton active={filterMode === "all"} onClick={() => setFilterMode("all")}>All</FilterButton>
-          <FilterButton active={filterMode === "live"} onClick={() => setFilterMode("live")}>Live</FilterButton>
-          <FilterButton active={filterMode === "remote"} onClick={() => setFilterMode("remote")}>Remote / Hybrid</FilterButton>
-          <FilterButton active={filterMode === "saved"} onClick={() => setFilterMode("saved")}>Saved</FilterButton>
-          <FilterButton active={filterMode === "pipeline"} onClick={() => setFilterMode("pipeline")}>Pipeline</FilterButton>
-        </div>
-
-        <label className="flex items-center gap-2 text-xs text-zinc-600">
-          <Filter className="h-3.5 w-3.5" />
-          <span className="sr-only">Sort opportunities</span>
-          <select
-            value={sortMode}
-            onChange={(event) => setSortMode(event.target.value as SortMode)}
-            className="min-h-10 rounded-xl border border-white/[0.09] bg-[#111] px-3 text-sm text-zinc-300 outline-none transition focus:border-orange-500/40"
-          >
-            <option value="best">Best profile match</option>
-            <option value="fresh">Recently posted</option>
-            <option value="fewest-gaps">Fewest skill gaps</option>
-            <option value="salary">Highest salary signal</option>
-          </select>
-        </label>
-        </div>
-      </div>
 
       {pendingApply && (
         <div className="mt-4 rounded-2xl border border-orange-500/25 bg-orange-500/[0.05] p-4 sm:p-5">
@@ -781,15 +858,13 @@ export default function JobMatches({ jobs }: Props) {
                       </button>
 
                       {hasDirectApply ? (
-                        <a
-                          href={job.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <button
+                          type="button"
                           onClick={() => void registerApplicationStarted(job)}
                           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-5 py-2.5 text-sm font-semibold text-emerald-300 transition hover:border-emerald-400/40 hover:bg-emerald-500/[0.13]"
                         >
                           Apply externally <ExternalLink className="h-4 w-4" />
-                        </a>
+                        </button>
                       ) : (
                         <div className="relative" ref={searchMenuOpen ? menuAreaRef : undefined}>
                           <button
@@ -1501,9 +1576,9 @@ function JobIntelligenceModal({
               <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} /> {saved ? "Saved" : "Save opportunity"}
             </button>
             {hasDirectApply && (
-              <a href={job.url} target="_blank" rel="noopener noreferrer" onClick={onApply} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-5 text-sm font-semibold text-emerald-300">
+              <button type="button" onClick={onApply} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-5 text-sm font-semibold text-emerald-300">
                 Apply externally <ExternalLink className="h-4 w-4" />
-              </a>
+              </button>
             )}
             <button type="button" onClick={onTailor} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-bold text-black hover:bg-orange-400">
               Prepare application <ArrowRight className="h-4 w-4" />
