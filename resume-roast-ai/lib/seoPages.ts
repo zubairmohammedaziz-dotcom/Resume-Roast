@@ -518,8 +518,8 @@ export const seoPages: Record<string, SEOPage> = {
   },
 
   "cover-letter-examples": {
-    title: "Cover Letter Examples | Practical Templates for Job Applications",
-    description: "Understand cover letter structure and review adaptable examples for different job application situations.",
+    title: "Cover Letter Examples for Every Job | OffernHire",
+    description: "Explore cover letter examples for experienced candidates, career changers and freshers. Learn what to include and how to tailor each letter to the job.",
     heading: "Cover Letter Examples You Can Adapt",
     intro: "Use examples to understand structure and tone, then replace generic wording with accurate details about your experience and the role.",
     keyword: "cover letter examples",
@@ -607,8 +607,8 @@ export const seoPages: Record<string, SEOPage> = {
   },
 
   "behavioral-interview-questions": {
-    title: "Behavioral Interview Questions | Examples and Preparation",
-    description: "Prepare for behavioral interviews with common question types, practical answer structures and guidance for using real work examples.",
+    title: "Behavioral Interview Questions & Answers | OffernHire",
+    description: "Prepare for behavioral interviews with common questions, practical answer examples and the STAR method. Learn how to structure answers using your real experiences.",
     heading: "Prepare for Behavioral Interview Questions",
     intro: "Behavioral interviews explore how you have handled situations at work. Prepare specific examples that show your judgment, communication and approach to challenges.",
     keyword: "behavioral interview questions",
