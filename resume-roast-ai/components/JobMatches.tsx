@@ -53,6 +53,7 @@ type LiveJobMatch = JobMatch & {
 
 type Props = {
   jobs: JobMatch[];
+  onPrepareJob: (job: LiveJobMatch, brief: string) => void;
   onContinue: () => void;
 };
 
@@ -84,7 +85,7 @@ type OpportunityIntelligence = {
 const MAX_COMPARE_JOBS = 3;
 const PIPELINE_STORAGE_KEY = "offernhire_job_pipeline";
 
-export default function JobMatches({ jobs, onContinue }: Props) {
+export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
   const [savedJobs, setSavedJobs] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [pendingApply, setPendingApply] = useState<LiveJobMatch | null>(null);
@@ -96,13 +97,24 @@ export default function JobMatches({ jobs, onContinue }: Props) {
   const [sortMode, setSortMode] = useState<SortMode>("best");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [locationFilter, setLocationFilter] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState("all");
   const [pipeline, setPipeline] = useState<PipelineMap>({});
   const menuAreaRef = useRef<HTMLDivElement | null>(null);
 
   const normalizedJobs = useMemo(
     () => ((jobs || []) as LiveJobMatch[]).filter(isLiveJobMatch),
     [jobs]
+  );
+
+  const availableLocations = useMemo(
+    () => Array.from(
+      new Set(
+        normalizedJobs
+          .map((job) => job.location?.trim())
+          .filter((location): location is string => Boolean(location))
+      )
+    ).sort((a, b) => a.localeCompare(b)),
+    [normalizedJobs]
   );
 
   const visibleJobs = useMemo(() => {
@@ -115,7 +127,10 @@ export default function JobMatches({ jobs, onContinue }: Props) {
         return false;
       }
 
-      if (locationFilter && locationFilter !== "all" && !locationText.includes(locationFilter.toLowerCase())) {
+      if (
+        selectedLocation !== "all" &&
+        (job.location || "").trim().toLowerCase() !== selectedLocation.toLowerCase()
+      ) {
         return false;
       }
 
@@ -153,7 +168,7 @@ export default function JobMatches({ jobs, onContinue }: Props) {
 
       return Number(b.match || 0) - Number(a.match || 0);
     });
-  }, [filterMode, locationFilter, normalizedJobs, pipeline, savedJobs, searchQuery, sortMode]);
+  }, [filterMode, normalizedJobs, pipeline, savedJobs, searchQuery, selectedLocation, sortMode]);
 
   const liveJobCount = useMemo(
     () =>
@@ -261,22 +276,7 @@ export default function JobMatches({ jobs, onContinue }: Props) {
   if (normalizedJobs.length === 0) return null;
 
   function handleTailor(job: LiveJobMatch) {
-    window.dispatchEvent(
-      new CustomEvent("tailor-job", {
-        detail: {
-          description: buildTailoringBrief(job),
-          job: {
-            role: job.role,
-            company: job.company,
-            location: job.location,
-            salary: job.salary,
-            source: job.source,
-            url: job.url,
-          },
-        },
-      })
-    );
-
+    onPrepareJob(job, buildTailoringBrief(job));
     setSelectedJob(null);
     setMessage(`${job.role} at ${job.company} is ready in your application workspace.`);
   }
@@ -450,57 +450,57 @@ export default function JobMatches({ jobs, onContinue }: Props) {
 
   return (
     <section className="mt-8" aria-labelledby="opportunity-hub-title">
-      <section
-        className="mb-5 rounded-2xl border border-orange-500/20 bg-[#0b0b0b] p-4 shadow-[0_12px_40px_rgba(0,0,0,0.22)] sm:p-5"
-        aria-label="Search and filter job opportunities"
-      >
-        <div className="mb-3 flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-orange-400" />
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-300">Find the right opportunity</p>
+      <div className="mb-6 rounded-2xl border border-white/10 bg-[#111] p-4 shadow-lg sm:p-5">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-400">
+              Find opportunities
+            </p>
+            <p className="mt-1 text-sm text-zinc-400">
+              Search and refine jobs by location, availability and fit.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onContinue}
+            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/15 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-orange-500/60 hover:text-white"
+          >
+            Paste job manually
+          </button>
         </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <label className="relative block min-w-0">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(260px,1fr)_220px_220px]">
+          <label className="relative block">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400" />
             <span className="sr-only">Search opportunities</span>
             <input
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search role, company or skill"
-              className="min-h-12 w-full rounded-xl border border-2 border-orange-500/35 bg-[#111] pl-10 pr-4 text-sm font-medium text-white outline-none transition placeholder:text-zinc-400 focus:border-orange-400"
+              placeholder="Search role, company, city or skill"
+              className="h-12 w-full rounded-xl border border-white/15 bg-[#080808] pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-zinc-500 hover:border-white/25 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
             />
           </label>
-          <label className="relative block min-w-0">
-            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-orange-400" />
-            <span className="sr-only">Filter by location</span>
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-zinc-400">Location</span>
             <select
-              value={locationFilter || "all"}
-              onChange={(event) => setLocationFilter(event.target.value === "all" ? "" : event.target.value)}
-              className="min-h-12 w-full appearance-none rounded-xl border-2 border-orange-500/45 bg-[#111] pl-10 pr-4 text-sm font-medium text-white outline-none transition focus:border-orange-400"
+              value={selectedLocation}
+              onChange={(event) => setSelectedLocation(event.target.value)}
+              className="h-12 w-full rounded-xl border border-white/15 bg-[#080808] px-4 text-sm text-white outline-none transition hover:border-white/25 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
             >
               <option value="all">All locations</option>
-              {[...new Set(normalizedJobs.map((job) => job.location?.trim()).filter((location): location is string => Boolean(location)))].sort().map((location) => (
+              {availableLocations.map((location) => (
                 <option key={location} value={location}>{location}</option>
               ))}
-              <option value="remote">Remote</option>
-              <option value="hybrid">Hybrid</option>
             </select>
           </label>
-        </div>
-        <div className="mt-3 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex flex-wrap gap-2" aria-label="Opportunity filters">
-            <FilterButton active={filterMode === "all"} onClick={() => setFilterMode("all")}>All</FilterButton>
-            <FilterButton active={filterMode === "live"} onClick={() => setFilterMode("live")}>Live</FilterButton>
-            <FilterButton active={filterMode === "remote"} onClick={() => setFilterMode("remote")}>Remote / Hybrid</FilterButton>
-            <FilterButton active={filterMode === "saved"} onClick={() => setFilterMode("saved")}>Saved</FilterButton>
-            <FilterButton active={filterMode === "pipeline"} onClick={() => setFilterMode("pipeline")}>Pipeline</FilterButton>
-          </div>
-          <label className="flex min-h-11 items-center gap-2 text-xs text-zinc-400">
-            <Filter className="h-3.5 w-3.5 shrink-0 text-orange-400" />
-            <span className="whitespace-nowrap">Sort by</span>
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-zinc-400">Sort by</span>
             <select
               value={sortMode}
               onChange={(event) => setSortMode(event.target.value as SortMode)}
-              className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/[0.12] bg-[#111] px-3 text-sm text-zinc-100 outline-none transition focus:border-orange-500/60 sm:flex-none"
+              className="h-12 w-full rounded-xl border border-white/15 bg-[#080808] px-4 text-sm text-white outline-none transition hover:border-white/25 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
             >
               <option value="best">Best profile match</option>
               <option value="fresh">Recently posted</option>
@@ -509,19 +509,19 @@ export default function JobMatches({ jobs, onContinue }: Props) {
             </select>
           </label>
         </div>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
-          <p className="text-sm font-semibold text-zinc-200">{visibleJobs.length} of {normalizedJobs.length} opportunities shown</p>
-          <button type="button" onClick={() => { setSearchQuery(""); setLocationFilter(""); setFilterMode("all"); setSortMode("best"); }} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-orange-400 hover:text-white">Clear filters</button>
+
+        <div className="mt-4 border-t border-white/10 pt-4">
+          <p className="mb-2 text-xs font-medium text-zinc-400">Quick filters</p>
+          <div className="flex flex-wrap gap-2" aria-label="Opportunity filters">
+            <FilterButton active={filterMode === "all"} onClick={() => setFilterMode("all")}>All jobs</FilterButton>
+            <FilterButton active={filterMode === "live"} onClick={() => setFilterMode("live")}>Live</FilterButton>
+            <FilterButton active={filterMode === "remote"} onClick={() => setFilterMode("remote")}>Remote / Hybrid</FilterButton>
+            <FilterButton active={filterMode === "saved"} onClick={() => setFilterMode("saved")}>Saved</FilterButton>
+            <FilterButton active={filterMode === "pipeline"} onClick={() => setFilterMode("pipeline")}>Pipeline</FilterButton>
+          </div>
         </div>
-      </section>
-      <header className="mb-5 flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.12] bg-[#0d0d0d] px-5 py-5 sm:flex-row sm:items-center sm:px-6">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-orange-400">Recommended opportunities</p>
-          <h2 className="mt-2 text-2xl font-semibold text-white">Choose your target role</h2>
-          <p className="mt-2 text-sm text-zinc-400">Filter the opportunities, compare role fit, and choose where to apply.</p>
-        </div>
-        <button type="button" onClick={onContinue} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-black transition hover:bg-orange-400">Paste job manually <ArrowRight className="h-4 w-4" /></button>
-      </header>
+      </div>
+
       <header className="overflow-hidden rounded-[1.75rem] border border-white/[0.08] bg-[#0d0d0d] shadow-[0_28px_90px_rgba(0,0,0,0.28)]">
         <div className="grid gap-7 p-5 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-end lg:p-8">
           <div>
@@ -608,6 +608,8 @@ export default function JobMatches({ jobs, onContinue }: Props) {
         onTailor={handleTailor}
         onPipelineChange={updatePipeline}
       />
+
+
 
       {pendingApply && (
         <div className="mt-4 rounded-2xl border border-orange-500/25 bg-orange-500/[0.05] p-4 sm:p-5">
@@ -1204,15 +1206,61 @@ function DecisionStrategyView({
           </div>
           <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-700">{savedJobs.length} saved</span>
         </div>
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 space-y-2 md:hidden">
+          {rankedJobs.slice(0, 6).map((job, index) => {
+            const intel = getOpportunityIntelligence(job);
+            const score = getDecisionScore(job, intel);
+
+            return (
+              <button
+                key={`leader-mobile-${getJobKey(job)}`}
+                type="button"
+                onClick={() => onSelectJob(job)}
+                className="w-full rounded-xl border border-white/[0.08] bg-black/20 p-4 text-left transition hover:border-orange-500/25"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] text-xs font-bold text-zinc-500">
+                      {index + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="line-clamp-2 text-sm font-semibold text-white">{job.role}</p>
+                      <p className="mt-1 truncate text-xs text-zinc-600">{job.company}</p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-lg border border-orange-500/20 bg-orange-500/[0.06] px-3 py-2 text-sm font-bold text-orange-300">
+                    {score}
+                  </span>
+                </div>
+
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  <LeaderboardValue label="Match" value={`${intel.match}%`} />
+                  <LeaderboardValue label="Ready" value={`${intel.readiness}%`} />
+                  <LeaderboardValue label="Risk" value={intel.gapRisk} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 hidden overflow-x-auto md:block">
           <div className="min-w-[760px] space-y-2">
             {rankedJobs.slice(0, 6).map((job, index) => {
               const intel = getOpportunityIntelligence(job);
               const score = getDecisionScore(job, intel);
+
               return (
-                <button key={`leader-${getJobKey(job)}`} type="button" onClick={() => onSelectJob(job)} className="grid w-full grid-cols-[42px_1.5fr_0.7fr_0.7fr_0.7fr_90px] items-center gap-3 rounded-xl border border-white/[0.07] bg-black/20 px-3 py-3 text-left transition hover:border-orange-500/25 hover:bg-orange-500/[0.025]">
+                <button
+                  key={`leader-${getJobKey(job)}`}
+                  type="button"
+                  onClick={() => onSelectJob(job)}
+                  className="grid w-full grid-cols-[42px_1.5fr_0.7fr_0.7fr_0.7fr_90px] items-center gap-3 rounded-xl border border-white/[0.07] bg-black/20 px-3 py-3 text-left transition hover:border-orange-500/25 hover:bg-orange-500/[0.025]"
+                >
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] text-xs font-bold text-zinc-500">{index + 1}</span>
-                  <div className="min-w-0"><p className="truncate text-sm font-semibold text-white">{job.role}</p><p className="mt-0.5 truncate text-[10px] text-zinc-700">{job.company}</p></div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-white">{job.role}</p>
+                    <p className="mt-0.5 truncate text-[10px] text-zinc-700">{job.company}</p>
+                  </div>
                   <LeaderboardValue label="Match" value={`${intel.match}%`} />
                   <LeaderboardValue label="Ready" value={`${intel.readiness}%`} />
                   <LeaderboardValue label="Risk" value={intel.gapRisk} />
@@ -1565,36 +1613,82 @@ function CompareModal({ jobs, onClose, onTailor }: { jobs: LiveJobMatch[]; onClo
           <button type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.09] text-zinc-500 hover:text-white" aria-label="Close"><X className="h-4 w-4" /></button>
         </div>
 
-        <div className="overflow-x-auto p-5 sm:p-7">
-          <div className="grid min-w-[820px] gap-4" style={{ gridTemplateColumns: `180px repeat(${jobs.length}, minmax(210px, 1fr))` }}>
-            <CompareHeaderCell label="Opportunity" />
-            {jobs.map((job) => <CompareJobHeader key={getJobKey(job)} job={job} />)}
+        <div className="p-4 sm:p-7">
+          <div className="space-y-3 md:hidden">
+            {jobs.map((job) => {
+              const intel = getOpportunityIntelligence(job);
 
-            <CompareHeaderCell label="Profile match" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-match`} value={`${getOpportunityIntelligence(job).match}%`} />)}
+              return (
+                <section key={`compare-mobile-${getJobKey(job)}`} className="rounded-xl border border-white/[0.08] bg-[#101010] p-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-600">{job.company}</p>
+                  <h4 className="mt-1 text-sm font-semibold leading-5 text-white">{job.role}</h4>
 
-            <CompareHeaderCell label="Readiness" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-ready`} value={`${getOpportunityIntelligence(job).readiness}%`} />)}
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    {[
+                      ["Profile match", `${intel.match}%`],
+                      ["Readiness", `${intel.readiness}%`],
+                      ["Skill gaps", `${job.missingSkills?.length || 0}`],
+                      ["Risk level", intel.gapRisk],
+                      ["Salary", job.salary || "Not disclosed"],
+                      ["Location", job.location || "India"],
+                    ].map(([label, value]) => (
+                      <div key={label} className="min-w-0">
+                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">
+                          {label}
+                        </p>
+                        <CompareValue value={value} />
+                      </div>
+                    ))}
+                  </div>
 
-            <CompareHeaderCell label="Skill gaps" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-gaps`} value={`${job.missingSkills?.length || 0}`} />)}
+                  <div className="mt-3 rounded-xl border border-white/[0.08] bg-black/20 p-3">
+                    <p className="text-xs font-semibold text-white">{intel.verdict}</p>
+                    <button
+                      type="button"
+                      onClick={() => onTailor(job)}
+                      className="mt-3 min-h-10 text-xs font-semibold text-orange-400 hover:text-orange-300"
+                    >
+                      Prepare application →
+                    </button>
+                  </div>
+                </section>
+              );
+            })}
+          </div>
 
-            <CompareHeaderCell label="Risk" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-risk`} value={getOpportunityIntelligence(job).gapRisk} />)}
+          <div className="hidden overflow-x-auto md:block">
+            <div className="grid min-w-[820px] gap-4" style={{ gridTemplateColumns: `180px repeat(${jobs.length}, minmax(210px, 1fr))` }}>
+              <CompareHeaderCell label="Opportunity" />
+              {jobs.map((job) => <CompareJobHeader key={getJobKey(job)} job={job} />)}
 
-            <CompareHeaderCell label="Salary" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-salary`} value={job.salary || "Not disclosed"} />)}
+              <CompareHeaderCell label="Profile match" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-match`} value={`${getOpportunityIntelligence(job).match}%`} />)}
 
-            <CompareHeaderCell label="Location" />
-            {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-location`} value={job.location || "India"} />)}
+              <CompareHeaderCell label="Readiness" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-ready`} value={`${getOpportunityIntelligence(job).readiness}%`} />)}
 
-            <CompareHeaderCell label="Recommended action" />
-            {jobs.map((job) => (
-              <div key={`${getJobKey(job)}-action`} className="rounded-xl border border-white/[0.08] bg-[#101010] p-4">
-                <p className="text-sm font-semibold text-white">{getOpportunityIntelligence(job).verdict}</p>
-                <button type="button" onClick={() => onTailor(job)} className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-orange-400 hover:text-orange-300">Prepare <ArrowRight className="h-3.5 w-3.5" /></button>
-              </div>
-            ))}
+              <CompareHeaderCell label="Skill gaps" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-gaps`} value={`${job.missingSkills?.length || 0}`} />)}
+
+              <CompareHeaderCell label="Risk" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-risk`} value={getOpportunityIntelligence(job).gapRisk} />)}
+
+              <CompareHeaderCell label="Salary" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-salary`} value={job.salary || "Not disclosed"} />)}
+
+              <CompareHeaderCell label="Location" />
+              {jobs.map((job) => <CompareValue key={`${getJobKey(job)}-location`} value={job.location || "India"} />)}
+
+              <CompareHeaderCell label="Recommended action" />
+              {jobs.map((job) => (
+                <div key={`${getJobKey(job)}-action`} className="rounded-xl border border-white/[0.08] bg-[#101010] p-4">
+                  <p className="text-sm font-semibold text-white">{getOpportunityIntelligence(job).verdict}</p>
+                  <button type="button" onClick={() => onTailor(job)} className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-orange-400 hover:text-orange-300">
+                    Prepare <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -1621,7 +1715,7 @@ function CompareValue({ value }: { value: string }) {
 
 function FilterButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={`min-h-9 rounded-xl border px-3 text-xs font-semibold transition ${active ? "border-orange-400 bg-orange-500 text-black shadow-[0_0_0_1px_rgba(249,115,22,0.35)]" : "border-white/25 bg-[#171717] text-zinc-200 hover:border-orange-400 hover:bg-orange-500/10 hover:text-white"}`}>
+    <button type="button" onClick={onClick} className={`min-h-9 rounded-xl border px-3 text-xs font-semibold transition ${active ? "border-orange-500/30 bg-orange-500/[0.08] text-orange-300" : "border-white/[0.08] bg-black/20 text-zinc-500 hover:text-white"}`}>
       {children}
     </button>
   );

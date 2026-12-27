@@ -22,6 +22,16 @@ import { supabase } from "../lib/supabase";
 
 type WorkspaceTab = "overview" | "jobs" | "tailor";
 
+type SelectedJob = JobMatch & {
+  url?: string;
+  source?: string;
+  postedAt?: string;
+  employmentType?: string;
+  isLive?: boolean;
+  description?: string;
+  tailoringBrief: string;
+};
+
 type AnalyticsParameters = Record<
   string,
   string | number | boolean
@@ -101,6 +111,7 @@ const workspaceTabs: {
 export default function Home() {
   const { data: session, status: authStatus } = useSession();
   const [jobRecommendations, setJobRecommendations] = useState<JobMatch[]>([]);
+  const [selectedJob, setSelectedJob] = useState<SelectedJob | null>(null);
   const [jobsLoading, setJobsLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [status, setStatus] = useState("");
@@ -214,26 +225,6 @@ export default function Home() {
   }, [authStatus]);
 
   useEffect(() => {
-    function openTailorWorkspace() {
-      setActiveTab("tailor");
-
-      trackEvent("tailor_started", {
-        source: "job_match",
-      });
-
-      window.setTimeout(() => {
-        document.getElementById("workspace-main")?.focus();
-      }, 150);
-    }
-
-    window.addEventListener("tailor-job", openTailorWorkspace);
-
-    return () => {
-      window.removeEventListener("tailor-job", openTailorWorkspace);
-    };
-  }, []);
-
-  useEffect(() => {
     const sections = [
       {
         id: "resume-analyzer",
@@ -301,14 +292,33 @@ export default function Home() {
   }, [jobRecommendations, report]);
 
 
-async function handleAnalyze() {
-  let debugStage = "handler_started";
-  console.log("[ANALYZE DEBUG]", {
-    authStatus,
-    hasSession: !!session,
-    hasSelectedFile: !!selectedFile,
-    fileSize: selectedFile?.size,
+/**
+ * Uploads a resume using XHR so mobile browsers expose upload progress and
+ * distinct network/timeout/abort failures. Keep FormData's Content-Type
+ * browser-generated (including its multipart boundary).
+ */
+async function uploadResumeWithFetch(
+  url: string,
+  formData: FormData
+): Promise<{ status: number; ok: boolean; text: string }> {
+  const response = await fetch(url, {
+    method: "POST",
+    body: formData,
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+    },
+    cache: "no-store",
   });
+
+  return {
+    status: response.status,
+    ok: response.ok,
+    text: await response.text(),
+  };
+}
+
+async function handleAnalyze() {
 
   if (authStatus === "loading") {
     setStatus("Still checking your sign-in session. Please refresh and try again.");
@@ -330,12 +340,17 @@ async function handleAnalyze() {
 
   const resumeFile = selectedFile;
 
-  if (resumeFile.size > 4 * 1024 * 1024) {
-    setStatus("Your resume must be 4 MB or smaller. Please upload a smaller file.");
+  const extension = resumeFile.name.split(".").pop()?.toLowerCase();
+  if (!["pdf", "docx"].includes(extension || "")) {
+    setStatus("Please upload a PDF or DOCX resume.");
     return;
   }
 
-  debugStage = "file_validated";
+  if (resumeFile.size <= 0 || resumeFile.size > 10 * 1024 * 1024) {
+    setStatus("Your resume must be 10 MB or smaller. Please upload a smaller file.");
+    return;
+  }
+
 
   trackEvent("analysis_started", {
     file_type: selectedFile.name.split(".").pop()?.toLowerCase() || "unknown",
@@ -343,6 +358,7 @@ async function handleAnalyze() {
   });
 
   const progressTimers: number[] = [];
+  let failureStage = "initialization";
 
   try {
     setIsLoading(true);
@@ -353,54 +369,46 @@ async function handleAnalyze() {
     setAnalysisStage("uploading");
     setStatus("Uploading your resume...");
 
-    debugStage = "requesting_signed_upload";
-    const uploadUrlResponse = await fetch("/api/analyze/upload-url", {
+    setStatus("Uploading your resume securely and starting analysis...");
+
+    // Step 1: Upload the original file through our own server.
+    // This avoids direct browser-to-Supabase uploads on Android/Drive providers.
+    failureStage = "uploading resume to OffernHire server";
+
+    const formData = new FormData();
+    formData.append("file", resumeFile, resumeFile.name);
+
+    const uploadResponse = await fetch("/api/analyze/upload", {
       method: "POST",
       credentials: "include",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
+      headers: { Accept: "application/json" },
+      body: formData,
       cache: "no-store",
-      body: JSON.stringify({
-        fileName: resumeFile.name,
-        fileSize: resumeFile.size,
-        mimeType: resumeFile.type || "application/octet-stream",
-      }),
     });
 
-    const uploadUrlData = await uploadUrlResponse.json();
+    const uploadResponseText = await uploadResponse.text();
+    let uploadData;
 
-    if (!uploadUrlResponse.ok || !uploadUrlData.success) {
-      if (uploadUrlResponse.status === 401) {
-        setStatus("Your session has expired. Please sign in again.");
-        await signIn("google");
-        return;
-      }
-      throw new Error(uploadUrlData.message || "Unable to prepare the secure upload.");
+    try {
+      uploadData = uploadResponseText ? JSON.parse(uploadResponseText) : {};
+    } catch {
+      throw new Error("The upload server returned an unreadable response.");
     }
 
-    debugStage = "direct_supabase_upload";
-    setStatus("Uploading your resume securely...");
-
-    const { error: storageUploadError } = await supabase.storage
-      .from("resume-uploads")
-      .uploadToSignedUrl(
-        uploadUrlData.path,
-        uploadUrlData.token,
-        resumeFile,
-        {
-          contentType: uploadUrlData.mimeType,
-          cacheControl: "3600",
-          upsert: false,
-        }
+    if (!uploadResponse.ok || !uploadData.success || !uploadData.path) {
+      throw new Error(
+        uploadData.message || "Unable to upload your resume. Please try again."
       );
-
-    if (storageUploadError) {
-      throw new Error(storageUploadError.message || "Resume upload failed.");
     }
 
-    debugStage = "submitting_uploaded_resume";
+    // Step 2: Ask the existing analysis API to process the stored resume.
+    setStatus("Resume uploaded. Starting analysis...");
+
+    failureStage = "starting resume analysis";
+    // Step 3: Ask the existing analysis API to process the stored resume.
+    setStatus("Resume uploaded. Starting analysis...");
+
+    failureStage = "starting resume analysis";
     const response = await fetch("/api/analyze", {
       method: "POST",
       credentials: "include",
@@ -409,12 +417,11 @@ async function handleAnalyze() {
         Accept: "application/json",
       },
       body: JSON.stringify({
-        path: uploadUrlData.path,
+        path: uploadData.path,
         fileName: resumeFile.name,
       }),
       cache: "no-store",
     });
-    debugStage = "response_received";
 
     const responseText = await response.text();
     let data;
@@ -425,7 +432,7 @@ async function handleAnalyze() {
       data = {
         success: false,
         message: response.status === 413
-          ? "Your resume is too large. Please upload a file under 4 MB."
+          ? "Your resume is too large. Please upload a file under 10 MB."
           : "The server returned an unreadable response. Please try again.",
       };
     }
@@ -596,18 +603,23 @@ async function handleAnalyze() {
       setUpgradeModalOpen(true);
     }
   } catch (error) {
-    console.error("Resume analysis error:", error);
+    console.error("[ANALYZE FRONTEND FAILURE]", {
+      error,
+      message: error instanceof Error ? error.message : String(error),
+      name: error instanceof Error ? error.name : typeof error,
+      timestamp: new Date().toISOString(),
+    });
 
     trackEvent("analysis_failed", {
-      failure_type: "unexpected_error",
+      failure_type: error instanceof Error ? error.name : "unknown_error",
     });
 
     setAnalysisStage("idle");
-    const errorMessage =
-      error instanceof Error ? error.message : String(error);
-
-    console.error("Analyze failure details:", errorMessage);
-    setStatus(errorMessage || "Unable to analyze your resume. Please try again.");
+    setStatus(
+      error instanceof Error
+        ? `Analysis failed during ${failureStage}: ${error.message}`
+        : `Analysis failed during ${failureStage}. Check browser console for details.`
+    );
   } finally {
     progressTimers.forEach((timer) => window.clearTimeout(timer));
     setIsLoading(false);
@@ -673,6 +685,72 @@ async function handleAnalyze() {
     window.setTimeout(() => {
       document.getElementById("workspace-main")?.focus();
     }, 50);
+  }
+
+  function prepareSelectedJob(
+    job: JobMatch & {
+      url?: string;
+      source?: string;
+      postedAt?: string;
+      employmentType?: string;
+      isLive?: boolean;
+      description?: string;
+    },
+    brief: string
+  ) {
+    setSelectedJob({ ...job, tailoringBrief: brief });
+    changeWorkspaceTab("tailor");
+  }
+
+  async function applyToSelectedJob() {
+    if (!selectedJob?.url) {
+      setStatus("Application URL is unavailable for this opportunity.");
+      return;
+    }
+
+    const applicationTab = window.open("about:blank", "_blank");
+    if (!applicationTab) {
+      setStatus("Please allow pop-ups for OffernHire and try again.");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/dashboard/applications", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          job: {
+            company: selectedJob.company,
+            role: selectedJob.role,
+            location: selectedJob.location,
+            salary: selectedJob.salary,
+            url: selectedJob.url,
+            match: selectedJob.match,
+            source: selectedJob.source,
+          },
+          status: "started",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        applicationTab.close();
+        setStatus(data.error || "Unable to save this opportunity.");
+        return;
+      }
+
+      setStatus(
+        data.duplicate
+          ? "This opportunity is already in your application tracker."
+          : "Application started and saved to your tracker."
+      );
+      applicationTab.location.href = selectedJob.url;
+    } catch {
+      applicationTab.close();
+      setStatus("Unable to save this opportunity. Please try again.");
+    }
   }
 
   function startNewAnalysis() {
@@ -794,6 +872,7 @@ async function handleAnalyze() {
                   jobs={displayedJobs}
                   loading={jobsLoading}
                   onContinue={() => changeWorkspaceTab("tailor")}
+                  onPrepareJob={prepareSelectedJob}
                 />
               </div>
 
@@ -804,7 +883,11 @@ async function handleAnalyze() {
                 hidden={activeTab !== "tailor"}
                 className="p-3 sm:p-5 xl:p-6"
               >
-                <TailorResume report={report} />
+                <TailorResume
+                  report={report}
+                  job={selectedJob}
+                  onApply={applyToSelectedJob}
+                />
               </div>
             </section>
           </div>
@@ -841,10 +924,10 @@ function UploadWorkspace({
   return (
     <section
       id="resume-analyzer"
-      className="mx-auto mt-20 max-w-6xl overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#0b0b0b] shadow-[0_28px_90px_rgba(0,0,0,0.35)]"
+      className="mx-auto mt-8 max-w-6xl overflow-hidden sm:mt-20 rounded-[2rem] border border-white/[0.09] bg-[#0b0b0b] shadow-[0_28px_90px_rgba(0,0,0,0.35)]"
     >
-      <div className="grid lg:grid-cols-[0.85fr_1.15fr]">
-        <div className="relative overflow-hidden border-b border-white/[0.08] p-5 sm:p-8 lg:border-b-0 lg:border-r lg:p-12">
+      <div className="grid min-w-0 lg:grid-cols-[0.85fr_1.15fr]">
+        <div className="relative min-w-0 overflow-hidden border-b border-white/[0.08] p-4 sm:p-8 lg:border-b-0 lg:border-r lg:p-12">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.13),transparent_46%)]" />
 
           <div className="relative">
@@ -852,7 +935,7 @@ function UploadWorkspace({
               Resume intelligence
             </p>
 
-            <h2 className="mt-5 max-w-lg text-3xl font-semibold leading-[1.1] tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
+            <h2 className="mt-4 max-w-lg text-2xl font-semibold leading-tight tracking-[-0.04em] text-white sm:mt-5 sm:text-4xl md:text-5xl">
               Build an application recruiters understand.
             </h2>
 
@@ -861,7 +944,7 @@ function UploadWorkspace({
               analysis to a targeted application.
             </p>
 
-            <div className="mt-10 space-y-3">
+            <div className="mt-6 space-y-3 sm:mt-10">
               <ProcessItem
                 number="01"
                 title="Analyze"
@@ -881,16 +964,16 @@ function UploadWorkspace({
               />
             </div>
 
-            <div className="mt-10 flex items-center gap-2 text-xs text-zinc-600">
+            <div className="mt-6 flex items-start gap-2 text-xs leading-5 text-zinc-600 sm:mt-10">
               <ShieldIcon />
               Your document is used only to generate your analysis.
             </div>
           </div>
         </div>
 
-        <div className="p-5 sm:p-8 lg:p-12">
+        <div className="min-w-0 p-4 sm:p-8 lg:p-12">
           {!selectedFile ? (
-            <label className="group flex min-h-[360px] cursor-pointer flex-col items-center justify-center rounded-[1.6rem] border border-dashed border-zinc-700 bg-black/25 px-6 text-center transition duration-200 hover:border-orange-500/60 hover:bg-orange-500/[0.035]">
+            <label className="group flex min-h-[260px] cursor-pointer sm:min-h-[360px] flex-col items-center justify-center rounded-[1.6rem] border border-dashed border-zinc-700 bg-black/25 px-6 text-center transition duration-200 hover:border-orange-500/60 hover:bg-orange-500/[0.035]">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-[#111111] text-orange-400">
                 <UploadIcon />
               </div>
@@ -908,12 +991,12 @@ function UploadWorkspace({
               </span>
 
               <p className="mt-5 text-xs text-zinc-700">
-                PDF, DOC or DOCX · Maximum 5 MB
+                PDF or DOCX · Maximum 10 MB
               </p>
 
               <input
                 type="file"
-                accept=".pdf,.doc,.docx"
+                accept=".pdf,.docx"
                 className="sr-only"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
@@ -963,7 +1046,7 @@ function UploadWorkspace({
                 type="button"
                 onClick={onAnalyze}
                 disabled={isLoading}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 text-sm font-semibold text-black transition hover:bg-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/60 focus:ring-offset-2 focus:ring-offset-[#0b0b0b] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-5 flex min-h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-4 text-base font-semibold text-black transition hover:bg-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/60 focus:ring-offset-2 focus:ring-offset-[#0b0b0b] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isLoading ? (
                   <>
@@ -981,7 +1064,7 @@ function UploadWorkspace({
           )}
 
           {status && !isLoading && (
-            <p className="mt-4 text-center text-sm text-zinc-500">
+            <p role="status" className="mt-4 break-words px-2 text-center text-sm leading-6 text-zinc-400">
               {status}
             </p>
           )}
@@ -1300,17 +1383,29 @@ function JobsWorkspace({
   jobs,
   loading,
   onContinue,
+  onPrepareJob,
 }: {
   jobs: JobMatch[];
   loading: boolean;
   onContinue: () => void;
+  onPrepareJob: (
+    job: JobMatch & {
+      url?: string;
+      source?: string;
+      postedAt?: string;
+      employmentType?: string;
+      isLive?: boolean;
+      description?: string;
+    },
+    brief: string
+  ) => void;
 }) {
   return (
     <div className="mx-auto max-w-[1320px]">
       {loading ? (
         <JobLoadingState />
       ) : jobs.length > 0 ? (
-        <JobMatches jobs={jobs} onContinue={onContinue} />
+        <JobMatches jobs={jobs} onPrepareJob={onPrepareJob} onContinue={onContinue} />
       ) : (
         <EmptyState
           icon={<BriefcaseIcon />}
