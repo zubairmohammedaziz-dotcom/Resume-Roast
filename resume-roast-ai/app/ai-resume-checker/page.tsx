@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "AI Resume Checker India | Free ATS Score & Resume Analysis",
+  title: "Free AI Resume Checker & ATS Score | OffernHire",
   description:
-    "Check your resume with OffernHire. Get an ATS score, recruiter score, hiring probability, resume feedback, missing keywords and practical improvement suggestions.",
+    "Check your resume for ATS compatibility, identify missing keywords and get practical feedback to improve your resume before applying for jobs.",
   alternates: {
     canonical: "https://www.offernhire.com/ai-resume-checker",
   },
