@@ -346,8 +346,8 @@ async function handleAnalyze() {
     return;
   }
 
-  if (resumeFile.size <= 0 || resumeFile.size > 10 * 1024 * 1024) {
-    setStatus("Your resume must be 10 MB or smaller. Please upload a smaller file.");
+  if (resumeFile.size <= 0 || resumeFile.size > 4 * 1024 * 1024) {
+    setStatus("Your resume must be 4 MB or smaller. Please upload a smaller file.");
     return;
   }
 
@@ -432,7 +432,7 @@ async function handleAnalyze() {
       data = {
         success: false,
         message: response.status === 413
-          ? "Your resume is too large. Please upload a file under 10 MB."
+          ? "Your resume is too large. Please upload a file under 4 MB."
           : "The server returned an unreadable response. Please try again.",
       };
     }
@@ -991,7 +991,7 @@ function UploadWorkspace({
               </span>
 
               <p className="mt-5 text-xs text-zinc-700">
-                PDF or DOCX · Maximum 10 MB
+                PDF or DOCX · Maximum 4 MB
               </p>
 
               <input
