@@ -37,6 +37,11 @@ type AnalyticsResponse = {
     endDate: string;
     timezone: string;
   };
+  users: {
+    totalRegistered: number;
+    newRegistrations: number;
+    returningUsers: number;
+  };
   overview: {
     visitorsToday: number;
     activeUsersNow: number;
@@ -236,7 +241,7 @@ export default function FounderDashboardPage() {
         ["Analyses completed", analytics.funnel.analysesCompleted],
         ["Tailored resumes", analytics.funnel.tailoredResumes],
         ["Checkout starts", analytics.funnel.checkoutStarts],
-        ["Paid subscriptions", analytics.funnel.paidSubscriptions],
+        ["GA4 subscription events (not verified payments)", analytics.funnel.paidSubscriptions],
       ]
     : [
         ["Website visitors", null],
@@ -257,7 +262,7 @@ export default function FounderDashboardPage() {
     {
       name: "Supabase",
       description: "Persistent users, saved reports and product history.",
-      status: "not-connected" as Status,
+      status: analytics ? ("connected" as Status) : ("not-connected" as Status),
       icon: Activity,
     },
     {
@@ -497,21 +502,27 @@ export default function FounderDashboardPage() {
           />
 
           <Metric
-            label="Visitor to Pro conversion"
-            value={
-              analytics
-                ? `${analytics.funnel.visitorToProRate}%`
-                : dashboard.status === "loading"
-                  ? "Loading"
-                  : "Not connected"
-            }
-            description="Razorpay will complete paid conversion and revenue reporting."
-            icon={<TrendingUp className="h-5 w-5" />}
-            status={
-              analytics && analytics.funnel.paidSubscriptions > 0
-                ? "connected"
-                : "not-connected"
-            }
+            label="Total registered users"
+            value={formatValue(analytics?.users.totalRegistered, dashboard.status)}
+            description="Users recorded in the OffernHire registry."
+            icon={<Users className="h-5 w-5" />}
+            status={analytics ? "connected" : "not-connected"}
+          />
+
+          <Metric
+            label="New registrations"
+            value={formatValue(analytics?.users.newRegistrations, dashboard.status)}
+            description="First successful sign-ins in the selected period."
+            icon={<UserRound className="h-5 w-5" />}
+            status={analytics ? "connected" : "not-connected"}
+          />
+
+          <Metric
+            label="Returning registered users"
+            value={formatValue(analytics?.users.returningUsers, dashboard.status)}
+            description="Previously registered users active in this period."
+            icon={<Activity className="h-5 w-5" />}
+            status={analytics ? "connected" : "not-connected"}
           />
         </section>
 

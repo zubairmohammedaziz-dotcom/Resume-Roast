@@ -6,6 +6,7 @@ import {
 } from "@google-analytics/data";
 
 import { authOptions } from "../../auth/[...nextauth]/route";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -471,6 +472,54 @@ export async function GET(request: Request) {
         );
     }
 
+    const periodStart = new Date(
+      `${startDate}T00:00:00+05:30`
+    ).toISOString();
+
+    const periodEnd = new Date(
+      `${endDate}T23:59:59.999+05:30`
+    ).toISOString();
+
+    const [
+      totalUsersResult,
+      newUsersResult,
+      returningUsersResult,
+    ] = await Promise.all([
+      supabaseAdmin
+        .from("offernhire_users")
+        .select("id", { count: "exact", head: true }),
+
+      supabaseAdmin
+        .from("offernhire_users")
+        .select("id", { count: "exact", head: true })
+        .gte("first_seen_at", periodStart)
+        .lte("first_seen_at", periodEnd),
+
+      supabaseAdmin
+        .from("offernhire_users")
+        .select("id", { count: "exact", head: true })
+        .lt("first_seen_at", periodStart)
+        .gte("last_seen_at", periodStart)
+        .lte("last_seen_at", periodEnd),
+    ]);
+
+    const userQueryError =
+      totalUsersResult.error ||
+      newUsersResult.error ||
+      returningUsersResult.error;
+
+    if (userQueryError) {
+      throw new Error(
+        `Supabase user metrics failed: ${userQueryError.message}`
+      );
+    }
+
+    const userMetrics = {
+      totalRegistered: totalUsersResult.count || 0,
+      newRegistrations: newUsersResult.count || 0,
+      returningUsers: returningUsersResult.count || 0,
+    };
+
     const [realtimeResult, reports] = await Promise.all([
       analyticsClient.runRealtimeReport({
         property,
@@ -601,6 +650,8 @@ export async function GET(request: Request) {
           endDate,
           timezone: "Asia/Kolkata",
         },
+
+        users: userMetrics,
 
         overview: {
           visitorsToday:
