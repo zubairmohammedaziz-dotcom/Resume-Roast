@@ -927,6 +927,19 @@ function diversifyResults(jobs: RankedJob[], maximum: number): RankedJob[] {
   return selected;
 }
 
+function canonicalizeJobUrl(value: string): string {
+  try {
+    const url = new URL(value);
+    url.hash = "";
+    for (const key of [...url.searchParams.keys()]) {
+      if (/^(utm_|ref$|source$|tracking)/i.test(key)) url.searchParams.delete(key);
+    }
+    return url.toString().replace(/\/$/, "").toLowerCase();
+  } catch {
+    return value.trim().toLowerCase();
+  }
+}
+
 function dedupeJobs(jobs: NormalizedJob[]): NormalizedJob[] {
   const ids = new Set<string>();
   const output: NormalizedJob[] = [];
@@ -951,41 +964,31 @@ function dedupeJobs(jobs: NormalizedJob[]): NormalizedJob[] {
     const title = normalizeTitle(job.role);
     const location = normalizeForMatch(normalizeIndiaLocation(job.location));
 
+    const canonicalUrl = canonicalizeJobUrl(job.url);
     const isDuplicate = output.some((existing) => {
-      if (
-        existing.source === job.source ||
-        !company ||
-        !title ||
-        !location ||
-        location === "india"
-      ) {
-        return false;
-      }
+      if (!company || !title) return false;
+      if (canonicalizeJobUrl(existing.url) === canonicalUrl) return true;
 
       const existingCompany = normalizeCompany(existing.company);
       const existingTitle = normalizeTitle(existing.role);
       const existingLocation = normalizeForMatch(
         normalizeIndiaLocation(existing.location),
       );
-
-      if (
-        !existingCompany ||
-        !existingTitle ||
-        !existingLocation ||
-        existingLocation === "india"
-      ) {
-        return false;
-      }
+      if (!existingCompany || !existingTitle) return false;
 
       const sameCompany =
         existingCompany === company ||
         tokenSimilarity(existingCompany, company) >= 0.9;
+      const sameTitle = tokenSimilarity(existingTitle, title) >= 0.88;
+      if (!sameCompany || !sameTitle) return false;
 
-      return (
-        sameCompany &&
-        tokenSimilarity(existingTitle, title) >= 0.85 &&
-        tokenSimilarity(existingLocation, location) >= 0.75
-      );
+      // If either provider only supplies a country-level location, require a
+      // very strong company/title match. Do not merge conflicting city listings.
+      if (!location || !existingLocation || location === "india" || existingLocation === "india") {
+        return tokenSimilarity(existingTitle, title) >= 0.94;
+      }
+
+      return tokenSimilarity(existingLocation, location) >= 0.75;
     });
 
     if (isDuplicate) continue;
