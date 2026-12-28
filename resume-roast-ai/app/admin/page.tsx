@@ -42,6 +42,14 @@ type AnalyticsResponse = {
     newRegistrations: number;
     returningUsers: number;
   };
+  recentUsers: Array<{
+    id: string;
+    email: string | null;
+    fullName: string | null;
+    authProvider: string;
+    firstSeenAt: string;
+    lastSeenAt: string;
+  }>;
   overview: {
     visitorsToday: number;
     activeUsersNow: number;
@@ -605,6 +613,49 @@ export default function FounderDashboardPage() {
             icon={<TrendingUp className="h-5 w-5" />}
             status={razorpay.status === "success" && analytics?.funnel.visitors ? "connected" : "not-connected"}
           />
+        </section>
+
+        <section className="mt-6">
+          <Panel
+            eyebrow="User activity"
+            title="Recent registrations"
+            description="The latest 20 first-time sign-ins recorded in the OffernHire user registry."
+          >
+            {dashboard.status === "loading" ? (
+              <p className="mt-5 text-sm text-zinc-500">Loading registered users…</p>
+            ) : analytics && analytics.recentUsers.length > 0 ? (
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full min-w-[720px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-white/[0.08] text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">
+                      <th className="px-3 py-3">User</th>
+                      <th className="px-3 py-3">Email</th>
+                      <th className="px-3 py-3">Registered (IST)</th>
+                      <th className="px-3 py-3">Provider</th>
+                      <th className="px-3 py-3">Last sign-in (IST)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {analytics.recentUsers.map((user) => (
+                      <tr key={user.id} className="border-b border-white/[0.05] text-zinc-300">
+                        <td className="px-3 py-3 font-semibold">{user.fullName || "Name not provided"}</td>
+                        <td className="px-3 py-3">{user.email || "—"}</td>
+                        <td className="px-3 py-3">{formatGeneratedAt(user.firstSeenAt)}</td>
+                        <td className="px-3 py-3 capitalize">{user.authProvider || "unknown"}</td>
+                        <td className="px-3 py-3">{formatGeneratedAt(user.lastSeenAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState
+                icon={<Users className="h-6 w-6" />}
+                title="No registered users yet"
+                description="New users will appear here after their first successful sign-in."
+              />
+            )}
+          </Panel>
         </section>
 
         <section className="mt-6">

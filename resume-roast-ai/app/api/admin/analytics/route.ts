@@ -484,6 +484,7 @@ export async function GET(request: Request) {
       totalUsersResult,
       newUsersResult,
       returningUsersResult,
+      recentUsersResult,
     ] = await Promise.all([
       supabaseAdmin
         .from("offernhire_users")
@@ -501,12 +502,19 @@ export async function GET(request: Request) {
         .lt("first_seen_at", periodStart)
         .gte("last_seen_at", periodStart)
         .lte("last_seen_at", periodEnd),
+
+      supabaseAdmin
+        .from("offernhire_users")
+        .select("id, email, full_name, auth_provider, first_seen_at, last_seen_at")
+        .order("first_seen_at", { ascending: false })
+        .limit(20),
     ]);
 
     const userQueryError =
       totalUsersResult.error ||
       newUsersResult.error ||
-      returningUsersResult.error;
+      returningUsersResult.error ||
+      recentUsersResult.error;
 
     if (userQueryError) {
       throw new Error(
@@ -519,6 +527,15 @@ export async function GET(request: Request) {
       newRegistrations: newUsersResult.count || 0,
       returningUsers: returningUsersResult.count || 0,
     };
+
+    const recentUsers = (recentUsersResult.data || []).map((user) => ({
+      id: user.id,
+      email: user.email,
+      fullName: user.full_name,
+      authProvider: user.auth_provider,
+      firstSeenAt: user.first_seen_at,
+      lastSeenAt: user.last_seen_at,
+    }));
 
     const [realtimeResult, reports] = await Promise.all([
       analyticsClient.runRealtimeReport({
@@ -652,6 +669,7 @@ export async function GET(request: Request) {
         },
 
         users: userMetrics,
+        recentUsers,
 
         overview: {
           visitorsToday:
