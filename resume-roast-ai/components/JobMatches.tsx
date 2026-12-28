@@ -36,10 +36,16 @@ import {
 import type { JobMatch } from "../types/report";
 
 type LiveJobMatch = JobMatch & {
+  profileMatch?: number;
+  interviewPotential?: number;
+  applicationReadiness?: number;
   url?: string;
   source?: string;
   postedAt?: string;
   employmentType?: string;
+  workMode?: "onsite" | "hybrid" | "remote" | "unknown";
+  salaryMin?: number | null;
+  salaryMax?: number | null;
   isLive?: boolean;
   description?: string;
   seniority?: string;
@@ -64,6 +70,10 @@ type Platform = {
 
 type SortMode = "best" | "fresh" | "fewest-gaps" | "salary";
 type FilterMode = "all" | "live" | "saved" | "remote" | "pipeline";
+type WorkModeFilter = "all" | "remote" | "hybrid" | "onsite" | "unknown";
+type EmploymentFilter = "all" | "full" | "part" | "contract" | "internship";
+type SeniorityFilter = "all" | "entry" | "mid" | "senior";
+type PostedFilter = "all" | "7" | "30";
 type PipelineStage = "interested" | "preparing" | "applied" | "interview" | "offer";
 type PipelineMap = Record<string, PipelineStage>;
 
@@ -98,6 +108,10 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("all");
+  const [workModeFilter, setWorkModeFilter] = useState<WorkModeFilter>("all");
+  const [employmentFilter, setEmploymentFilter] = useState<EmploymentFilter>("all");
+  const [seniorityFilter, setSeniorityFilter] = useState<SeniorityFilter>("all");
+  const [postedFilter, setPostedFilter] = useState<PostedFilter>("all");
   const [pipeline, setPipeline] = useState<PipelineMap>({});
   const menuAreaRef = useRef<HTMLDivElement | null>(null);
 
@@ -121,54 +135,41 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
     const filtered = normalizedJobs.filter((job) => {
       const key = getJobKey(job);
       const searchableText = `${job.role || ""} ${job.company || ""} ${job.location || ""} ${(job.whyMatched || []).join(" ")} ${(job.missingSkills || []).join(" ")}`.toLowerCase();
-      const locationText = `${job.location || ""} ${job.employmentType || ""}`.toLowerCase();
+      const details = `${job.role || ""} ${job.description || ""} ${job.seniority || ""}`.toLowerCase();
+      const employment = (job.employmentType || "").toLowerCase();
 
-      if (searchQuery.trim() && !searchableText.includes(searchQuery.trim().toLowerCase())) {
-        return false;
+      if (searchQuery.trim() && !searchableText.includes(searchQuery.trim().toLowerCase())) return false;
+      if (selectedLocation !== "all" && (job.location || "").trim().toLowerCase() !== selectedLocation.toLowerCase()) return false;
+      if (filterMode === "live" && !(job.isLive && isSafeExternalUrl(job.url))) return false;
+      if (filterMode === "saved" && !savedJobs.includes(key)) return false;
+      if (filterMode === "remote" && job.workMode !== "remote" && job.workMode !== "hybrid") return false;
+      if (filterMode === "pipeline" && !pipeline[key]) return false;
+      if (workModeFilter !== "all" && job.workMode !== workModeFilter) return false;
+
+      if (employmentFilter === "full" && !employment.includes("full")) return false;
+      if (employmentFilter === "part" && !employment.includes("part")) return false;
+      if (employmentFilter === "contract" && !employment.includes("contract")) return false;
+      if (employmentFilter === "internship" && !employment.includes("intern")) return false;
+
+      if (seniorityFilter === "entry" && !/(entry|junior|fresher|graduate)/.test(details)) return false;
+      if (seniorityFilter === "mid" && !/(mid.?level|intermediate)/.test(details)) return false;
+      if (seniorityFilter === "senior" && !/(senior|lead|principal|manager|director)/.test(details)) return false;
+
+      if (postedFilter !== "all") {
+        const timestamp = getPostedTimestamp(job.postedAt);
+        const ageDays = timestamp ? (Date.now() - timestamp) / 86400000 : Infinity;
+        if (ageDays > Number(postedFilter)) return false;
       }
-
-      if (
-        selectedLocation !== "all" &&
-        (job.location || "").trim().toLowerCase() !== selectedLocation.toLowerCase()
-      ) {
-        return false;
-      }
-
-      if (filterMode === "live") {
-        return Boolean(job.isLive && isSafeExternalUrl(job.url));
-      }
-
-      if (filterMode === "saved") {
-        return savedJobs.includes(key);
-      }
-
-      if (filterMode === "remote") {
-        return locationText.includes("remote") || locationText.includes("hybrid");
-      }
-
-      if (filterMode === "pipeline") {
-        return Boolean(pipeline[key]);
-      }
-
       return true;
     });
 
     return [...filtered].sort((a, b) => {
-      if (sortMode === "fresh") {
-        return getPostedTimestamp(b.postedAt) - getPostedTimestamp(a.postedAt);
-      }
-
-      if (sortMode === "fewest-gaps") {
-        return (a.missingSkills?.length || 0) - (b.missingSkills?.length || 0);
-      }
-
-      if (sortMode === "salary") {
-        return getSalarySortValue(b.salary) - getSalarySortValue(a.salary);
-      }
-
+      if (sortMode === "fresh") return getPostedTimestamp(b.postedAt) - getPostedTimestamp(a.postedAt);
+      if (sortMode === "fewest-gaps") return (a.missingSkills?.length || 0) - (b.missingSkills?.length || 0);
+      if (sortMode === "salary") return getSalarySortValue(b.salary) - getSalarySortValue(a.salary);
       return Number(b.match || 0) - Number(a.match || 0);
     });
-  }, [filterMode, normalizedJobs, pipeline, savedJobs, searchQuery, selectedLocation, sortMode]);
+  }, [filterMode, normalizedJobs, pipeline, savedJobs, searchQuery, selectedLocation, sortMode, workModeFilter, employmentFilter, seniorityFilter, postedFilter]);
 
   const liveJobCount = useMemo(
     () =>
@@ -510,6 +511,32 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
           </label>
         </div>
 
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <label className="block"><span className="mb-1.5 block text-xs font-medium text-zinc-300">Work arrangement</span>
+            <select value={workModeFilter} onChange={(e) => setWorkModeFilter(e.target.value as WorkModeFilter)} className="h-11 w-full rounded-xl border border-white/15 bg-[#080808] px-3 text-sm text-white">
+              <option value="all">All arrangements</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option><option value="unknown">Not specified</option>
+            </select>
+          </label>
+          <label className="block"><span className="mb-1.5 block text-xs font-medium text-zinc-300">Employment type</span>
+            <select value={employmentFilter} onChange={(e) => setEmploymentFilter(e.target.value as EmploymentFilter)} className="h-11 w-full rounded-xl border border-white/15 bg-[#080808] px-3 text-sm text-white">
+              <option value="all">All employment types</option><option value="full">Full-time</option><option value="part">Part-time</option><option value="contract">Contract</option><option value="internship">Internship</option>
+            </select>
+          </label>
+          <label className="block"><span className="mb-1.5 block text-xs font-medium text-zinc-300">Seniority</span>
+            <select value={seniorityFilter} onChange={(e) => setSeniorityFilter(e.target.value as SeniorityFilter)} className="h-11 w-full rounded-xl border border-white/15 bg-[#080808] px-3 text-sm text-white">
+              <option value="all">All levels</option><option value="entry">Entry / Junior</option><option value="mid">Mid-level</option><option value="senior">Senior / Lead</option>
+            </select>
+          </label>
+          <label className="block"><span className="mb-1.5 block text-xs font-medium text-zinc-300">Posted within</span>
+            <select value={postedFilter} onChange={(e) => setPostedFilter(e.target.value as PostedFilter)} className="h-11 w-full rounded-xl border border-white/15 bg-[#080808] px-3 text-sm text-white">
+              <option value="all">Any time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option>
+            </select>
+          </label>
+        </div>
+        <div className="mt-3 flex justify-end">
+          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLocation("all"); setSortMode("best"); setFilterMode("all"); setWorkModeFilter("all"); setEmploymentFilter("all"); setSeniorityFilter("all"); setPostedFilter("all"); }} className="min-h-10 rounded-lg border border-white/20 px-4 text-sm font-medium text-zinc-200 hover:border-orange-500 hover:text-white">Clear all filters</button>
+        </div>
+
         <div className="mt-4 border-t border-white/10 pt-4">
           <p className="mb-2 text-xs font-medium text-zinc-400">Quick filters</p>
           <div className="flex flex-wrap gap-2" aria-label="Opportunity filters">
@@ -701,7 +728,7 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
 
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-zinc-600">
+                          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-300">
                             {job.company || "Employer not listed"}
                           </p>
 
@@ -712,7 +739,7 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
                           )}
 
                           {job.source && (
-                            <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-2 py-1 text-[9px] font-medium text-zinc-500">
+                            <span className="rounded-full border border-white/[0.12] bg-white/[0.05] px-2 py-1 text-[11px] font-medium text-zinc-300">
                               via {job.source}
                             </span>
                           )}
@@ -734,11 +761,10 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:min-w-[500px]">
-                      <ScoreTile label="Profile match" value={`${intelligence.match}%`} tone="orange" />
-                      <ScoreTile label="Readiness" value={`${intelligence.readiness}%`} tone="green" />
-                      <ScoreTile label="Skill coverage" value={`${intelligence.skillCoverage}%`} />
-                      <ScoreTile label="Gap risk" value={intelligence.gapRisk} tone={intelligence.gapRisk === "Low" ? "green" : intelligence.gapRisk === "High" ? "red" : "orange"} />
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:min-w-[450px]">
+                      <ScoreTile label="Profile Match" value={`${job.profileMatch ?? intelligence.match}%`} tone="orange" />
+                      <ScoreTile label="Interview Potential" value={`${job.interviewPotential ?? intelligence.skillCoverage}%`} tone="green" />
+                      <ScoreTile label="Application Readiness" value={`${job.applicationReadiness ?? intelligence.readiness}%`} />
                     </div>
                   </div>
 
@@ -751,7 +777,7 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
                           </span>
                           <div>
                             <p className="text-sm font-semibold text-white">AI recruiter review</p>
-                            <p className="mt-0.5 text-[10px] text-zinc-700">Evidence-led assessment, not a hiring guarantee</p>
+                            <p className="mt-1 text-xs text-zinc-400">Evidence-led assessment, not a hiring guarantee</p>
                           </div>
                         </div>
                         <VerdictBadge verdict={intelligence.verdict} />
@@ -773,7 +799,7 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
                         </span>
                         <div>
                           <p className="text-sm font-semibold text-white">Best next action</p>
-                          <p className="mt-0.5 text-[10px] text-zinc-700">What to do before leaving OffernHire</p>
+                          <p className="mt-1 text-xs text-zinc-400">What to do before leaving OffernHire</p>
                         </div>
                       </div>
 
@@ -820,7 +846,7 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
                   </section>
 
                   <footer className="mt-6 flex flex-col justify-between gap-4 border-t border-white/[0.08] pt-5 xl:flex-row xl:items-center">
-                    <div className="flex max-w-xl items-start gap-2 text-xs leading-5 text-zinc-700">
+                    <div className="flex max-w-xl items-start gap-2 text-sm leading-5 text-zinc-400">
                       <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                       <p>Review the original listing before applying because availability, compensation and requirements may change.</p>
                     </div>
