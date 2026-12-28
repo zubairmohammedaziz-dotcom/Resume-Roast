@@ -121,16 +121,16 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
     [jobs]
   );
 
-  const availableLocations = useMemo(
-    () => Array.from(
-      new Set(
-        normalizedJobs
-          .map((job) => normalizeLocationOption(job.location))
-          .filter((location): location is string => Boolean(location))
-      )
-    ).sort((a, b) => a.localeCompare(b)),
-    [normalizedJobs]
-  );
+  const availableLocations = useMemo(() => {
+    const locations = new Map<string, string>();
+    normalizedJobs.forEach((job) => {
+      const location = normalizeLocationOption(job.location);
+      if (location && !locations.has(location.toLowerCase())) {
+        locations.set(location.toLowerCase(), location);
+      }
+    });
+    return Array.from(locations.values()).sort((a, b) => a.localeCompare(b));
+  }, [normalizedJobs]);
 
   const visibleJobs = useMemo(() => {
     const filtered = normalizedJobs.filter((job) => {
