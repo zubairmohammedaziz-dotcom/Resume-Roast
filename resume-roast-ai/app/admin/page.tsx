@@ -63,6 +63,34 @@ type AnalyticsResponse = {
   events: Record<string, number>;
 };
 
+type RazorpayResponse = {
+  success: true;
+  generatedAt: string;
+  dateRange: { startDate: string; endDate: string; timezone: string };
+  currency: string;
+  payments: {
+    capturedCount: number;
+    capturedAmount: number;
+    failedCount: number;
+    refundedCount: number;
+    refundedAmount: number;
+    recent: Array<{ id: string; status: string; amount: number; refundedAmount: number; method: string; createdAt: number; subscriptionId: string | null }>;
+  };
+  subscriptions: {
+    activeCount: number;
+    totalReturned: number;
+    estimatedMonthlyRecurringRevenue: number;
+    note: string;
+  };
+  source: string;
+  limited: boolean;
+};
+
+type RazorpayState =
+  | { status: "loading" }
+  | { status: "success"; data: RazorpayResponse }
+  | { status: "error"; error: string };
+
 type DashboardState =
   | { status: "idle"; data: null; error: null }
   | { status: "loading"; data: null; error: null }
@@ -87,6 +115,7 @@ export default function FounderDashboardPage() {
     data: null,
     error: null,
   });
+  const [razorpay, setRazorpay] = useState<RazorpayState>({ status: "loading" });
 
   const founderEmail = (process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "")
     .trim()
@@ -138,6 +167,32 @@ export default function FounderDashboardPage() {
   useEffect(() => {
     if (hasFounderAccess) void loadAnalytics();
   }, [hasFounderAccess, loadAnalytics]);
+
+  const loadRazorpay = useCallback(async () => {
+    setRazorpay({ status: "loading" });
+    try {
+      const response = await fetch("/api/admin/razorpay", {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.success) {
+        throw new Error(payload.error || "Unable to load Razorpay reporting.");
+      }
+      setRazorpay({ status: "success", data: payload as RazorpayResponse });
+    } catch (error) {
+      setRazorpay({
+        status: "error",
+        error: error instanceof Error ? error.message : "Unable to load Razorpay reporting.",
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (hasFounderAccess) void loadRazorpay();
+  }, [hasFounderAccess, loadRazorpay]);
 
   if (sessionStatus === "loading") {
     return <AccessScreen title="Checking founder access..." loading />;
@@ -231,7 +286,7 @@ export default function FounderDashboardPage() {
     {
       name: "Razorpay",
       description: "Subscriptions, MRR, refunds and payment failures.",
-      status: "not-connected" as Status,
+      status: razorpay.status === "success" ? ("connected" as Status) : ("not-connected" as Status),
       icon: CreditCard,
     },
     {
@@ -273,7 +328,7 @@ export default function FounderDashboardPage() {
 
             <button
               type="button"
-              onClick={() => void loadAnalytics()}
+              onClick={() => { void loadAnalytics(); void loadRazorpay(); }}
               disabled={dashboard.status === "loading"}
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/[0.09] bg-white/[0.025] px-4 text-sm font-semibold text-zinc-400 transition hover:text-white disabled:opacity-50"
             >
@@ -406,6 +461,48 @@ export default function FounderDashboardPage() {
                 : "not-connected"
             }
           />
+        </section>
+
+        <section className="mt-6">
+          <Panel
+            eyebrow="Payments and subscriptions"
+            title="Razorpay revenue overview"
+            description="Live read-only reporting from Razorpay. Payment collections are shown for today in India time."
+          >
+            {razorpay.status === "loading" ? (
+              <p className="mt-5 text-sm text-zinc-500">Loading Razorpay data…</p>
+            ) : razorpay.status === "error" ? (
+              <div className="mt-5 rounded-xl border border-amber-500/20 bg-amber-500/[0.05] p-4 text-sm text-amber-200">
+                Razorpay could not be reached: {razorpay.error}
+              </div>
+            ) : (
+              <>
+                <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <Metric label="Captured payments today" value={razorpay.data.payments.capturedCount.toLocaleString("en-IN")} description="Successful captured payments today." icon={<CheckCircle2 className="h-5 w-5" />} status="connected" />
+                  <Metric label="Collected today" value={formatRupees(razorpay.data.payments.capturedAmount)} description="Captured payment value, before refunds." icon={<CircleDollarSign className="h-5 w-5" />} status="connected" />
+                  <Metric label="Active subscriptions" value={razorpay.data.subscriptions.activeCount.toLocaleString("en-IN")} description="Active subscriptions returned by Razorpay." icon={<CreditCard className="h-5 w-5" />} status="connected" />
+                  <Metric label="Estimated monthly recurring revenue" value={formatRupees(razorpay.data.subscriptions.estimatedMonthlyRecurringRevenue)} description="Estimate at ₹199 per active monthly subscription; not settlement revenue." icon={<TrendingUp className="h-5 w-5" />} status="connected" />
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  <DataRow label="Failed payments today" primary={String(razorpay.data.payments.failedCount)} secondary="Today" />
+                  <DataRow label="Payments with refunds" primary={String(razorpay.data.payments.refundedCount)} secondary={formatRupees(razorpay.data.payments.refundedAmount) + " refunded today"} />
+                  <DataRow label="Returned subscriptions" primary={String(razorpay.data.subscriptions.totalReturned)} secondary={razorpay.data.limited ? "API list reached 100-record limit" : "Razorpay subscription list"} />
+                </div>
+                <p className="mt-4 text-xs leading-5 text-zinc-600">{razorpay.data.subscriptions.note}</p>
+                {razorpay.data.payments.recent.length > 0 && (
+                  <div className="mt-6">
+                    <h3 className="text-sm font-bold text-zinc-300">Recent payments today</h3>
+                    <div className="mt-3 space-y-2">
+                      {razorpay.data.payments.recent.map((payment) => (
+                        <DataRow key={payment.id} label={payment.id} primary={formatRupees(payment.amount)} secondary={`${payment.status} · ${payment.method} · ${payment.createdAt ? formatGeneratedAt(new Date(payment.createdAt * 1000).toISOString()) : "Date unavailable"}`} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {razorpay.data.limited && <p className="mt-3 text-xs text-amber-300">Razorpay returned the maximum 100 records for at least one list. Historical totals may require pagination.</p>}
+              </>
+            )}
+          </Panel>
         </section>
 
         <section className="mt-6 grid gap-4 xl:grid-cols-[1.4fr_0.8fr]">
@@ -844,6 +941,10 @@ function formatValue(
   return "Not connected";
 }
 
+
+function formatRupees(value: number) {
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
+}
 
 function formatGeneratedAt(dateString: string) {
   const value = new Date(dateString);
