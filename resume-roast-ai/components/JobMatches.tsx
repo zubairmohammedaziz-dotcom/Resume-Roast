@@ -127,7 +127,7 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
       const location = normalizeLocationOption(job.location);
       if (!location) return;
       const country = getCountryFromLocation(location);
-      if (country) return;
+      if (country && location.toLowerCase() === country.toLowerCase()) return;
       const key = location.toLowerCase();
       if (!locations.has(key)) locations.set(key, location);
     });
