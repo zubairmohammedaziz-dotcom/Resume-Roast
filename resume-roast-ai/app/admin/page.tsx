@@ -32,6 +32,11 @@ type Status = "connected" | "not-connected" | "coming-soon";
 type AnalyticsResponse = {
   success: true;
   generatedAt: string;
+  dateRange: {
+    startDate: string;
+    endDate: string;
+    timezone: string;
+  };
   overview: {
     visitorsToday: number;
     activeUsersNow: number;
@@ -63,6 +68,8 @@ type AnalyticsResponse = {
   events: Record<string, number>;
 };
 
+type DateRange = "today" | "yesterday" | "7days" | "30days" | "custom";
+
 type DashboardState =
   | { status: "idle"; data: null; error: null }
   | { status: "loading"; data: null; error: null }
@@ -87,6 +94,9 @@ export default function FounderDashboardPage() {
     data: null,
     error: null,
   });
+  const [selectedRange, setSelectedRange] = useState<DateRange>("today");
+  const [customStartDate, setCustomStartDate] = useState("");
+  const [customEndDate, setCustomEndDate] = useState("");
 
   const founderEmail = (process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "")
     .trim()
@@ -97,16 +107,38 @@ export default function FounderDashboardPage() {
     Boolean(founderEmail) &&
     signedInEmail === founderEmail;
 
-  const loadAnalytics = useCallback(async () => {
+  const loadAnalytics = useCallback(async (
+    range: DateRange = selectedRange,
+    startDate = customStartDate,
+    endDate = customEndDate
+  ) => {
     setDashboard({ status: "loading", data: null, error: null });
 
     try {
-      const response = await fetch("/api/admin/analytics", {
-        method: "GET",
-        credentials: "include",
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-      });
+      const params = new URLSearchParams({ range });
+
+      if (range === "custom") {
+        if (!startDate || !endDate) {
+          setDashboard({
+            status: "error",
+            data: null,
+            error: "Select both dates for the custom reporting period.",
+          });
+          return;
+        }
+        params.set("startDate", startDate);
+        params.set("endDate", endDate);
+      }
+
+      const response = await fetch(
+        `/api/admin/analytics?${params.toString()}`,
+        {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        }
+      );
 
       const payload = (await response.json()) as
         | AnalyticsResponse
@@ -133,7 +165,7 @@ export default function FounderDashboardPage() {
           error instanceof Error ? error.message : "Unable to load analytics.",
       });
     }
-  }, []);
+  }, [selectedRange, customStartDate, customEndDate]);
 
   useEffect(() => {
     if (hasFounderAccess) void loadAnalytics();
@@ -349,13 +381,88 @@ export default function FounderDashboardPage() {
           </section>
         )}
 
+        <section className="mt-6 rounded-2xl border border-white/[0.09] bg-[#0b0b0b] p-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                Analytics reporting period
+              </p>
+              <p className="mt-1 text-sm text-zinc-400">
+                All GA4 reports use the selected dates in India time.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="flex flex-col gap-2 text-xs text-zinc-500">
+                Date range
+                <select
+                  value={selectedRange}
+                  onChange={(event) => {
+                    const value = event.target.value as DateRange;
+                    setSelectedRange(value);
+                    if (value !== "custom") {
+                      void loadAnalytics(value);
+                    }
+                  }}
+                  className="h-11 min-w-40 rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
+                >
+                  <option value="today">Today</option>
+                  <option value="yesterday">Yesterday</option>
+                  <option value="7days">Last 7 days</option>
+                  <option value="30days">Last 30 days</option>
+                  <option value="custom">Custom dates</option>
+                </select>
+              </label>
+
+              {selectedRange === "custom" && (
+                <>
+                  <label className="flex flex-col gap-2 text-xs text-zinc-500">
+                    From
+                    <input
+                      type="date"
+                      value={customStartDate}
+                      onChange={(event) => setCustomStartDate(event.target.value)}
+                      className="h-11 rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-2 text-xs text-zinc-500">
+                    To
+                    <input
+                      type="date"
+                      value={customEndDate}
+                      min={customStartDate || undefined}
+                      onChange={(event) => setCustomEndDate(event.target.value)}
+                      className="h-11 rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void loadAnalytics("custom", customStartDate, customEndDate)}
+                    disabled={dashboard.status === "loading" || !customStartDate || !customEndDate}
+                    className="h-11 rounded-xl bg-orange-500 px-5 text-sm font-bold text-black transition hover:bg-orange-400 disabled:opacity-50"
+                  >
+                    Apply dates
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {analytics?.dateRange && (
+            <p className="mt-3 text-xs text-zinc-600">
+              Showing {analytics.dateRange.startDate} to {analytics.dateRange.endDate}
+              {" · "}{analytics.dateRange.timezone}
+            </p>
+          )}
+        </section>
+
         <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Metric
-            label="Visitors today"
+            label="Visitors in selected period"
             value={formatValue(analytics?.overview.visitorsToday, dashboard.status)}
             description={
               analytics
-                ? `${analytics.overview.newUsersToday} new users across ${analytics.overview.sessionsToday} sessions.`
+                ? `${analytics.overview.newUsersToday} new users across ${analytics.overview.sessionsToday} sessions in this period.`
                 : "Loading visitors from GA4."
             }
             icon={<Users className="h-5 w-5" />}
@@ -367,7 +474,7 @@ export default function FounderDashboardPage() {
             value={formatValue(analytics?.overview.activeUsersNow, dashboard.status)}
             description={
               analytics
-                ? `${analytics.overview.pageViewsToday} page views recorded today.`
+                ? `${analytics.overview.pageViewsToday} page views in the selected period.`
                 : "Loading realtime activity from GA4."
             }
             icon={<Activity className="h-5 w-5" />}
@@ -425,7 +532,7 @@ export default function FounderDashboardPage() {
                       <p className="text-sm font-bold">{label}</p>
                       <p className="mt-1 text-xs text-zinc-600">
                         {typeof value === "number"
-                          ? `${value} recorded today`
+                          ? `${value} recorded in this period`
                           : dashboard.status === "loading"
                             ? "Loading"
                             : "Not connected"}
@@ -446,7 +553,7 @@ export default function FounderDashboardPage() {
           <Panel
             eyebrow="Product health"
             title="Operational reliability"
-            description="Live product-event quality for today."
+            description="Product-event quality for the selected period."
           >
             <div className="mt-6 space-y-3">
               <HealthRow
@@ -485,7 +592,7 @@ export default function FounderDashboardPage() {
           <Panel
             eyebrow="Growth"
             title="Traffic sources"
-            description="Where today’s sessions are coming from."
+            description="Source / medium breakdown for the selected period."
           >
             {analytics && analytics.trafficSources.length > 0 ? (
               <div className="mt-6 space-y-3">
@@ -506,14 +613,14 @@ export default function FounderDashboardPage() {
                     ? "Loading traffic sources"
                     : "No traffic-source data yet"
                 }
-                description="GA4 will display channel groups once sessions are recorded."
+                description="GA4 source / medium data will appear once sessions are recorded."
               />
             )}
           </Panel>
 
           <Panel
             eyebrow="Top pages"
-            title="Most viewed pages today"
+            title="Most viewed pages in selected period"
             description="See which parts of OffernHire attract the most attention."
           >
             {analytics && analytics.topPages.length > 0 ? (
