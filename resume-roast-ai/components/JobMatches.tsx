@@ -125,9 +125,11 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
     const locations = new Map<string, string>();
     normalizedJobs.forEach((job) => {
       const location = normalizeLocationOption(job.location);
-      if (location && !locations.has(location.toLowerCase())) {
-        locations.set(location.toLowerCase(), location);
-      }
+      if (!location) return;
+      const country = getCountryFromLocation(location);
+      if (country) return;
+      const key = location.toLowerCase();
+      if (!locations.has(key)) locations.set(key, location);
     });
     return Array.from(locations.values()).sort((a, b) => a.localeCompare(b));
   }, [normalizedJobs]);
@@ -140,7 +142,11 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
       const employment = (job.employmentType || "").toLowerCase();
 
       if (searchQuery.trim() && !searchableText.includes(searchQuery.trim().toLowerCase())) return false;
-      if (selectedLocation !== "all" && normalizeLocationOption(job.location)?.toLowerCase() !== selectedLocation.toLowerCase()) return false;
+      if (selectedLocation.startsWith("country:")) {
+        if (getCountryFromLocation(normalizeLocationOption(job.location)) !== selectedLocation.slice(8)) return false;
+      } else if (selectedLocation.startsWith("location:")) {
+        if (normalizeLocationOption(job.location).toLowerCase() !== selectedLocation.slice(9).toLowerCase()) return false;
+      }
       if (salaryRange !== "all") {
         const salary = getComparableSalaryValue(job);
         if (!salary) return false;
@@ -497,9 +503,18 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
               className="h-12 w-full rounded-xl border border-white/15 bg-[#080808] px-4 text-sm text-white outline-none transition hover:border-white/25 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
             >
               <option value="all">All locations</option>
-              {availableLocations.map((location) => (
-                <option key={location} value={location}>{location}</option>
-              ))}
+              <optgroup label="Countries">
+                {JOB_COUNTRIES.map((country) => (
+                  <option key={country} value={`country:${country}`}>{country}</option>
+                ))}
+              </optgroup>
+              {availableLocations.length > 0 && (
+                <optgroup label="Cities and regions from available jobs">
+                  {availableLocations.map((location) => (
+                    <option key={location} value={`location:${location}`}>{location}</option>
+                  ))}
+                </optgroup>
+              )}
             </select>
           </label>
 
@@ -2056,6 +2071,50 @@ function getComparableSalaryValue(job: LiveJobMatch) {
   const maximum = Number(job.salaryMax);
   const minimum = Number(job.salaryMin);
   return Number.isFinite(maximum) && maximum > 0 ? maximum : Number.isFinite(minimum) && minimum > 0 ? minimum : 0;
+}
+
+const JOB_COUNTRIES = [
+  "Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan",
+  "Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi",
+  "Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czechia",
+  "Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic",
+  "Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia",
+  "Fiji","Finland","France",
+  "Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana",
+  "Haiti","Honduras","Hungary",
+  "Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast",
+  "Jamaica","Japan","Jordan",
+  "Kazakhstan","Kenya","Kiribati","Kosovo","Kuwait","Kyrgyzstan",
+  "Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg",
+  "Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar",
+  "Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway",
+  "Oman",
+  "Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal",
+  "Qatar",
+  "Romania","Russia","Rwanda",
+  "Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria",
+  "Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu",
+  "Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan",
+  "Vanuatu","Vatican City","Venezuela","Vietnam",
+  "Yemen",
+  "Zambia","Zimbabwe"
+] as const;
+
+const COUNTRY_ALIASES: Record<string, string> = {
+  "uk": "United Kingdom", "u.k.": "United Kingdom", "usa": "United States", "us": "United States",
+  "u.s.": "United States", "uae": "United Arab Emirates", "south korea": "South Korea",
+  "republic of korea": "South Korea", "czech republic": "Czechia", "viet nam": "Vietnam",
+  "russian federation": "Russia", "türkiye": "Turkey", "turkiye": "Turkey",
+  "ivory coast": "Ivory Coast", "cote d'ivoire": "Ivory Coast", "the netherlands": "Netherlands"
+};
+
+function getCountryFromLocation(value?: string) {
+  if (!value) return "";
+  const parts = value.split(/[,;|]/).map((part) => part.trim()).filter(Boolean);
+  const candidate = (parts[parts.length - 1] || "").toLowerCase();
+  const alias = COUNTRY_ALIASES[candidate];
+  if (alias) return alias;
+  return JOB_COUNTRIES.find((country) => country.toLowerCase() === candidate) || "";
 }
 
 function normalizeLocationOption(value?: string) {
