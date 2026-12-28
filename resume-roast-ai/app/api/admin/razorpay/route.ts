@@ -112,6 +112,7 @@ export async function GET(request: Request) {
       Array.isArray(subscriptionData.items) ? subscriptionData.items : [];
 
     const captured = payments.filter((payment) => payment.status === "captured");
+    const paidSubscriptionCount = new Set(captured.map((payment) => payment.subscription_id).filter((id): id is string => Boolean(id))).size;
     const failed = payments.filter((payment) => payment.status === "failed");
     const refunded = payments.filter((payment) => (payment.amount_refunded || 0) > 0);
     const amountCaptured = captured.reduce((sum, payment) => sum + (payment.amount || 0), 0);
@@ -125,6 +126,7 @@ export async function GET(request: Request) {
       currency: "INR",
       payments: {
         capturedCount: captured.length,
+        paidSubscriptionCount,
         capturedAmount: amountCaptured / 100,
         failedCount: failed.length,
         refundedCount: refunded.length,

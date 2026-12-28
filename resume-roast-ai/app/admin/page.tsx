@@ -32,6 +32,16 @@ type Status = "connected" | "not-connected" | "coming-soon";
 type AnalyticsResponse = {
   success: true;
   generatedAt: string;
+  dateRange: {
+    startDate: string;
+    endDate: string;
+    timezone: string;
+  };
+  users: {
+    totalRegistered: number;
+    newRegistrations: number;
+    returningUsers: number;
+  };
   overview: {
     visitorsToday: number;
     activeUsersNow: number;
@@ -70,6 +80,7 @@ type RazorpayResponse = {
   currency: string;
   payments: {
     capturedCount: number;
+    paidSubscriptionCount: number;
     capturedAmount: number;
     failedCount: number;
     refundedCount: number;
@@ -90,6 +101,8 @@ type RazorpayState =
   | { status: "loading" }
   | { status: "success"; data: RazorpayResponse }
   | { status: "error"; error: string };
+
+type DateRange = "today" | "yesterday" | "7days" | "30days" | "custom";
 
 type DashboardState =
   | { status: "idle"; data: null; error: null }
@@ -116,6 +129,9 @@ export default function FounderDashboardPage() {
     error: null,
   });
   const [razorpay, setRazorpay] = useState<RazorpayState>({ status: "loading" });
+  const [selectedRange, setSelectedRange] = useState<DateRange>("today");
+  const [customStartDate, setCustomStartDate] = useState("");
+  const [customEndDate, setCustomEndDate] = useState("");
 
   const founderEmail = (process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "")
     .trim()
@@ -126,16 +142,38 @@ export default function FounderDashboardPage() {
     Boolean(founderEmail) &&
     signedInEmail === founderEmail;
 
-  const loadAnalytics = useCallback(async () => {
+  const loadAnalytics = useCallback(async (
+    range: DateRange = selectedRange,
+    startDate = customStartDate,
+    endDate = customEndDate
+  ) => {
     setDashboard({ status: "loading", data: null, error: null });
 
     try {
-      const response = await fetch("/api/admin/analytics", {
-        method: "GET",
-        credentials: "include",
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-      });
+      const params = new URLSearchParams({ range });
+
+      if (range === "custom") {
+        if (!startDate || !endDate) {
+          setDashboard({
+            status: "error",
+            data: null,
+            error: "Select both dates for the custom reporting period.",
+          });
+          return;
+        }
+        params.set("startDate", startDate);
+        params.set("endDate", endDate);
+      }
+
+      const response = await fetch(
+        `/api/admin/analytics?${params.toString()}`,
+        {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        }
+      );
 
       const payload = (await response.json()) as
         | AnalyticsResponse
@@ -162,37 +200,46 @@ export default function FounderDashboardPage() {
           error instanceof Error ? error.message : "Unable to load analytics.",
       });
     }
-  }, []);
+  }, [selectedRange, customStartDate, customEndDate]);
 
   useEffect(() => {
     if (hasFounderAccess) void loadAnalytics();
   }, [hasFounderAccess, loadAnalytics]);
 
-  const loadRazorpay = useCallback(async () => {
-    setRazorpay({ status: "loading" });
-    try {
-      const response = await fetch("/api/admin/razorpay", {
-        method: "GET",
-        credentials: "include",
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-      });
-      const payload = await response.json();
-      if (!response.ok || !payload.success) {
-        throw new Error(payload.error || "Unable to load Razorpay reporting.");
-      }
-      setRazorpay({ status: "success", data: payload as RazorpayResponse });
-    } catch (error) {
-      setRazorpay({
-        status: "error",
-        error: error instanceof Error ? error.message : "Unable to load Razorpay reporting.",
-      });
-    }
-  }, []);
-
   useEffect(() => {
-    if (hasFounderAccess) void loadRazorpay();
-  }, [hasFounderAccess, loadRazorpay]);
+    if (!hasFounderAccess) return;
+    let cancelled = false;
+    const params = new URLSearchParams({ range: selectedRange });
+    if (selectedRange === "custom") {
+      if (!customStartDate || !customEndDate) return;
+      params.set("startDate", customStartDate);
+      params.set("endDate", customEndDate);
+    }
+    setRazorpay({ status: "loading" });
+    fetch(`/api/admin/razorpay?${params.toString()}`, {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok || !payload.success) {
+          throw new Error(payload.error || "Unable to load Razorpay reporting.");
+        }
+        return payload as RazorpayResponse;
+      })
+      .then((data) => {
+        if (!cancelled) setRazorpay({ status: "success", data });
+      })
+      .catch((error) => {
+        if (!cancelled) setRazorpay({
+          status: "error",
+          error: error instanceof Error ? error.message : "Unable to load Razorpay reporting.",
+        });
+      });
+    return () => { cancelled = true; };
+  }, [hasFounderAccess, selectedRange, customStartDate, customEndDate]);
 
   if (sessionStatus === "loading") {
     return <AccessScreen title="Checking founder access..." loading />;
@@ -259,7 +306,7 @@ export default function FounderDashboardPage() {
         ["Analyses completed", analytics.funnel.analysesCompleted],
         ["Tailored resumes", analytics.funnel.tailoredResumes],
         ["Checkout starts", analytics.funnel.checkoutStarts],
-        ["Paid subscriptions", analytics.funnel.paidSubscriptions],
+        ["GA4 subscription events (not verified payments)", analytics.funnel.paidSubscriptions],
       ]
     : [
         ["Website visitors", null],
@@ -280,7 +327,7 @@ export default function FounderDashboardPage() {
     {
       name: "Supabase",
       description: "Persistent users, saved reports and product history.",
-      status: "not-connected" as Status,
+      status: analytics ? ("connected" as Status) : ("not-connected" as Status),
       icon: Activity,
     },
     {
@@ -328,7 +375,7 @@ export default function FounderDashboardPage() {
 
             <button
               type="button"
-              onClick={() => { void loadAnalytics(); void loadRazorpay(); }}
+              onClick={() => void loadAnalytics()}
               disabled={dashboard.status === "loading"}
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/[0.09] bg-white/[0.025] px-4 text-sm font-semibold text-zinc-400 transition hover:text-white disabled:opacity-50"
             >
@@ -404,13 +451,88 @@ export default function FounderDashboardPage() {
           </section>
         )}
 
+        <section className="mt-6 rounded-2xl border border-white/[0.09] bg-[#0b0b0b] p-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                Analytics reporting period
+              </p>
+              <p className="mt-1 text-sm text-zinc-400">
+                All GA4 reports use the selected dates in India time.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="flex flex-col gap-2 text-xs text-zinc-500">
+                Date range
+                <select
+                  value={selectedRange}
+                  onChange={(event) => {
+                    const value = event.target.value as DateRange;
+                    setSelectedRange(value);
+                    if (value !== "custom") {
+                      void loadAnalytics(value);
+                    }
+                  }}
+                  className="h-11 min-w-40 rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
+                >
+                  <option value="today">Today</option>
+                  <option value="yesterday">Yesterday</option>
+                  <option value="7days">Last 7 days</option>
+                  <option value="30days">Last 30 days</option>
+                  <option value="custom">Custom dates</option>
+                </select>
+              </label>
+
+              {selectedRange === "custom" && (
+                <>
+                  <label className="flex flex-col gap-2 text-xs text-zinc-500">
+                    From
+                    <input
+                      type="date"
+                      value={customStartDate}
+                      onChange={(event) => setCustomStartDate(event.target.value)}
+                      className="h-11 rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-2 text-xs text-zinc-500">
+                    To
+                    <input
+                      type="date"
+                      value={customEndDate}
+                      min={customStartDate || undefined}
+                      onChange={(event) => setCustomEndDate(event.target.value)}
+                      className="h-11 rounded-xl border border-white/10 bg-black px-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void loadAnalytics("custom", customStartDate, customEndDate)}
+                    disabled={dashboard.status === "loading" || !customStartDate || !customEndDate}
+                    className="h-11 rounded-xl bg-orange-500 px-5 text-sm font-bold text-black transition hover:bg-orange-400 disabled:opacity-50"
+                  >
+                    Apply dates
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {analytics?.dateRange && (
+            <p className="mt-3 text-xs text-zinc-600">
+              Showing {analytics.dateRange.startDate} to {analytics.dateRange.endDate}
+              {" · "}{analytics.dateRange.timezone}
+            </p>
+          )}
+        </section>
+
         <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Metric
-            label="Visitors today"
+            label="Visitors in selected period"
             value={formatValue(analytics?.overview.visitorsToday, dashboard.status)}
             description={
               analytics
-                ? `${analytics.overview.newUsersToday} new users across ${analytics.overview.sessionsToday} sessions.`
+                ? `${analytics.overview.newUsersToday} new users across ${analytics.overview.sessionsToday} sessions in this period.`
                 : "Loading visitors from GA4."
             }
             icon={<Users className="h-5 w-5" />}
@@ -422,7 +544,7 @@ export default function FounderDashboardPage() {
             value={formatValue(analytics?.overview.activeUsersNow, dashboard.status)}
             description={
               analytics
-                ? `${analytics.overview.pageViewsToday} page views recorded today.`
+                ? `${analytics.overview.pageViewsToday} page views in the selected period.`
                 : "Loading realtime activity from GA4."
             }
             icon={<Activity className="h-5 w-5" />}
@@ -445,21 +567,43 @@ export default function FounderDashboardPage() {
           />
 
           <Metric
-            label="Visitor to Pro conversion"
+            label="Total registered users"
+            value={formatValue(analytics?.users.totalRegistered, dashboard.status)}
+            description="Users recorded in the OffernHire registry."
+            icon={<Users className="h-5 w-5" />}
+            status={analytics ? "connected" : "not-connected"}
+          />
+
+          <Metric
+            label="New registrations"
+            value={formatValue(analytics?.users.newRegistrations, dashboard.status)}
+            description="First successful sign-ins in the selected period."
+            icon={<UserRound className="h-5 w-5" />}
+            status={analytics ? "connected" : "not-connected"}
+          />
+
+          <Metric
+            label="Returning registered users"
+            value={formatValue(analytics?.users.returningUsers, dashboard.status)}
+            description="Previously registered users active in this period."
+            icon={<Activity className="h-5 w-5" />}
+            status={analytics ? "connected" : "not-connected"}
+          />
+
+          <Metric
+            label="Verified visitor to Pro conversion"
             value={
-              analytics
-                ? `${analytics.funnel.visitorToProRate}%`
-                : dashboard.status === "loading"
-                  ? "Loading"
-                  : "Not connected"
+              analytics && razorpay.status === "success" && analytics.funnel.visitors > 0
+                ? `${((razorpay.data.payments.paidSubscriptionCount / analytics.funnel.visitors) * 100).toFixed(2)}%`
+                : "—"
             }
-            description="Razorpay will complete paid conversion and revenue reporting."
+            description={
+              razorpay.status === "success"
+                ? `${razorpay.data.payments.paidSubscriptionCount} unique subscriptions with captured payments ÷ ${analytics?.funnel.visitors ?? 0} GA4 visitors in this period.`
+                : "Waiting for verified Razorpay payment data."
+            }
             icon={<TrendingUp className="h-5 w-5" />}
-            status={
-              analytics && analytics.funnel.paidSubscriptions > 0
-                ? "connected"
-                : "not-connected"
-            }
+            status={razorpay.status === "success" && analytics?.funnel.visitors ? "connected" : "not-connected"}
           />
         </section>
 
@@ -467,7 +611,7 @@ export default function FounderDashboardPage() {
           <Panel
             eyebrow="Payments and subscriptions"
             title="Razorpay revenue overview"
-            description="Live read-only reporting from Razorpay. Payment collections are shown for today in India time."
+            description="Live read-only reporting from Razorpay. Payment collections are shown for the selected date range."
           >
             {razorpay.status === "loading" ? (
               <p className="mt-5 text-sm text-zinc-500">Loading Razorpay data…</p>
@@ -478,28 +622,35 @@ export default function FounderDashboardPage() {
             ) : (
               <>
                 <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  <Metric label="Captured payments today" value={razorpay.data.payments.capturedCount.toLocaleString("en-IN")} description="Successful captured payments today." icon={<CheckCircle2 className="h-5 w-5" />} status="connected" />
-                  <Metric label="Collected today" value={formatRupees(razorpay.data.payments.capturedAmount)} description="Captured payment value, before refunds." icon={<CircleDollarSign className="h-5 w-5" />} status="connected" />
+                  <Metric label="Captured payments" value={razorpay.data.payments.capturedCount.toLocaleString("en-IN")} description="Successful captured payments in this period." icon={<CheckCircle2 className="h-5 w-5" />} status="connected" />
+                  <Metric label="Collected amount" value={formatRupees(razorpay.data.payments.capturedAmount)} description="Captured payment value, before refunds." icon={<CircleDollarSign className="h-5 w-5" />} status="connected" />
                   <Metric label="Active subscriptions" value={razorpay.data.subscriptions.activeCount.toLocaleString("en-IN")} description="Active subscriptions returned by Razorpay." icon={<CreditCard className="h-5 w-5" />} status="connected" />
-                  <Metric label="Estimated monthly recurring revenue" value={formatRupees(razorpay.data.subscriptions.estimatedMonthlyRecurringRevenue)} description="Estimate at ₹199 per active monthly subscription; not settlement revenue." icon={<TrendingUp className="h-5 w-5" />} status="connected" />
+                  <Metric label="Estimated monthly recurring revenue" value={formatRupees(razorpay.data.subscriptions.estimatedMonthlyRecurringRevenue)} description="Estimate using ₹199 per active monthly subscription; not settlement revenue." icon={<TrendingUp className="h-5 w-5" />} status="connected" />
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  <DataRow label="Failed payments today" primary={String(razorpay.data.payments.failedCount)} secondary="Today" />
-                  <DataRow label="Payments with refunds" primary={String(razorpay.data.payments.refundedCount)} secondary={formatRupees(razorpay.data.payments.refundedAmount) + " refunded today"} />
+                  <DataRow label="Failed payments" primary={String(razorpay.data.payments.failedCount)} secondary="In selected period" />
+                  <DataRow label="Payments with refunds" primary={String(razorpay.data.payments.refundedCount)} secondary={formatRupees(razorpay.data.payments.refundedAmount) + " refunded"} />
                   <DataRow label="Returned subscriptions" primary={String(razorpay.data.subscriptions.totalReturned)} secondary={razorpay.data.limited ? "API list reached 100-record limit" : "Razorpay subscription list"} />
                 </div>
                 <p className="mt-4 text-xs leading-5 text-zinc-600">{razorpay.data.subscriptions.note}</p>
                 {razorpay.data.payments.recent.length > 0 && (
                   <div className="mt-6">
-                    <h3 className="text-sm font-bold text-zinc-300">Recent payments today</h3>
+                    <h3 className="text-sm font-bold text-zinc-300">Recent payments</h3>
                     <div className="mt-3 space-y-2">
                       {razorpay.data.payments.recent.map((payment) => (
-                        <DataRow key={payment.id} label={payment.id} primary={formatRupees(payment.amount)} secondary={`${payment.status} · ${payment.method} · ${payment.createdAt ? formatGeneratedAt(new Date(payment.createdAt * 1000).toISOString()) : "Date unavailable"}`} />
+                        <DataRow
+                          key={payment.id}
+                          label={payment.id}
+                          primary={formatRupees(payment.amount)}
+                          secondary={`${payment.status} · ${payment.method} · ${payment.createdAt ? formatGeneratedAt(new Date(payment.createdAt * 1000).toISOString()) : "Date unavailable"}`}
+                        />
                       ))}
                     </div>
                   </div>
                 )}
-                {razorpay.data.limited && <p className="mt-3 text-xs text-amber-300">Razorpay returned the maximum 100 records for at least one list. Historical totals may require pagination.</p>}
+                {razorpay.data.limited && (
+                  <p className="mt-3 text-xs text-amber-300">Razorpay returned the maximum 100 records for at least one list. Historical totals may require pagination.</p>
+                )}
               </>
             )}
           </Panel>
@@ -522,7 +673,7 @@ export default function FounderDashboardPage() {
                       <p className="text-sm font-bold">{label}</p>
                       <p className="mt-1 text-xs text-zinc-600">
                         {typeof value === "number"
-                          ? `${value} recorded today`
+                          ? `${value} recorded in this period`
                           : dashboard.status === "loading"
                             ? "Loading"
                             : "Not connected"}
@@ -543,7 +694,7 @@ export default function FounderDashboardPage() {
           <Panel
             eyebrow="Product health"
             title="Operational reliability"
-            description="Live product-event quality for today."
+            description="Product-event quality for the selected period."
           >
             <div className="mt-6 space-y-3">
               <HealthRow
@@ -582,7 +733,7 @@ export default function FounderDashboardPage() {
           <Panel
             eyebrow="Growth"
             title="Traffic sources"
-            description="Where today’s sessions are coming from."
+            description="Source / medium breakdown for the selected period."
           >
             {analytics && analytics.trafficSources.length > 0 ? (
               <div className="mt-6 space-y-3">
@@ -603,14 +754,14 @@ export default function FounderDashboardPage() {
                     ? "Loading traffic sources"
                     : "No traffic-source data yet"
                 }
-                description="GA4 will display channel groups once sessions are recorded."
+                description="GA4 source / medium data will appear once sessions are recorded."
               />
             )}
           </Panel>
 
           <Panel
             eyebrow="Top pages"
-            title="Most viewed pages today"
+            title="Most viewed pages in selected period"
             description="See which parts of OffernHire attract the most attention."
           >
             {analytics && analytics.topPages.length > 0 ? (
@@ -943,7 +1094,11 @@ function formatValue(
 
 
 function formatRupees(value: number) {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  }).format(value);
 }
 
 function formatGeneratedAt(dateString: string) {

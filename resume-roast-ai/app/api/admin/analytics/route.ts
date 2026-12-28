@@ -6,6 +6,7 @@ import {
 } from "@google-analytics/data";
 
 import { authOptions } from "../../auth/[...nextauth]/route";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -199,7 +200,7 @@ async function runAnalyticsReports({
       dateRanges,
       dimensions: [
         {
-          name: "sessionDefaultChannelGroup",
+          name: "sessionSourceMedium",
         },
       ],
       metrics: [
@@ -311,24 +312,40 @@ function getTrafficSources(
   );
 }
 
-function reportHasData(
-  reports: AnalyticsReports
-): boolean {
-  const overview = getOverviewMetrics(
-    reports.overview
-  );
 
-  return (
-    overview.visitors > 0 ||
-    overview.sessions > 0 ||
-    overview.pageViews > 0 ||
-    Boolean(reports.events.rows?.length) ||
-    Boolean(reports.pages.rows?.length) ||
-    Boolean(reports.sources.rows?.length)
-  );
+function getIndiaDate(daysAgo = 0): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const values: Record<string, string> = {};
+  for (const part of parts) {
+    values[part.type] = part.value;
+  }
+
+  const date = new Date(Date.UTC(
+    Number(values.year),
+    Number(values.month) - 1,
+    Number(values.day) - daysAgo
+  ));
+
+  return date.toISOString().slice(0, 10);
 }
 
-export async function GET() {
+function isValidDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value;
+}
+
+export async function GET(request: Request) {
   try {
     const session = await getServerSession(
       authOptions
@@ -392,63 +409,137 @@ export async function GET() {
     const property =
       `properties/${PROPERTY_ID}`;
 
-    const [realtimeResult, todayReports] =
-      await Promise.all([
-        analyticsClient.runRealtimeReport({
-          property,
-          metrics: [
-            {
-              name: "activeUsers",
-            },
-          ],
-        }),
+    const params = new URL(request.url).searchParams;
+    const range = params.get("range") || "today";
 
-        runAnalyticsReports({
-          analyticsClient,
-          property,
-          startDate: "today",
-          endDate: "today",
-        }),
-      ]);
+    let startDate: string;
+    let endDate: string;
 
-    const realtimeValue =
-      realtimeResult[0].rows?.[0]
-        ?.metricValues?.[0]?.value;
+    switch (range) {
+      case "today":
+        startDate = getIndiaDate(0);
+        endDate = startDate;
+        break;
 
-    const activeUsersNow =
-      readMetric(realtimeValue);
+      case "yesterday":
+        startDate = getIndiaDate(1);
+        endDate = startDate;
+        break;
 
-    /*
-     * GA4 realtime data appears quickly, but standard
-     * processed reports may be delayed.
-     *
-     * When today's processed report is completely empty
-     * while realtime users exist, use the most recent
-     * two-day processed window as a temporary fallback.
-     */
-    let reports = todayReports;
-    let reportingWindow:
-      | "today"
-      | "recent" = "today";
+      case "7days":
+        startDate = getIndiaDate(6);
+        endDate = getIndiaDate(0);
+        break;
 
-    if (
-      !reportHasData(todayReports) &&
-      activeUsersNow > 0
-    ) {
-      reports =
-        await runAnalyticsReports({
-          analyticsClient,
-          property,
-          startDate: "yesterday",
-          endDate: "today",
-        });
+      case "30days":
+        startDate = getIndiaDate(29);
+        endDate = getIndiaDate(0);
+        break;
 
-      reportingWindow = "recent";
+      case "custom": {
+        startDate = params.get("startDate") || "";
+        endDate = params.get("endDate") || "";
+
+        if (
+          !isValidDate(startDate) ||
+          !isValidDate(endDate) ||
+          startDate > endDate
+        ) {
+          return NextResponse.json(
+            { success: false, error: "Invalid custom date range." },
+            { status: 400 }
+          );
+        }
+
+        const days =
+          (Date.parse(`${endDate}T00:00:00.000Z`) -
+            Date.parse(`${startDate}T00:00:00.000Z`)) /
+          86400000;
+
+        if (days > 364) {
+          return NextResponse.json(
+            { success: false, error: "Custom range cannot exceed 365 days." },
+            { status: 400 }
+          );
+        }
+        break;
+      }
+
+      default:
+        return NextResponse.json(
+          { success: false, error: "Unsupported date range." },
+          { status: 400 }
+        );
     }
 
-    const overview = getOverviewMetrics(
-      reports.overview
-    );
+    const periodStart = new Date(
+      `${startDate}T00:00:00+05:30`
+    ).toISOString();
+
+    const periodEnd = new Date(
+      `${endDate}T23:59:59.999+05:30`
+    ).toISOString();
+
+    const [
+      totalUsersResult,
+      newUsersResult,
+      returningUsersResult,
+    ] = await Promise.all([
+      supabaseAdmin
+        .from("offernhire_users")
+        .select("id", { count: "exact", head: true }),
+
+      supabaseAdmin
+        .from("offernhire_users")
+        .select("id", { count: "exact", head: true })
+        .gte("first_seen_at", periodStart)
+        .lte("first_seen_at", periodEnd),
+
+      supabaseAdmin
+        .from("offernhire_users")
+        .select("id", { count: "exact", head: true })
+        .lt("first_seen_at", periodStart)
+        .gte("last_seen_at", periodStart)
+        .lte("last_seen_at", periodEnd),
+    ]);
+
+    const userQueryError =
+      totalUsersResult.error ||
+      newUsersResult.error ||
+      returningUsersResult.error;
+
+    if (userQueryError) {
+      throw new Error(
+        `Supabase user metrics failed: ${userQueryError.message}`
+      );
+    }
+
+    const userMetrics = {
+      totalRegistered: totalUsersResult.count || 0,
+      newRegistrations: newUsersResult.count || 0,
+      returningUsers: returningUsersResult.count || 0,
+    };
+
+    const [realtimeResult, reports] = await Promise.all([
+      analyticsClient.runRealtimeReport({
+        property,
+        metrics: [{ name: "activeUsers" }],
+      }),
+
+      runAnalyticsReports({
+        analyticsClient,
+        property,
+        startDate,
+        endDate,
+      }),
+    ]);
+
+    const realtimeValue =
+      realtimeResult[0].rows?.[0]?.metricValues?.[0]?.value;
+
+    const activeUsersNow = readMetric(realtimeValue);
+
+    const overview = getOverviewMetrics(reports.overview);
 
     const events = getEvents(
       reports.events
@@ -554,7 +645,13 @@ export async function GET() {
         generatedAt:
           new Date().toISOString(),
 
-        reportingWindow,
+        dateRange: {
+          startDate,
+          endDate,
+          timezone: "Asia/Kolkata",
+        },
+
+        users: userMetrics,
 
         overview: {
           visitorsToday:
