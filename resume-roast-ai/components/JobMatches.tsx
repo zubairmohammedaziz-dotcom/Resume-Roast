@@ -518,7 +518,7 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
           </label>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <label className="block"><span className="mb-1.5 block text-xs font-medium text-zinc-300">Work arrangement</span>
             <select value={workModeFilter} onChange={(e) => setWorkModeFilter(e.target.value as WorkModeFilter)} className="h-11 w-full rounded-xl border border-white/15 bg-[#080808] px-3 text-sm text-white">
               <option value="all">All arrangements</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option><option value="unknown">Not specified</option>
@@ -2061,7 +2061,7 @@ function getComparableSalaryValue(job: LiveJobMatch) {
 function normalizeLocationOption(value?: string) {
   if (!value) return "";
   return value
-    .replace(/\b(remote|work from home|wfh)\b/gi, "")
+    .replace(/\b(remote|hybrid|onsite|on-site|work from home|work from office|wfh)\b/gi, "")
     .replace(/\s*[,/|]\s*/g, ", ")
     .replace(/\s+/g, " ")
     .replace(/^,\s*|\s*,$/g, "")
