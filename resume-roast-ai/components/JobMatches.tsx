@@ -112,6 +112,7 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
   const [employmentFilter, setEmploymentFilter] = useState<EmploymentFilter>("all");
   const [seniorityFilter, setSeniorityFilter] = useState<SeniorityFilter>("all");
   const [postedFilter, setPostedFilter] = useState<PostedFilter>("all");
+  const [salaryRange, setSalaryRange] = useState("all");
   const [pipeline, setPipeline] = useState<PipelineMap>({});
   const menuAreaRef = useRef<HTMLDivElement | null>(null);
 
@@ -124,7 +125,7 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
     () => Array.from(
       new Set(
         normalizedJobs
-          .map((job) => job.location?.trim())
+          .map((job) => normalizeLocationOption(job.location))
           .filter((location): location is string => Boolean(location))
       )
     ).sort((a, b) => a.localeCompare(b)),
@@ -139,7 +140,13 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
       const employment = (job.employmentType || "").toLowerCase();
 
       if (searchQuery.trim() && !searchableText.includes(searchQuery.trim().toLowerCase())) return false;
-      if (selectedLocation !== "all" && (job.location || "").trim().toLowerCase() !== selectedLocation.toLowerCase()) return false;
+      if (selectedLocation !== "all" && normalizeLocationOption(job.location)?.toLowerCase() !== selectedLocation.toLowerCase()) return false;
+      if (salaryRange !== "all") {
+        const salary = getComparableSalaryValue(job);
+        if (!salary) return false;
+        const [minimum, maximum] = salaryRange.split("-").map(Number);
+        if (salary < minimum || salary >= maximum) return false;
+      }
       if (filterMode === "live" && !(job.isLive && isSafeExternalUrl(job.url))) return false;
       if (filterMode === "saved" && !savedJobs.includes(key)) return false;
       if (filterMode === "remote" && job.workMode !== "remote" && job.workMode !== "hybrid") return false;
@@ -166,10 +173,10 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
     return [...filtered].sort((a, b) => {
       if (sortMode === "fresh") return getPostedTimestamp(b.postedAt) - getPostedTimestamp(a.postedAt);
       if (sortMode === "fewest-gaps") return (a.missingSkills?.length || 0) - (b.missingSkills?.length || 0);
-      if (sortMode === "salary") return getSalarySortValue(b.salary) - getSalarySortValue(a.salary);
+      if (sortMode === "salary") return getComparableSalaryValue(b) - getComparableSalaryValue(a);
       return Number(b.match || 0) - Number(a.match || 0);
     });
-  }, [filterMode, normalizedJobs, pipeline, savedJobs, searchQuery, selectedLocation, sortMode, workModeFilter, employmentFilter, seniorityFilter, postedFilter]);
+  }, [filterMode, normalizedJobs, pipeline, savedJobs, searchQuery, selectedLocation, sortMode, workModeFilter, employmentFilter, seniorityFilter, postedFilter, salaryRange]);
 
   const liveJobCount = useMemo(
     () =>
@@ -532,9 +539,14 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
               <option value="all">Any time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option>
             </select>
           </label>
+          <label className="block"><span className="mb-1.5 block text-xs font-medium text-zinc-300">Annual salary (INR)</span>
+            <select value={salaryRange} onChange={(e) => setSalaryRange(e.target.value)} className="h-11 w-full rounded-xl border border-white/15 bg-[#080808] px-3 text-sm text-white">
+              <option value="all">Any disclosed salary</option><option value="0-500000">Below ₹5 lakh</option><option value="500000-1000000">₹5–10 lakh</option><option value="1000000-1500000">₹10–15 lakh</option><option value="1500000-2500000">₹15–25 lakh</option><option value="2500000-999999999">₹25 lakh+</option>
+            </select>
+          </label>
         </div>
         <div className="mt-3 flex justify-end">
-          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLocation("all"); setSortMode("best"); setFilterMode("all"); setWorkModeFilter("all"); setEmploymentFilter("all"); setSeniorityFilter("all"); setPostedFilter("all"); }} className="min-h-10 rounded-lg border border-white/20 px-4 text-sm font-medium text-zinc-200 hover:border-orange-500 hover:text-white">Clear all filters</button>
+          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLocation("all"); setSortMode("best"); setFilterMode("all"); setWorkModeFilter("all"); setEmploymentFilter("all"); setSeniorityFilter("all"); setPostedFilter("all"); setSalaryRange("all"); }} className="min-h-10 rounded-lg border border-white/20 px-4 text-sm font-medium text-zinc-200 hover:border-orange-500 hover:text-white">Clear all filters</button>
         </div>
 
         <div className="mt-4 border-t border-white/10 pt-4">
@@ -761,7 +773,7 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:min-w-[450px]">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:min-w-[480px]">
                       <ScoreTile label="Profile Match" value={`${job.profileMatch ?? intelligence.match}%`} tone="orange" />
                       <ScoreTile label="Interview Potential" value={`${job.interviewPotential ?? intelligence.skillCoverage}%`} tone="green" />
                       <ScoreTile label="Application Readiness" value={`${job.applicationReadiness ?? intelligence.readiness}%`} />
@@ -1751,7 +1763,7 @@ function ScoreTile({ label, value, tone = "default" }: { label: string; value: s
   const valueClass = tone === "orange" ? "text-orange-300" : tone === "green" ? "text-emerald-300" : tone === "red" ? "text-red-300" : "text-white";
   return (
     <div className="rounded-2xl border border-white/[0.08] bg-[#101010] px-4 py-3.5">
-      <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-zinc-700">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">{label}</p>
       <p className={`mt-2 text-lg font-semibold ${valueClass}`}>{value}</p>
     </div>
   );
@@ -2038,11 +2050,22 @@ function getFreshnessScore(value?: string) {
   return 20;
 }
 
-function getSalarySortValue(value?: string) {
-  if (!value) return 0;
-  const matches = value.replace(/,/g, "").match(/\d+(?:\.\d+)?/g);
-  if (!matches?.length) return 0;
-  return Math.max(...matches.map(Number).filter(Number.isFinite));
+function getComparableSalaryValue(job: LiveJobMatch) {
+  // Only compare provider values explicitly normalized as annual INR.
+  if (!/\bINR\b/i.test(job.salary || "") || !/per\s+year/i.test(job.salary || "")) return 0;
+  const maximum = Number(job.salaryMax);
+  const minimum = Number(job.salaryMin);
+  return Number.isFinite(maximum) && maximum > 0 ? maximum : Number.isFinite(minimum) && minimum > 0 ? minimum : 0;
+}
+
+function normalizeLocationOption(value?: string) {
+  if (!value) return "";
+  return value
+    .replace(/\b(remote|work from home|wfh)\b/gi, "")
+    .replace(/\s*[,/|]\s*/g, ", ")
+    .replace(/\s+/g, " ")
+    .replace(/^,\s*|\s*,$/g, "")
+    .trim();
 }
 
 function formatPostedDate(value?: string) {
@@ -2082,5 +2105,5 @@ function CompanyMark({ company }: { company: string }) {
 }
 
 function MetadataBadge({ icon, label }: { icon: ReactNode; label: string }) {
-  return <span className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#101010] px-3 py-1.5 text-xs font-medium text-zinc-500">{icon}{label}</span>;
+  return <span className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#101010] px-3 py-1.5 text-sm font-medium text-zinc-300">{icon}{label}</span>;
 }
