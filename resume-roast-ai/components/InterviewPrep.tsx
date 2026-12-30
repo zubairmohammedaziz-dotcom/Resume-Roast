@@ -157,22 +157,22 @@ export default function InterviewPrep({
   }
 
   return (
-    <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0b0b0b] shadow-2xl">
-      <header className="border-b border-white/10 bg-[#101010] p-5 md:p-6">
+    <section className="overflow-hidden rounded-[1.75rem] border border-[#D7E3F0] bg-white shadow-2xl">
+      <header className="border-b border-[#D7E3F0] bg-white p-5 md:p-6">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/[0.07] px-3 py-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-orange-400" />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-orange-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#477DB8]/20 bg-[#477DB8]/[0.07] px-3 py-1.5">
+              <Sparkles className="h-3.5 w-3.5 text-[#477DB8]" />
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#35699F]">
                 Interview Copilot
               </span>
             </div>
 
-            <h2 className="mt-4 text-2xl font-semibold tracking-tight text-white md:text-3xl">
+            <h2 className="mt-4 text-2xl font-semibold tracking-tight text-[#26364B] md:text-3xl">
               Role-specific interview preparation
             </h2>
 
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-500">
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-[#617187]">
               Prepare truthful STAR answers, understand what recruiters
               evaluate and practise realistic follow-up questions for the
               target role.
@@ -183,7 +183,7 @@ export default function InterviewPrep({
             type="button"
             onClick={generateInterview}
             disabled={loading}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-black transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#35699F] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -223,15 +223,15 @@ export default function InterviewPrep({
 
       {!pack && !loading && (
         <div className="flex min-h-[420px] flex-col items-center justify-center p-8 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-[#101010] text-orange-400">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#D7E3F0] bg-white text-[#477DB8]">
             <MessageSquareText className="h-6 w-6" />
           </div>
 
-          <h3 className="mt-5 text-lg font-semibold text-white">
+          <h3 className="mt-5 text-lg font-semibold text-[#26364B]">
             Build your premium interview pack
           </h3>
 
-          <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-600">
+          <p className="mt-2 max-w-xl text-sm leading-6 text-[#617187]">
             The pack will include 15 tailored questions, spoken sample
             answers, STAR coaching, recruiter scorecards, follow-ups,
             salary guidance and intelligent questions to ask.
@@ -243,14 +243,14 @@ export default function InterviewPrep({
         <div className="p-4 md:p-6">
           <InterviewOverview pack={pack} />
 
-          <section className="mt-5 rounded-2xl border border-white/10 bg-[#101010] p-5">
+          <section className="mt-5 rounded-2xl border border-[#D7E3F0] bg-white p-5">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-400">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#477DB8]">
                   60–90 second introduction
                 </p>
 
-                <h3 className="mt-2 text-lg font-semibold text-white">
+                <h3 className="mt-2 text-lg font-semibold text-[#26364B]">
                   Your opening pitch
                 </h3>
               </div>
@@ -262,7 +262,7 @@ export default function InterviewPrep({
               />
             </div>
 
-            <p className="mt-4 whitespace-pre-line text-sm leading-7 text-zinc-300">
+            <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#26364B]">
               {pack.openingPitch}
             </p>
           </section>
@@ -284,8 +284,8 @@ export default function InterviewPrep({
                     }}
                     className={`rounded-xl border px-4 py-2.5 text-sm font-medium transition ${
                       activeCategory === category
-                        ? "border-orange-500/40 bg-orange-500/10 text-orange-300"
-                        : "border-white/10 bg-black/20 text-zinc-500 hover:text-white"
+                        ? "border-[#477DB8]/40 bg-[#477DB8]/10 text-[#35699F]"
+                        : "border-[#D7E3F0] bg-[#F5F8FC] text-[#617187] hover:text-[#26364B]"
                     }`}
                   >
                     {category}
@@ -376,8 +376,8 @@ function InterviewOverview({ pack }: { pack: InterviewPack }) {
         />
       </div>
 
-      <div className="mt-4 rounded-2xl border border-white/10 bg-[#101010] p-5">
-        <p className="text-sm leading-7 text-zinc-400">
+      <div className="mt-4 rounded-2xl border border-[#D7E3F0] bg-white p-5">
+        <p className="text-sm leading-7 text-[#617187]">
           {pack.readinessSummary}
         </p>
 
@@ -413,7 +413,7 @@ function QuestionCard({
   onCopy: () => void;
 }) {
   return (
-    <article className="overflow-hidden rounded-2xl border border-white/10 bg-[#101010]">
+    <article className="overflow-hidden rounded-2xl border border-[#D7E3F0] bg-white">
       <button
         type="button"
         onClick={onToggle}
@@ -421,7 +421,7 @@ function QuestionCard({
         className="flex w-full items-start justify-between gap-5 p-5 text-left"
       >
         <div className="flex min-w-0 gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500 text-xs font-bold text-black">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#477DB8] text-xs font-bold text-white">
             {number}
           </span>
 
@@ -431,51 +431,51 @@ function QuestionCard({
               <DifficultyBadge difficulty={question.difficulty} />
             </div>
 
-            <h3 className="mt-3 text-base font-semibold leading-7 text-white">
+            <h3 className="mt-3 text-base font-semibold leading-7 text-[#26364B]">
               {question.question}
             </h3>
 
-            <p className="mt-2 text-xs leading-5 text-zinc-600">
+            <p className="mt-2 text-xs leading-5 text-[#617187]">
               {question.whyItIsAsked}
             </p>
           </div>
         </div>
 
         {expanded ? (
-          <ChevronUp className="mt-1 h-5 w-5 shrink-0 text-zinc-500" />
+          <ChevronUp className="mt-1 h-5 w-5 shrink-0 text-[#617187]" />
         ) : (
-          <ChevronDown className="mt-1 h-5 w-5 shrink-0 text-zinc-500" />
+          <ChevronDown className="mt-1 h-5 w-5 shrink-0 text-[#617187]" />
         )}
       </button>
 
       {expanded && (
-        <div className="border-t border-white/10 p-5">
-          <div className="rounded-xl border border-orange-500/15 bg-orange-500/[0.05] p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-orange-300">
+        <div className="border-t border-[#D7E3F0] p-5">
+          <div className="rounded-xl border border-[#477DB8]/15 bg-[#477DB8]/[0.05] p-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#35699F]">
               Answer strategy
             </p>
 
-            <p className="mt-2 text-sm leading-7 text-zinc-300">
+            <p className="mt-2 text-sm leading-7 text-[#26364B]">
               {question.answerStrategy}
             </p>
           </div>
 
-          <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4">
+          <div className="mt-4 rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] p-4">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#617187]">
                 Interview-ready sample answer
               </p>
 
               <CopyButton onClick={onCopy} />
             </div>
 
-            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-zinc-300">
+            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#26364B]">
               {question.sampleAnswer}
             </p>
           </div>
 
           <div className="mt-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-500">
+            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#617187]">
               STAR answer map
             </p>
 
@@ -538,14 +538,14 @@ function InterviewLoading() {
 
   return (
     <div className="p-5 md:p-6">
-      <div className="rounded-2xl border border-orange-500/20 bg-orange-500/[0.04] p-5">
+      <div className="rounded-2xl border border-[#477DB8]/20 bg-[#477DB8]/[0.04] p-5">
         <div className="flex items-center gap-3">
           <Spinner />
           <div>
-            <p className="text-sm font-semibold text-white">
+            <p className="text-sm font-semibold text-[#26364B]">
               Building your interview preparation pack
             </p>
-            <p className="mt-1 text-xs text-zinc-600">
+            <p className="mt-1 text-xs text-[#617187]">
               This can take a few moments because every answer is tailored
               and reviewed.
             </p>
@@ -556,16 +556,16 @@ function InterviewLoading() {
           {steps.map((step, index) => (
             <div
               key={step}
-              className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-black/20 px-4 py-3"
+              className="flex items-center gap-3 rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] px-4 py-3"
             >
               <span
                 className={`h-2 w-2 rounded-full ${
                   index === 0
-                    ? "animate-pulse bg-orange-400"
+                    ? "animate-pulse bg-[#35699F]"
                     : "bg-zinc-800"
                 }`}
               />
-              <span className="text-xs text-zinc-500">{step}</span>
+              <span className="text-xs text-[#617187]">{step}</span>
             </div>
           ))}
         </div>
@@ -586,15 +586,15 @@ function MetricCard({
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#101010] p-4">
-      <div className="text-orange-400">{icon}</div>
-      <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-zinc-700">
+    <div className="rounded-2xl border border-[#D7E3F0] bg-white p-4">
+      <div className="text-[#477DB8]">{icon}</div>
+      <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#8492A5]">
         {label}
       </p>
-      <p className="mt-1 line-clamp-2 text-lg font-semibold text-white">
+      <p className="mt-1 line-clamp-2 text-lg font-semibold text-[#26364B]">
         {value}
       </p>
-      <p className="mt-1 text-xs text-zinc-600">{description}</p>
+      <p className="mt-1 text-xs text-[#617187]">{description}</p>
     </div>
   );
 }
@@ -610,7 +610,7 @@ function ThemeList({
 }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-600">
+      <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#617187]">
         {title}
       </p>
 
@@ -621,7 +621,7 @@ function ThemeList({
             className={`rounded-full border px-3 py-1.5 text-xs ${
               tone === "positive"
                 ? "border-emerald-500/20 bg-emerald-500/[0.06] text-emerald-300"
-                : "border-orange-500/20 bg-orange-500/[0.06] text-orange-300"
+                : "border-[#477DB8]/20 bg-[#477DB8]/[0.06] text-[#35699F]"
             }`}
           >
             {item}
@@ -642,15 +642,15 @@ function StarCard({
   text: string;
 }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-black/20 p-4">
+    <div className="rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] p-4">
       <div className="flex items-center gap-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500 text-xs font-bold text-black">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#477DB8] text-xs font-bold text-white">
           {letter}
         </span>
-        <p className="text-sm font-semibold text-white">{label}</p>
+        <p className="text-sm font-semibold text-[#26364B]">{label}</p>
       </div>
 
-      <p className="mt-3 text-xs leading-6 text-zinc-500">{text}</p>
+      <p className="mt-3 text-xs leading-6 text-[#617187]">{text}</p>
     </div>
   );
 }
@@ -665,8 +665,8 @@ function CompactList({
   items: string[];
 }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-      <div className="flex items-center gap-2 text-orange-400">
+    <div className="rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] p-4">
+      <div className="flex items-center gap-2 text-[#477DB8]">
         {icon}
         <p className="text-xs font-semibold uppercase tracking-[0.13em]">
           {title}
@@ -677,7 +677,7 @@ function CompactList({
         {items.map((item) => (
           <li
             key={item}
-            className="flex gap-2 text-xs leading-5 text-zinc-500"
+            className="flex gap-2 text-xs leading-5 text-[#617187]"
           >
             <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-zinc-600" />
             {item}
@@ -700,19 +700,19 @@ function TextPanel({
   onCopy: () => void;
 }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#101010] p-5">
+    <section className="rounded-2xl border border-[#D7E3F0] bg-white p-5">
       <div className="flex justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-orange-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#477DB8]">
             {eyebrow}
           </p>
-          <h3 className="mt-2 text-lg font-semibold text-white">{title}</h3>
+          <h3 className="mt-2 text-lg font-semibold text-[#26364B]">{title}</h3>
         </div>
 
         <CopyButton onClick={onCopy} />
       </div>
 
-      <p className="mt-4 whitespace-pre-line text-sm leading-7 text-zinc-400">
+      <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#617187]">
         {text}
       </p>
     </section>
@@ -729,19 +729,19 @@ function ListPanel({
   items: string[];
 }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#101010] p-5">
-      <p className="text-xs font-semibold uppercase tracking-[0.15em] text-orange-400">
+    <section className="rounded-2xl border border-[#D7E3F0] bg-white p-5">
+      <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#477DB8]">
         {eyebrow}
       </p>
-      <h3 className="mt-2 text-lg font-semibold text-white">{title}</h3>
+      <h3 className="mt-2 text-lg font-semibold text-[#26364B]">{title}</h3>
 
       <ul className="mt-4 space-y-3">
         {items.map((item, index) => (
           <li
             key={`${item}-${index}`}
-            className="flex gap-3 text-sm leading-6 text-zinc-400"
+            className="flex gap-3 text-sm leading-6 text-[#617187]"
           >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-orange-500/20 bg-orange-500/[0.07] text-[10px] font-semibold text-orange-300">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#477DB8]/20 bg-[#477DB8]/[0.07] text-[10px] font-semibold text-[#35699F]">
               {index + 1}
             </span>
             {item}
@@ -757,7 +757,7 @@ function CopyButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-white/10 bg-black/25 px-3 text-xs font-medium text-zinc-400 transition hover:text-white"
+      className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#D7E3F0] bg-[#F5F8FC] px-3 text-xs font-medium text-[#617187] transition hover:text-[#26364B]"
     >
       <Clipboard className="h-3.5 w-3.5" />
       Copy
@@ -767,7 +767,7 @@ function CopyButton({ onClick }: { onClick: () => void }) {
 
 function Badge({ label }: { label: string }) {
   return (
-    <span className="rounded-full border border-white/10 bg-black/30 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.13em] text-zinc-500">
+    <span className="rounded-full border border-[#D7E3F0] bg-[#F5F8FC] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.13em] text-[#617187]">
       {label}
     </span>
   );
@@ -782,7 +782,7 @@ function DifficultyBadge({
     Foundation:
       "border-emerald-500/20 bg-emerald-500/[0.06] text-emerald-300",
     Intermediate:
-      "border-orange-500/20 bg-orange-500/[0.06] text-orange-300",
+      "border-[#477DB8]/20 bg-[#477DB8]/[0.06] text-[#35699F]",
     Advanced:
       "border-red-500/20 bg-red-500/[0.06] text-red-300",
   };

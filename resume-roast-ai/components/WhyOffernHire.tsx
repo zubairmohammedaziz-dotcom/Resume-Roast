@@ -62,39 +62,39 @@ export default function WhyOffernHire() {
   return (
     <section
       aria-labelledby="why-offernhire-title"
-      className="relative mt-24 overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#090909] px-5 py-16 shadow-[0_30px_100px_rgba(0,0,0,0.38)] sm:px-8 md:px-12 md:py-20"
+      className="relative mt-24 overflow-hidden rounded-[2rem] border border-[#D7E3F0] bg-white px-5 py-16 shadow-[0_30px_100px_rgba(0,0,0,0.38)] sm:px-8 md:px-12 md:py-20"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
       >
-        <div className="absolute left-[-180px] top-[-180px] h-[420px] w-[420px] rounded-full bg-orange-500/[0.08] blur-[130px]" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-orange-500/35 to-transparent" />
+        <div className="absolute left-[-180px] top-[-180px] h-[420px] w-[420px] rounded-full bg-[#477DB8]/[0.08] blur-[130px]" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#477DB8]/35 to-transparent" />
       </div>
 
       <div className="relative mx-auto max-w-7xl">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/[0.07] px-3.5 py-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-orange-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#477DB8]/20 bg-[#477DB8]/[0.07] px-3.5 py-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#35699F]" />
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#35699F]">
                 Why OffernHire
               </p>
             </div>
 
             <h2
               id="why-offernhire-title"
-              className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-white md:text-5xl lg:text-6xl"
+              className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-[#26364B] md:text-5xl lg:text-6xl"
             >
               Job portals help you find openings.
-              <span className="mt-2 block text-orange-400">
+              <span className="mt-2 block text-[#477DB8]">
                 OffernHire helps you decide where to apply.
               </span>
             </h2>
           </div>
 
           <div className="lg:justify-self-end">
-            <p className="max-w-2xl text-base leading-8 text-zinc-400">
+            <p className="max-w-2xl text-base leading-8 text-[#617187]">
               OffernHire does not replace job portals. It gives you the
               intelligence they do not: where you are competitive, what could
               get you rejected, and how to prepare a stronger application
@@ -103,36 +103,36 @@ export default function WhyOffernHire() {
           </div>
         </div>
 
-        <div className="mt-14 overflow-hidden rounded-[1.75rem] border border-white/[0.09] bg-[#0d0d0d]">
-          <div className="grid border-b border-white/[0.08] md:grid-cols-2">
+        <div className="mt-14 overflow-hidden rounded-[1.75rem] border border-[#D7E3F0] bg-white">
+          <div className="grid border-b border-[#D7E3F0] md:grid-cols-2">
             <div className="px-5 py-5 sm:px-7">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035] text-zinc-500">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D7E3F0] bg-white/[0.035] text-[#617187]">
                   <BriefcaseBusiness className="h-5 w-5" strokeWidth={1.7} />
                 </span>
 
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#617187]">
                     Traditional job portals
                   </p>
-                  <p className="mt-1 text-sm font-semibold text-zinc-300">
+                  <p className="mt-1 text-sm font-semibold text-[#26364B]">
                     More listings. More guesswork.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-white/[0.08] bg-orange-500/[0.035] px-5 py-5 sm:px-7 md:border-l md:border-t-0">
+            <div className="border-t border-[#D7E3F0] bg-[#477DB8]/[0.035] px-5 py-5 sm:px-7 md:border-l md:border-t-0">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-orange-500/20 bg-orange-500/[0.08] text-orange-400">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#477DB8]/20 bg-[#477DB8]/[0.08] text-[#477DB8]">
                   <Target className="h-5 w-5" strokeWidth={1.7} />
                 </span>
 
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-orange-300">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#35699F]">
                     OffernHire
                   </p>
-                  <p className="mt-1 text-sm font-semibold text-white">
+                  <p className="mt-1 text-sm font-semibold text-[#26364B]">
                     Better decisions. Stronger applications.
                   </p>
                 </div>
@@ -144,21 +144,21 @@ export default function WhyOffernHire() {
             {comparisonRows.map((row, index) => (
               <div
                 key={row.traditional}
-                className="grid border-b border-white/[0.07] last:border-b-0 md:grid-cols-2"
+                className="grid border-b border-[#D7E3F0] last:border-b-0 md:grid-cols-2"
               >
                 <div className="flex gap-3 px-5 py-5 sm:px-7">
                   <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-zinc-700" />
-                  <p className="text-sm leading-6 text-zinc-500">
+                  <p className="text-sm leading-6 text-[#617187]">
                     {row.traditional}
                   </p>
                 </div>
 
-                <div className="flex gap-3 border-t border-white/[0.07] bg-orange-500/[0.02] px-5 py-5 sm:px-7 md:border-l md:border-t-0">
+                <div className="flex gap-3 border-t border-[#D7E3F0] bg-[#477DB8]/[0.02] px-5 py-5 sm:px-7 md:border-l md:border-t-0">
                   <CheckCircle2
                     className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400"
                     strokeWidth={1.7}
                   />
-                  <p className="text-sm leading-6 text-zinc-300">
+                  <p className="text-sm leading-6 text-[#26364B]">
                     {row.offernHire}
                   </p>
                 </div>
@@ -169,15 +169,15 @@ export default function WhyOffernHire() {
 
         <div className="mt-10">
           <div className="max-w-3xl">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-orange-300">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#35699F]">
               Why job seekers choose OffernHire
             </p>
 
-            <h3 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-white md:text-4xl">
+            <h3 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-[#26364B] md:text-4xl">
               Everything you need before you click Apply.
             </h3>
 
-            <p className="mt-4 text-sm leading-7 text-zinc-500 md:text-base">
+            <p className="mt-4 text-sm leading-7 text-[#617187] md:text-base">
               One connected workspace to understand your profile, choose better
               opportunities, strengthen your application and prepare for the
               interview.
@@ -191,17 +191,17 @@ export default function WhyOffernHire() {
               return (
                 <article
                   key={item.title}
-                  className="rounded-[1.4rem] border border-white/[0.08] bg-[#0d0d0d] p-5 transition duration-200 hover:-translate-y-1 hover:border-orange-500/20 hover:bg-[#111111]"
+                  className="rounded-[1.4rem] border border-[#D7E3F0] bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-[#477DB8]/20 hover:bg-[#F5F8FC]"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-orange-500/20 bg-orange-500/[0.07] text-orange-400">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#477DB8]/20 bg-[#477DB8]/[0.07] text-[#477DB8]">
                     <Icon className="h-5 w-5" strokeWidth={1.7} />
                   </div>
 
-                  <h4 className="mt-5 text-base font-semibold text-white">
+                  <h4 className="mt-5 text-base font-semibold text-[#26364B]">
                     {item.title}
                   </h4>
 
-                  <p className="mt-2 text-sm leading-6 text-zinc-500">
+                  <p className="mt-2 text-sm leading-6 text-[#617187]">
                     {item.description}
                   </p>
                 </article>
@@ -210,14 +210,14 @@ export default function WhyOffernHire() {
           </div>
         </div>
 
-        <div className="mt-10 overflow-hidden rounded-[1.5rem] border border-orange-500/20 bg-orange-500/[0.055]">
+        <div className="mt-10 overflow-hidden rounded-[1.5rem] border border-[#477DB8]/20 bg-[#477DB8]/[0.055]">
           <div className="grid gap-6 px-5 py-6 md:grid-cols-[1fr_auto] md:items-center md:px-7">
             <div>
-              <p className="text-base font-semibold text-white">
+              <p className="text-base font-semibold text-[#26364B]">
                 OffernHire does not help you apply to more jobs.
               </p>
 
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#617187]">
                 It helps you apply to the right jobs with a stronger strategy,
                 better evidence and a complete application.
               </p>
@@ -225,7 +225,7 @@ export default function WhyOffernHire() {
 
             <a
               href="#resume-analyzer"
-              className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-bold text-black shadow-[0_0_30px_rgba(249,115,22,0.14)] transition hover:bg-orange-400 hover:shadow-[0_0_38px_rgba(249,115,22,0.24)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090909]"
+              className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-6 py-3 text-sm font-bold text-white shadow-[0_0_30px_rgba(71,125,184,0.10)] transition hover:bg-[#35699F] hover:shadow-[0_0_38px_rgba(71,125,184,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477DB8] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
             >
               Analyze my resume free
               <ArrowRight

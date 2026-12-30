@@ -65,7 +65,7 @@ export default function ResumePreview({
   ].filter((item): item is string => Boolean(item?.trim()));
 
   return (
-    <div className="mt-5 overflow-x-auto rounded-[1.5rem] border border-white/10 bg-[#111111] p-3 sm:p-5 lg:p-7">
+    <div className="mt-5 overflow-x-auto rounded-[1.5rem] border border-[#D7E3F0] bg-white p-3 sm:p-5 lg:p-7">
       <article
         id="resume-preview"
         className="resume-preview mx-auto min-h-[1120px] w-[794px] bg-white px-[58px] py-[52px] text-slate-900 shadow-[0_24px_80px_rgba(0,0,0,0.45)]"

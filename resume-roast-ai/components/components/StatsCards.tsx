@@ -26,7 +26,7 @@ export default function StatsCards({
       value: String(resumeCount),
       description: "Documents reviewed",
       icon: FileCheck2,
-      accent: "text-zinc-300",
+      accent: "text-[#26364B]",
     },
     {
       label: "Latest ATS score",
@@ -36,7 +36,7 @@ export default function StatsCards({
           : "—",
       description: "Most recent analysis",
       icon: Gauge,
-      accent: "text-orange-400",
+      accent: "text-[#477DB8]",
     },
     {
       label: "Job matches",
@@ -58,16 +58,16 @@ export default function StatsCards({
     <section>
       <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#617187]">
             Workspace overview
           </p>
 
-          <h2 className="mt-2 text-xl font-semibold tracking-tight text-white">
+          <h2 className="mt-2 text-xl font-semibold tracking-tight text-[#26364B]">
             Your activity
           </h2>
         </div>
 
-        <p className="text-xs text-zinc-600">
+        <p className="text-xs text-[#617187]">
           Updated from your latest application activity
         </p>
       </div>
@@ -79,10 +79,10 @@ export default function StatsCards({
           return (
             <article
               key={item.label}
-              className="group rounded-[1.35rem] border border-white/10 bg-[#101010] p-5 transition duration-200 hover:-translate-y-0.5 hover:border-zinc-600 hover:shadow-xl"
+              className="group rounded-[1.35rem] border border-[#D7E3F0] bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#477DB8] hover:shadow-xl"
             >
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-black/30">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D7E3F0] bg-[#F5F8FC]">
                   <Icon
                     className={`h-4.5 w-4.5 ${item.accent}`}
                     strokeWidth={1.7}
@@ -94,15 +94,15 @@ export default function StatsCards({
                 />
               </div>
 
-              <p className="mt-6 text-[11px] font-medium text-zinc-600">
+              <p className="mt-6 text-[11px] font-medium text-[#617187]">
                 {item.label}
               </p>
 
-              <p className="mt-2 text-3xl font-semibold tracking-tight text-white">
+              <p className="mt-2 text-3xl font-semibold tracking-tight text-[#26364B]">
                 {item.value}
               </p>
 
-              <p className="mt-2 text-xs text-zinc-700">
+              <p className="mt-2 text-xs text-[#8492A5]">
                 {item.description}
               </p>
 
@@ -125,7 +125,7 @@ function TrendIndicator({
       className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-medium ${
         positive
           ? "border-emerald-500/15 bg-emerald-500/[0.07] text-emerald-400"
-          : "border-white/10 bg-black/30 text-zinc-600"
+          : "border-[#D7E3F0] bg-[#F5F8FC] text-[#617187]"
       }`}
     >
       {positive && <TrendIcon />}

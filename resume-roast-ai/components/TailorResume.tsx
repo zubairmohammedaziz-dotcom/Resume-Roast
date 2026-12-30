@@ -457,7 +457,7 @@ export default function TailorResume({ report, job, onApply }: Props) {
   return (
     <section
       id="tailor-resume-section"
-      className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#0d0d0d] shadow-2xl"
+      className="overflow-hidden rounded-[2rem] border border-[#D7E3F0] bg-white shadow-2xl"
     >
       <WorkspaceTopbar
         tailoredScore={tailoredScore}
@@ -465,17 +465,17 @@ export default function TailorResume({ report, job, onApply }: Props) {
       />
 
       <div className="grid min-h-[760px] xl:grid-cols-[430px_minmax(0,1fr)]">
-        <aside className="border-b border-white/10 bg-[#101010] xl:border-b-0 xl:border-r">
+        <aside className="border-b border-[#D7E3F0] bg-white xl:border-b-0 xl:border-r">
           <div className="p-5 md:p-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#477DB8]">
               Target role
             </p>
 
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white">
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-[#26364B]">
               Tailor your application
             </h2>
 
-            <p className="mt-3 text-sm leading-6 text-zinc-500">
+            <p className="mt-3 text-sm leading-6 text-[#617187]">
               Paste the target job description or select a
               recommended role. The preview updates after
               tailoring.
@@ -483,7 +483,7 @@ export default function TailorResume({ report, job, onApply }: Props) {
 
             <label
               htmlFor="job-description"
-              className="mt-7 block text-sm font-medium text-zinc-300"
+              className="mt-7 block text-sm font-medium text-[#26364B]"
             >
               Job description
             </label>
@@ -497,10 +497,10 @@ export default function TailorResume({ report, job, onApply }: Props) {
                   setMessage("");
                 }}
                 placeholder="Paste the complete job description here..."
-                className="min-h-[250px] w-full resize-none rounded-2xl border border-white/10 bg-black/40 p-4 text-sm leading-6 text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-500/70 focus:ring-4 focus:ring-orange-500/10"
+                className="min-h-[250px] w-full resize-none rounded-2xl border border-[#D7E3F0] bg-[#F5F8FC] p-4 text-sm leading-6 text-[#26364B] outline-none transition placeholder:text-[#617187] focus:border-[#477DB8]/70 focus:ring-4 focus:ring-[#477DB8]/20"
               />
 
-              <span className="absolute bottom-3 right-3 text-xs text-zinc-600">
+              <span className="absolute bottom-3 right-3 text-xs text-[#617187]">
                 {jobDescription.trim().length} characters
               </span>
             </div>
@@ -508,7 +508,7 @@ export default function TailorResume({ report, job, onApply }: Props) {
             <button
               onClick={handleTailor}
               disabled={loading}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 font-semibold text-black transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-5 py-3.5 font-semibold text-white transition hover:bg-[#35699F] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -528,7 +528,7 @@ export default function TailorResume({ report, job, onApply }: Props) {
                 className={`mt-4 rounded-xl border px-4 py-3 text-sm leading-6 ${
                   result
                     ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
-                    : "border-white/10 bg-black/30 text-zinc-400"
+                    : "border-[#D7E3F0] bg-[#F5F8FC] text-[#617187]"
                 }`}
               >
                 {message}
@@ -540,8 +540,8 @@ export default function TailorResume({ report, job, onApply }: Props) {
             )}
           </div>
 
-          <div className="border-t border-white/10 p-5 md:p-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-600">
+          <div className="border-t border-[#D7E3F0] p-5 md:p-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#617187]">
               Application tools
             </p>
 
@@ -585,7 +585,7 @@ export default function TailorResume({ report, job, onApply }: Props) {
                   type="button"
                   onClick={onApply}
                   disabled={!job.url}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 font-semibold text-black transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-5 py-3.5 font-semibold text-white transition hover:bg-[#35699F] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Apply to {job.company}
                   <span aria-hidden="true">↗</span>
@@ -668,13 +668,13 @@ function WorkspaceTopbar({
   resultReady: boolean;
 }) {
   return (
-    <header className="flex flex-col justify-between gap-5 border-b border-white/10 bg-[#101010] px-5 py-5 md:flex-row md:items-center md:px-7">
+    <header className="flex flex-col justify-between gap-5 border-b border-[#D7E3F0] bg-white px-5 py-5 md:flex-row md:items-center md:px-7">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#617187]">
           Application studio
         </p>
 
-        <h1 className="mt-2 text-xl font-semibold text-white">
+        <h1 className="mt-2 text-xl font-semibold text-[#26364B]">
           Resume tailoring workspace
         </h1>
       </div>
@@ -731,13 +731,13 @@ function ResumeWorkspace({
 }) {
   return (
     <div className="p-4 md:p-6">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#101010] p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#D7E3F0] bg-white p-4 sm:flex-row sm:items-center">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#617187]">
             Live preview
           </p>
 
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-[#617187]">
             {result
               ? "Your targeted resume is ready for review."
               : "This preview uses your analyzed resume until you generate a targeted version."}
@@ -841,15 +841,15 @@ function CoverLetterWorkspace({
     <div className="p-5 md:p-8">
       <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#477DB8]">
             Premium cover letter
           </p>
 
-          <h2 className="mt-2 text-2xl font-semibold text-white">
+          <h2 className="mt-2 text-2xl font-semibold text-[#26364B]">
             A role-specific letter that sounds human
           </h2>
 
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-500">
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#617187]">
             Generate a truthful, recruiter-ready letter from your resume and
             the target job description. You can edit every sentence before
             copying or downloading it.
@@ -858,7 +858,7 @@ function CoverLetterWorkspace({
 
         <div className="flex flex-wrap items-end gap-2">
           <label className="block">
-            <span className="mb-2 block text-xs font-medium text-zinc-500">
+            <span className="mb-2 block text-xs font-medium text-[#617187]">
               Writing tone
             </span>
 
@@ -868,7 +868,7 @@ function CoverLetterWorkspace({
                 onToneChange(event.target.value as CoverLetterTone)
               }
               disabled={loading}
-              className="h-[42px] rounded-xl border border-white/10 bg-black/40 px-3 text-sm text-zinc-200 outline-none transition focus:border-orange-500/60 disabled:opacity-50"
+              className="h-[42px] rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] px-3 text-sm text-[#26364B] outline-none transition focus:border-[#477DB8]/60 disabled:opacity-50"
             >
               <option value="professional">Professional</option>
               <option value="confident">Confident</option>
@@ -880,7 +880,7 @@ function CoverLetterWorkspace({
           <button
             onClick={onGenerate}
             disabled={loading || !canGenerate}
-            className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 text-sm font-semibold text-black transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-4 text-sm font-semibold text-white transition hover:bg-[#35699F] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -941,8 +941,8 @@ function CoverLetterWorkspace({
           </div>
 
           {result?.keyStrengths?.length ? (
-            <div className="mt-5 rounded-2xl border border-white/10 bg-[#101010] p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-600">
+            <div className="mt-5 rounded-2xl border border-[#D7E3F0] bg-white p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#617187]">
                 Evidence emphasized
               </p>
 
@@ -950,7 +950,7 @@ function CoverLetterWorkspace({
                 {result.keyStrengths.map((strength) => (
                   <span
                     key={strength}
-                    className="rounded-full border border-orange-500/20 bg-orange-500/[0.07] px-3 py-1.5 text-xs text-orange-200"
+                    className="rounded-full border border-[#477DB8]/20 bg-[#477DB8]/[0.07] px-3 py-1.5 text-xs text-[#35699F]"
                   >
                     {strength}
                   </span>
@@ -959,12 +959,12 @@ function CoverLetterWorkspace({
             </div>
           ) : null}
 
-          <div className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-[#101010] p-4 sm:flex-row sm:items-center">
+          <div className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#D7E3F0] bg-white p-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-sm font-medium text-white">
+              <p className="text-sm font-medium text-[#26364B]">
                 Review and personalize
               </p>
-              <p className="mt-1 text-xs text-zinc-600">
+              <p className="mt-1 text-xs text-[#617187]">
                 The letter is editable. Check names and application details
                 before sending.
               </p>
@@ -987,7 +987,7 @@ function CoverLetterWorkspace({
             </div>
           </div>
 
-          <article className="mx-auto mt-5 max-w-4xl overflow-hidden rounded-2xl border border-white/10 bg-white shadow-2xl">
+          <article className="mx-auto mt-5 max-w-4xl overflow-hidden rounded-2xl border border-[#D7E3F0] bg-white shadow-2xl">
             {result?.subjectLine ? (
               <div className="border-b border-slate-200 bg-slate-50 px-7 py-4 md:px-12">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
@@ -1048,15 +1048,15 @@ function InterviewWorkspace({
   return (
     <div className="p-5 md:p-8">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#477DB8]">
           Interview preparation
         </p>
 
-        <h2 className="mt-2 text-2xl font-semibold text-white">
+        <h2 className="mt-2 text-2xl font-semibold text-[#26364B]">
           Practice for the target role
         </h2>
 
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-500">
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-[#617187]">
           Generate questions based on the role, your resume
           and the experience highlighted in your application.
         </p>
@@ -1101,32 +1101,32 @@ function ProcessingCard() {
   ] as const;
 
   return (
-    <section className="mt-5 overflow-hidden rounded-[1.35rem] border border-orange-500/20 bg-[#0b0b0b]">
-      <div className="border-b border-white/[0.08] bg-orange-500/[0.055] px-4 py-4">
+    <section className="mt-5 overflow-hidden rounded-[1.35rem] border border-[#477DB8]/20 bg-white">
+      <div className="border-b border-[#D7E3F0] bg-[#477DB8]/[0.055] px-4 py-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-orange-500/20 bg-orange-500/10 text-orange-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#477DB8]/20 bg-[#477DB8]/10 text-[#35699F]">
               <ProcessingIcon />
             </span>
 
             <div>
-              <p className="text-sm font-medium text-white">
+              <p className="text-sm font-medium text-[#26364B]">
                 Building your targeted application
               </p>
 
-              <p className="mt-1 text-xs leading-5 text-zinc-600">
+              <p className="mt-1 text-xs leading-5 text-[#617187]">
                 OffernHire is aligning your resume with the selected role.
               </p>
             </div>
           </div>
 
-          <span className="rounded-full border border-orange-500/20 bg-orange-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-orange-300">
+          <span className="rounded-full border border-[#477DB8]/20 bg-[#477DB8]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#35699F]">
             Processing
           </span>
         </div>
 
-        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-zinc-900">
-          <div className="h-full w-3/4 animate-pulse rounded-full bg-orange-500" />
+        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#F5F8FC]">
+          <div className="h-full w-3/4 animate-pulse rounded-full bg-[#477DB8]" />
         </div>
       </div>
 
@@ -1140,7 +1140,7 @@ function ProcessingCard() {
               key={step.label}
               className={`flex gap-3 rounded-xl border px-3 py-3 transition ${
                 active
-                  ? "border-orange-500/20 bg-orange-500/[0.045]"
+                  ? "border-[#477DB8]/20 bg-[#477DB8]/[0.045]"
                   : "border-transparent bg-transparent"
               }`}
             >
@@ -1149,14 +1149,14 @@ function ProcessingCard() {
                   complete
                     ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-400"
                     : active
-                    ? "border-orange-500/30 bg-orange-500/10 text-orange-300"
-                    : "border-white/[0.08] bg-black/20 text-zinc-800"
+                    ? "border-[#477DB8]/30 bg-[#477DB8]/10 text-[#35699F]"
+                    : "border-[#D7E3F0] bg-[#F5F8FC] text-[#617187]"
                 }`}
               >
                 {complete ? (
                   <CheckStepIcon />
                 ) : active ? (
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-orange-400" />
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#35699F]" />
                 ) : (
                   <span className="h-1.5 w-1.5 rounded-full bg-zinc-800" />
                 )}
@@ -1166,14 +1166,14 @@ function ProcessingCard() {
                 <p
                   className={`text-xs font-medium ${
                     complete || active
-                      ? "text-zinc-300"
-                      : "text-zinc-700"
+                      ? "text-[#26364B]"
+                      : "text-[#8492A5]"
                   }`}
                 >
                   {step.label}
                 </p>
 
-                <p className="mt-1 text-[11px] leading-5 text-zinc-700">
+                <p className="mt-1 text-[11px] leading-5 text-[#8492A5]">
                   {step.description}
                 </p>
               </div>
@@ -1240,26 +1240,26 @@ function PanelButton({
       onClick={onClick}
       className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
         active
-          ? "border-orange-500/40 bg-orange-500/10"
-          : "border-transparent hover:border-white/10 hover:bg-white/5"
+          ? "border-[#477DB8]/40 bg-[#477DB8]/10"
+          : "border-transparent hover:border-[#D7E3F0] hover:bg-white/5"
       }`}
     >
       <span
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
           active
-            ? "bg-orange-500 text-black"
-            : "bg-zinc-900 text-zinc-500"
+            ? "bg-[#477DB8] text-white"
+            : "bg-[#F5F8FC] text-[#617187]"
         }`}
       >
         {icon}
       </span>
 
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-white">
+        <span className="block text-sm font-medium text-[#26364B]">
           {label}
         </span>
 
-        <span className="mt-1 block truncate text-xs text-zinc-600">
+        <span className="mt-1 block truncate text-xs text-[#617187]">
           {description}
         </span>
       </span>
@@ -1278,11 +1278,11 @@ function StatusMetric({
 }) {
   const toneClasses = {
     orange:
-      "border-orange-500/25 bg-orange-500/10 text-orange-300",
+      "border-[#477DB8]/25 bg-[#477DB8]/10 text-[#35699F]",
     green:
       "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
     neutral:
-      "border-white/10 bg-black/30 text-zinc-300",
+      "border-[#D7E3F0] bg-[#F5F8FC] text-[#26364B]",
   };
 
   return (
@@ -1308,10 +1308,10 @@ function MetricCard({
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#101010] p-4">
-      <p className="text-xs font-medium text-zinc-600">{label}</p>
-      <p className="mt-2 text-2xl font-semibold text-white">{value}</p>
-      <p className="mt-1 text-xs text-zinc-600">{description}</p>
+    <div className="rounded-2xl border border-[#D7E3F0] bg-white p-4">
+      <p className="text-xs font-medium text-[#617187]">{label}</p>
+      <p className="mt-2 text-2xl font-semibold text-[#26364B]">{value}</p>
+      <p className="mt-1 text-xs text-[#617187]">{description}</p>
     </div>
   );
 }
@@ -1332,8 +1332,8 @@ function ActionButton({
       onClick={onClick}
       className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition ${
         variant === "primary"
-          ? "bg-orange-500 text-black hover:bg-orange-400"
-          : "border border-white/10 bg-black/30 text-zinc-300 hover:border-zinc-600 hover:text-white"
+          ? "bg-[#477DB8] text-white hover:bg-[#35699F]"
+          : "border border-[#D7E3F0] bg-[#F5F8FC] text-[#26364B] hover:border-zinc-600 hover:text-[#26364B]"
       }`}
     >
       {icon}
@@ -1352,16 +1352,16 @@ function EmptyState({
   description: string;
 }) {
   return (
-    <div className="mt-8 flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-black/20 p-10 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-[#101010] text-zinc-500">
+    <div className="mt-8 flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#D7E3F0] bg-[#F5F8FC] p-10 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#D7E3F0] bg-white text-[#617187]">
         {icon}
       </div>
 
-      <h3 className="mt-5 text-lg font-medium text-white">
+      <h3 className="mt-5 text-lg font-medium text-[#26364B]">
         {title}
       </h3>
 
-      <p className="mt-2 max-w-md text-sm leading-6 text-zinc-600">
+      <p className="mt-2 max-w-md text-sm leading-6 text-[#617187]">
         {description}
       </p>
     </div>

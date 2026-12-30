@@ -70,31 +70,31 @@ export default function FeatureGrid() {
     <section
       id="features"
       aria-labelledby="features-title"
-      className="relative mt-24 overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#090909] px-5 py-16 shadow-[0_30px_100px_rgba(0,0,0,0.38)] sm:px-8 md:px-12 md:py-20"
+      className="relative mt-24 overflow-hidden rounded-[2rem] border border-[#D7E3F0] bg-white px-5 py-16 shadow-[0_30px_100px_rgba(0,0,0,0.38)] sm:px-8 md:px-12 md:py-20"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
       >
-        <div className="absolute right-[-160px] top-[-180px] h-[420px] w-[420px] rounded-full bg-orange-500/[0.08] blur-[130px]" />
+        <div className="absolute right-[-160px] top-[-180px] h-[420px] w-[420px] rounded-full bg-[#477DB8]/[0.08] blur-[130px]" />
 
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-orange-500/35 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#477DB8]/35 to-transparent" />
       </div>
 
       <div className="relative">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/[0.07] px-3.5 py-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#477DB8]/20 bg-[#477DB8]/[0.07] px-3.5 py-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#35699F]" />
 
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-orange-300">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#35699F]">
                 AI Career Copilot
               </p>
             </div>
 
             <h2
               id="features-title"
-              className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-white md:text-5xl lg:text-6xl"
+              className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-[#26364B] md:text-5xl lg:text-6xl"
             >
               One intelligent workflow for your entire application
               journey.
@@ -102,7 +102,7 @@ export default function FeatureGrid() {
           </div>
 
           <div className="lg:justify-self-end">
-            <p className="max-w-2xl text-base leading-8 text-zinc-400">
+            <p className="max-w-2xl text-base leading-8 text-[#617187]">
               OffernHire connects resume analysis, career discovery,
               application tailoring and interview preparation so every
               step improves the next.
@@ -120,7 +120,7 @@ export default function FeatureGrid() {
         <div className="relative mt-14">
           <div
             aria-hidden="true"
-            className="absolute bottom-10 left-[32px] top-10 hidden w-px bg-gradient-to-b from-orange-500/50 via-white/10 to-transparent xl:block"
+            className="absolute bottom-10 left-[32px] top-10 hidden w-px bg-gradient-to-b from-[#477DB8]/50 via-white/10 to-transparent xl:block"
           />
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -130,44 +130,44 @@ export default function FeatureGrid() {
               return (
                 <article
                   key={feature.title}
-                  className="group relative overflow-hidden rounded-[1.5rem] border border-white/[0.08] bg-[#0d0d0d] p-6 transition duration-200 hover:-translate-y-1 hover:border-orange-500/25 hover:bg-[#111111] hover:shadow-[0_24px_70px_rgba(0,0,0,0.3)]"
+                  className="group relative overflow-hidden rounded-[1.5rem] border border-[#D7E3F0] bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-[#477DB8]/25 hover:bg-[#F5F8FC] hover:shadow-[0_24px_70px_rgba(0,0,0,0.3)]"
                 >
                   <div
                     aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-orange-500/0 to-transparent transition group-hover:via-orange-500/40"
+                    className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#477DB8]/0 to-transparent transition group-hover:via-[#477DB8]/40"
                   />
 
                   <div className="flex items-start justify-between gap-5">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-500/20 bg-orange-500/[0.07] text-orange-400">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#477DB8]/20 bg-[#477DB8]/[0.07] text-[#477DB8]">
                       <Icon className="h-5 w-5" strokeWidth={1.7} />
                     </div>
 
                     <div className="text-right">
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-700">
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#8492A5]">
                         Step {feature.step}
                       </p>
 
-                      <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-orange-300">
+                      <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#35699F]">
                         {feature.eyebrow}
                       </p>
                     </div>
                   </div>
 
-                  <h3 className="mt-6 text-xl font-semibold tracking-[-0.02em] text-white">
+                  <h3 className="mt-6 text-xl font-semibold tracking-[-0.02em] text-[#26364B]">
                     {feature.title}
                   </h3>
 
-                  <p className="mt-3 text-sm leading-7 text-zinc-500">
+                  <p className="mt-3 text-sm leading-7 text-[#617187]">
                     {feature.description}
                   </p>
 
-                  <div className="mt-6 rounded-xl border border-white/[0.07] bg-black/25 p-4">
+                  <div className="mt-6 rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] p-4">
                     <div className="flex gap-3">
                       <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-emerald-500/20 bg-emerald-500/[0.08] text-emerald-400">
                         <CheckIcon />
                       </span>
 
-                      <p className="text-xs leading-5 text-zinc-400">
+                      <p className="text-xs leading-5 text-[#617187]">
                         {feature.outcome}
                       </p>
                     </div>
@@ -178,19 +178,19 @@ export default function FeatureGrid() {
           </div>
         </div>
 
-        <div className="mt-10 overflow-hidden rounded-[1.5rem] border border-orange-500/20 bg-orange-500/[0.055]">
+        <div className="mt-10 overflow-hidden rounded-[1.5rem] border border-[#477DB8]/20 bg-[#477DB8]/[0.055]">
           <div className="grid gap-6 px-5 py-6 md:grid-cols-[1fr_auto] md:items-center md:px-7">
             <div className="flex gap-4">
-              <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-orange-500/20 bg-orange-500/10 text-orange-400 sm:flex">
+              <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#477DB8]/20 bg-[#477DB8]/10 text-[#477DB8] sm:flex">
                 <FileText className="h-5 w-5" strokeWidth={1.7} />
               </div>
 
               <div>
-                <p className="text-base font-semibold text-white">
+                <p className="text-base font-semibold text-[#26364B]">
                   One resume upload. A complete career action plan.
                 </p>
 
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#617187]">
                   Understand your profile, identify stronger
                   opportunities, tailor your application and prepare
                   for interviews without switching between
@@ -201,7 +201,7 @@ export default function FeatureGrid() {
 
             <a
               href="#resume-analyzer"
-              className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-bold text-black shadow-[0_0_30px_rgba(249,115,22,0.14)] transition hover:bg-orange-400 hover:shadow-[0_0_38px_rgba(249,115,22,0.24)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090909]"
+              className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-6 py-3 text-sm font-bold text-white shadow-[0_0_30px_rgba(71,125,184,0.10)] transition hover:bg-[#35699F] hover:shadow-[0_0_38px_rgba(71,125,184,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477DB8] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
             >
               Start my free analysis
               <ArrowRightIcon />
@@ -215,7 +215,7 @@ export default function FeatureGrid() {
 
 function ValuePill({ label }: { label: string }) {
   return (
-    <span className="rounded-full border border-white/[0.08] bg-white/[0.025] px-3 py-1.5 text-[11px] font-medium text-zinc-500">
+    <span className="rounded-full border border-[#D7E3F0] bg-white/[0.025] px-3 py-1.5 text-[11px] font-medium text-[#617187]">
       {label}
     </span>
   );

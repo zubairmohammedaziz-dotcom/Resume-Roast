@@ -28,14 +28,14 @@ export default function ATSDashboard({
       : "Review your structure, keywords and experience positioning.";
 
   return (
-    <section className="mt-6 overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#101010]">
-      <div className="flex flex-col justify-between gap-5 border-b border-white/10 px-5 py-5 md:flex-row md:items-center md:px-6">
+    <section className="mt-6 overflow-hidden rounded-[1.5rem] border border-[#D7E3F0] bg-white">
+      <div className="flex flex-col justify-between gap-5 border-b border-[#D7E3F0] px-5 py-5 md:flex-row md:items-center md:px-6">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#617187]">
             Application health
           </p>
 
-          <h2 className="mt-2 text-lg font-semibold tracking-tight text-white">
+          <h2 className="mt-2 text-lg font-semibold tracking-tight text-[#26364B]">
             Targeted resume overview
           </h2>
         </div>
@@ -82,7 +82,7 @@ function ScorePanel({ score }: { score: number }) {
       : "Needs work";
 
   return (
-    <div className="bg-[#101010] p-6">
+    <div className="bg-white p-6">
       <div className="flex items-center gap-5">
         <div className="relative h-[86px] w-[86px] shrink-0">
           <svg
@@ -95,7 +95,7 @@ function ScorePanel({ score }: { score: number }) {
               cy="40"
               r="34"
               fill="none"
-              stroke="#27272a"
+              stroke="#D7E3F0"
               strokeWidth="6"
             />
 
@@ -104,7 +104,7 @@ function ScorePanel({ score }: { score: number }) {
               cy="40"
               r="34"
               fill="none"
-              stroke="#f97316"
+              stroke="#477DB8"
               strokeWidth="6"
               strokeLinecap="round"
               strokeDasharray={circumference}
@@ -113,26 +113,26 @@ function ScorePanel({ score }: { score: number }) {
           </svg>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-xl font-semibold text-white">
+            <span className="text-xl font-semibold text-[#26364B]">
               {score}
             </span>
 
-            <span className="text-[9px] uppercase tracking-wide text-zinc-600">
+            <span className="text-[9px] uppercase tracking-wide text-[#617187]">
               score
             </span>
           </div>
         </div>
 
         <div>
-          <p className="text-xs font-medium text-zinc-500">
+          <p className="text-xs font-medium text-[#617187]">
             ATS match
           </p>
 
-          <p className="mt-2 text-xl font-semibold text-white">
+          <p className="mt-2 text-xl font-semibold text-[#26364B]">
             {scoreLabel}
           </p>
 
-          <p className="mt-2 text-xs leading-5 text-zinc-600">
+          <p className="mt-2 text-xs leading-5 text-[#617187]">
             Estimated alignment with the selected job description.
           </p>
         </div>
@@ -155,19 +155,19 @@ function MetricPanel({
   compactValue?: boolean;
 }) {
   return (
-    <div className="bg-[#101010] p-6">
+    <div className="bg-white p-6">
       <div className="flex items-start justify-between gap-4">
-        <p className="text-xs font-medium text-zinc-500">
+        <p className="text-xs font-medium text-[#617187]">
           {label}
         </p>
 
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-black/30 text-zinc-500">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] text-[#617187]">
           {icon}
         </span>
       </div>
 
       <p
-        className={`mt-6 font-semibold text-white ${
+        className={`mt-6 font-semibold text-[#26364B] ${
           compactValue
             ? "max-w-[220px] text-lg leading-7"
             : "text-4xl tracking-tight"
@@ -176,7 +176,7 @@ function MetricPanel({
         {value}
       </p>
 
-      <p className="mt-3 max-w-[240px] text-xs leading-5 text-zinc-600">
+      <p className="mt-3 max-w-[240px] text-xs leading-5 text-[#617187]">
         {description}
       </p>
     </div>

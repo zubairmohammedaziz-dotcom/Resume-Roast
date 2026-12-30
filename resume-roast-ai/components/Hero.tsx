@@ -2,43 +2,47 @@ export default function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative isolate overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#090909] px-4 py-12 shadow-[0_36px_120px_rgba(0,0,0,0.48)] sm:px-8 sm:py-16 md:px-12 md:py-24 lg:px-16"
+      className="relative isolate overflow-hidden rounded-[2rem] border border-[#D7E3F0] bg-white px-4 py-12 shadow-[0_20px_60px_rgba(38,54,75,0.08)] sm:px-8 sm:py-16 md:px-12 md:py-24 lg:px-16"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute left-1/2 top-[-220px] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-orange-500/[0.13] blur-[140px]" />
+        <div className="absolute left-1/2 top-[-220px] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-[#477DB8]/[0.13] blur-[140px]" />
 
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-orange-500/50 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#477DB8]/50 to-transparent" />
 
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.018)_1px,transparent_1px)] bg-[size:42px_42px] [mask-image:linear-gradient(to_bottom,black,transparent_72%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(71,125,184,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(71,125,184,0.035)_1px,transparent_1px)] bg-[size:42px_42px] [mask-image:linear-gradient(to_bottom,black,transparent_72%)]" />
       </div>
 
       <div className="relative mx-auto max-w-7xl">
         <div className="mx-auto max-w-5xl text-center">
-          <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-orange-500/20 bg-orange-500/[0.07] px-4 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-[#477DB8]/20 bg-[#477DB8]/[0.07] px-4 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
             <span className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-50 motion-reduce:animate-none" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-400" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#35699F] opacity-50 motion-reduce:animate-none" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#35699F]" />
             </span>
 
-            <span className="text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-orange-200 sm:text-[11px] sm:tracking-[0.2em]">
+            <span className="text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-[#35699F] sm:text-[11px] sm:tracking-[0.2em]">
               Know Which Jobs Are Worth Applying For
             </span>
           </div>
 
           <h1
             id="hero-title"
-            className="mx-auto mt-6 max-w-6xl text-balance text-[clamp(2.1rem,8vw,2.65rem)] font-semibold leading-[1.04] sm:mt-8 sm:leading-[0.98] tracking-[-0.055em] text-white sm:text-6xl md:text-7xl lg:text-[5.1rem]"
+            className="mx-auto mt-6 max-w-6xl text-balance text-[clamp(2.1rem,8vw,2.65rem)] font-semibold leading-[1.04] sm:mt-8 sm:leading-[0.98] tracking-[-0.055em] text-[#26364B] sm:text-6xl md:text-7xl lg:text-[5.1rem]"
           >
             Stop applying to hundreds of jobs.
-            <span className="mt-2 block bg-gradient-to-r from-orange-300 via-orange-400 to-orange-500 bg-clip-text text-transparent">
+            <span className="mt-2 block bg-gradient-to-r from-[#35699F] via-[#477DB8] to-[#477DB8] bg-clip-text text-transparent">
               Apply where you&apos;re most likely to get hired.
             </span>
           </h1>
 
-          <p className="mx-auto mt-7 max-w-4xl text-pretty text-base leading-8 text-zinc-400 md:text-lg">
+          <p className="mt-5 text-center text-2xl font-extrabold tracking-tight text-[#35699F] sm:text-3xl md:text-4xl">
+            Get Hired Faster.
+          </p>
+
+          <p className="mx-auto mt-5 max-w-4xl text-pretty text-base leading-8 text-[#617187] md:text-lg">
             Upload your resume and OffernHire instantly tells you which jobs
             match your profile, why recruiters are likely to shortlist or
             reject you, what to improve before applying, and prepares your
@@ -48,7 +52,7 @@ export default function Hero() {
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
               href="#resume-analyzer"
-              className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-7 py-3.5 text-sm font-bold text-black shadow-[0_0_36px_rgba(249,115,22,0.18)] transition duration-200 hover:bg-orange-400 hover:shadow-[0_0_42px_rgba(249,115,22,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090909] sm:w-auto sm:min-w-[220px]"
+              className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-7 py-3.5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(71,125,184,0.18)] transition duration-200 hover:bg-[#35699F] hover:shadow-[0_10px_28px_rgba(71,125,184,0.24)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477DB8] focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:w-auto sm:min-w-[220px]"
             >
               Analyze my resume free
               <ArrowRightIcon />
@@ -56,13 +60,13 @@ export default function Hero() {
 
             <a
               href="#features"
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] px-7 py-3.5 text-sm font-semibold text-zinc-300 transition duration-200 hover:border-white/20 hover:bg-white/[0.065] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090909] sm:w-auto sm:min-w-[190px]"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] px-7 py-3.5 text-sm font-semibold text-[#617187] transition duration-200 hover:border-[#477DB8] hover:bg-white/[0.065] hover:text-[#26364B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477DB8]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:w-auto sm:min-w-[190px]"
             >
               See how it works
             </a>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-zinc-600">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#617187]">
             <InlineTrustItem label="ATS and recruiter analysis" />
             <InlineTrustItem label="No credit card required" />
             <InlineTrustItem label="Private and secure" />
@@ -89,25 +93,25 @@ export default function Hero() {
           />
         </div>
 
-        <div className="mx-auto mt-6 max-w-6xl overflow-hidden rounded-[1.75rem] border border-white/[0.09] bg-[#0d0d0d] p-3 shadow-[0_30px_100px_rgba(0,0,0,0.48)] sm:p-4 md:p-5">
-          <div className="overflow-hidden rounded-[1.4rem] border border-white/[0.08] bg-black/35">
-            <div className="flex flex-col gap-5 border-b border-white/[0.08] px-5 py-5 sm:px-6 md:flex-row md:items-center md:justify-between">
+        <div className="mx-auto mt-6 max-w-6xl overflow-hidden rounded-[1.75rem] border border-[#D7E3F0] bg-[#F5F8FC] p-3 shadow-[0_20px_60px_rgba(38,54,75,0.08)] sm:p-4 md:p-5">
+          <div className="overflow-hidden rounded-[1.4rem] border border-[#D7E3F0] bg-white/35">
+            <div className="flex flex-col gap-5 border-b border-[#D7E3F0] px-5 py-5 sm:px-6 md:flex-row md:items-center md:justify-between">
               <div className="text-left">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-orange-500/20 bg-orange-500/[0.08] text-orange-400">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#477DB8]/20 bg-[#477DB8]/[0.08] text-[#477DB8]">
                     <CopilotIcon />
                   </span>
 
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-orange-300">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#35699F]">
                     OffernHire Opportunity Intelligence
                   </p>
                 </div>
 
-                <h2 className="mt-4 text-2xl font-semibold tracking-[-0.025em] text-white md:text-3xl">
+                <h2 className="mt-4 text-2xl font-semibold tracking-[-0.025em] text-[#26364B] md:text-3xl">
                   Your AI career decision dashboard
                 </h2>
 
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#617187]">
                   Don&apos;t waste time applying to every opening. OffernHire
                   identifies your strongest opportunities, explains why they fit
                   your profile, highlights rejection risks and prepares each
@@ -126,7 +130,7 @@ export default function Hero() {
               </div>
             </div>
 
-            <div className="grid gap-px bg-white/[0.07] md:grid-cols-3">
+            <div className="grid gap-px bg-[#D7E3F0] md:grid-cols-3">
               <PreviewCard
                 eyebrow="Recruiter intelligence"
                 title="See what recruiters see"
@@ -151,14 +155,14 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="mx-auto mt-5 flex max-w-5xl flex-col items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] px-5 py-4 text-center sm:flex-row sm:text-left">
+        <div className="mx-auto mt-5 flex max-w-5xl flex-col items-center justify-between gap-4 rounded-2xl border border-[#D7E3F0] bg-[#F5F8FC] px-5 py-4 text-center sm:flex-row sm:text-left">
           <div>
-            <p className="text-sm font-semibold text-white">
+            <p className="text-sm font-semibold text-[#26364B]">
               Every application should have a reason. Every interview should
               have a strategy.
             </p>
 
-            <p className="mt-1 text-xs leading-5 text-zinc-600">
+            <p className="mt-1 text-xs leading-5 text-[#617187]">
               Upload your resume and get a clear, personalized action plan in
               minutes.
             </p>
@@ -166,7 +170,7 @@ export default function Hero() {
 
           <a
             href="#resume-analyzer"
-            className="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-orange-400 transition hover:text-orange-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-4 focus-visible:ring-offset-[#090909]"
+            className="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#477DB8] transition hover:text-[#35699F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477DB8] focus-visible:ring-offset-4 focus-visible:ring-offset-white"
           >
             Start with a free analysis
             <ArrowRightIcon />
@@ -196,18 +200,18 @@ function OutcomeCard({
   description: string;
 }) {
   return (
-    <article className="group rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 text-left transition duration-200 hover:border-orange-500/20 hover:bg-orange-500/[0.035]">
+    <article className="group rounded-2xl border border-[#D7E3F0] bg-[#F5F8FC] p-5 text-left transition duration-200 hover:border-[#477DB8]/20 hover:bg-[#477DB8]/[0.035]">
       <div className="flex items-center justify-between">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-orange-500/20 bg-orange-500/[0.07] text-[10px] font-bold text-orange-300">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#477DB8]/20 bg-[#477DB8]/[0.07] text-[10px] font-bold text-[#35699F]">
           {number}
         </span>
 
         <span className="h-px w-10 bg-gradient-to-r from-orange-500/40 to-transparent" />
       </div>
 
-      <h2 className="mt-5 text-base font-semibold text-white">{title}</h2>
+      <h2 className="mt-5 text-base font-semibold text-[#26364B]">{title}</h2>
 
-      <p className="mt-2 text-sm leading-6 text-zinc-500">{description}</p>
+      <p className="mt-2 text-sm leading-6 text-[#617187]">{description}</p>
     </article>
   );
 }
@@ -222,15 +226,15 @@ function MetricPill({
   suffix?: string;
 }) {
   return (
-    <div className="min-w-[82px] rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-3 text-left">
-      <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-zinc-700">
+    <div className="min-w-[82px] rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] px-3 py-3 text-left">
+      <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-[#8492A5]">
         {label}
       </p>
 
-      <p className="mt-1.5 text-sm font-semibold text-white">
+      <p className="mt-1.5 text-sm font-semibold text-[#26364B]">
         {value}
         {suffix && (
-          <span className="ml-0.5 text-[10px] font-medium text-zinc-600">
+          <span className="ml-0.5 text-[10px] font-medium text-[#617187]">
             {suffix}
           </span>
         )}
@@ -251,18 +255,18 @@ function PreviewCard({
   icon: React.ReactNode;
 }) {
   return (
-    <article className="bg-[#0b0b0b] p-5 text-left sm:p-6">
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035] text-orange-400">
+    <article className="bg-white p-5 text-left sm:p-6">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] text-[#477DB8]">
         {icon}
       </div>
 
-      <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.17em] text-zinc-700">
+      <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.17em] text-[#8492A5]">
         {eyebrow}
       </p>
 
-      <h3 className="mt-2 text-base font-semibold text-white">{title}</h3>
+      <h3 className="mt-2 text-base font-semibold text-[#26364B]">{title}</h3>
 
-      <p className="mt-2 text-sm leading-6 text-zinc-500">{description}</p>
+      <p className="mt-2 text-sm leading-6 text-[#617187]">{description}</p>
     </article>
   );
 }

@@ -15,8 +15,8 @@ export default function WorkflowSteps({
   activeStep = 4,
 }: Props) {
   return (
-    <div className="mt-8 rounded-3xl border border-zinc-800 bg-zinc-900 p-6 shadow-xl">
-      <p className="text-xs font-bold uppercase tracking-[0.3em] text-orange-400">
+    <div className="mt-8 rounded-3xl border border-[#D7E3F0] bg-[#F5F8FC] p-6 shadow-xl">
+      <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#477DB8]">
         OffernHire Workflow
       </p>
 
@@ -31,19 +31,19 @@ export default function WorkflowSteps({
               key={step}
               className={`rounded-2xl border p-4 text-center ${
                 isActive
-                  ? "border-orange-500 bg-orange-500/10"
+                  ? "border-[#477DB8] bg-[#477DB8]/10"
                   : isDone
                     ? "border-green-500/40 bg-green-500/10"
-                    : "border-zinc-800 bg-black"
+                    : "border-[#D7E3F0] bg-[#F5F8FC]"
               }`}
             >
               <div
                 className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full font-black ${
                   isActive
-                    ? "bg-orange-500 text-black"
+                    ? "bg-[#477DB8] text-white"
                     : isDone
-                      ? "bg-green-500 text-black"
-                      : "bg-zinc-800 text-zinc-400"
+                      ? "bg-green-500 text-white"
+                      : "bg-[#EAF3FF] text-[#617187]"
                 }`}
               >
                 {isDone ? "✓" : stepNumber}
@@ -52,10 +52,10 @@ export default function WorkflowSteps({
               <p
                 className={`mt-3 text-sm font-bold ${
                   isActive
-                    ? "text-orange-300"
+                    ? "text-[#35699F]"
                     : isDone
                       ? "text-green-300"
-                      : "text-zinc-500"
+                      : "text-[#617187]"
                 }`}
               >
                 {step}

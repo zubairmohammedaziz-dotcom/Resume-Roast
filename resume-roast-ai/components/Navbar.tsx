@@ -53,7 +53,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="border-b border-zinc-800 bg-black">
+    <header className="border-b border-[#D7E3F0] bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         {/* Logo */}
         <Link
@@ -72,38 +72,38 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-7 text-sm font-bold text-zinc-400 md:flex">
+        <nav className="hidden items-center gap-7 text-sm font-bold text-[#617187] md:flex">
           <Link
             href="/"
-            className="transition hover:text-orange-400"
+            className="transition hover:text-[#477DB8]"
           >
             Home
           </Link>
 
           <Link
             href="/how-it-works"
-            className="transition hover:text-orange-400"
+            className="transition hover:text-[#477DB8]"
           >
             How It Works
           </Link>
 
           <Link
             href="/resume-analyzer"
-            className="transition hover:text-orange-400"
+            className="transition hover:text-[#477DB8]"
           >
             Resume Analyzer
           </Link>
 
           <Link
             href="/job-matching"
-            className="transition hover:text-orange-400"
+            className="transition hover:text-[#477DB8]"
           >
             Job Matching
           </Link>
 
           <Link
             href="/pricing"
-            className="transition hover:text-orange-400"
+            className="transition hover:text-[#477DB8]"
           >
             Pricing
           </Link>
@@ -112,23 +112,23 @@ export default function Navbar() {
           <div className="group relative">
             <button
               type="button"
-              className="flex items-center gap-1 transition hover:text-orange-400"
+              className="flex items-center gap-1 transition hover:text-[#477DB8]"
             >
               About
               <span className="text-xs">▾</span>
             </button>
 
-            <div className="invisible absolute right-0 top-full z-50 mt-3 w-56 translate-y-2 rounded-2xl border border-zinc-800 bg-zinc-950 p-2 opacity-0 shadow-2xl transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+            <div className="invisible absolute right-0 top-full z-50 mt-3 w-56 translate-y-2 rounded-2xl border border-[#D7E3F0] bg-white p-2 opacity-0 shadow-2xl transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
               <Link
                 href="/our-story"
-                className="block rounded-xl px-4 py-3 text-sm font-bold text-zinc-300 transition hover:bg-zinc-900 hover:text-orange-400"
+                className="block rounded-xl px-4 py-3 text-sm font-bold text-[#617187] transition hover:bg-[#F5F8FC] hover:text-[#477DB8]"
               >
                 Our Story
               </Link>
 
               <Link
                 href="/why-offernhire"
-                className="block rounded-xl px-4 py-3 text-sm font-bold text-zinc-300 transition hover:bg-zinc-900 hover:text-orange-400"
+                className="block rounded-xl px-4 py-3 text-sm font-bold text-[#617187] transition hover:bg-[#F5F8FC] hover:text-[#477DB8]"
               >
                 Why OffernHire
               </Link>
@@ -139,12 +139,12 @@ export default function Navbar() {
         {/* Account Actions + Mobile Menu Button */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {status === "loading" ? (
-            <div className="h-9 w-20 animate-pulse rounded-xl bg-zinc-800 sm:h-10 sm:w-24" />
+            <div className="h-9 w-20 animate-pulse rounded-xl bg-[#EAF3FF] sm:h-10 sm:w-24" />
           ) : session ? (
             <>
               <Link
                 href="/dashboard"
-                className="hidden rounded-xl border border-zinc-700 px-3 py-2 text-xs font-bold text-white transition hover:border-orange-500 hover:text-orange-400 sm:block sm:px-4 sm:text-sm"
+                className="hidden rounded-xl border border-[#D7E3F0] px-3 py-2 text-xs font-bold text-[#26364B] transition hover:border-[#477DB8] hover:text-[#477DB8] sm:block sm:px-4 sm:text-sm"
               >
                 Dashboard
               </Link>
@@ -152,7 +152,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => signOut({ callbackUrl: "/" })}
-                className="hidden rounded-xl bg-zinc-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-zinc-800 sm:block"
+                className="hidden rounded-xl bg-[#F5F8FC] px-4 py-2 text-sm font-bold text-[#26364B] transition hover:bg-[#EAF3FF] sm:block"
               >
                 Sign Out
               </button>
@@ -162,14 +162,14 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                className="rounded-xl border border-zinc-700 px-3 py-2 text-xs font-bold text-white transition hover:border-orange-500 hover:text-orange-400 sm:px-4 sm:text-sm"
+                className="rounded-xl border border-[#D7E3F0] px-3 py-2 text-xs font-bold text-[#26364B] transition hover:border-[#477DB8] hover:text-[#477DB8] sm:px-4 sm:text-sm"
               >
                 Sign In
               </button>
 
               <Link
                 href="/resume-analyzer"
-                className="hidden rounded-xl bg-orange-500 px-3 py-2 text-xs font-black text-black transition hover:bg-orange-400 sm:block sm:px-5 sm:text-sm"
+                className="hidden rounded-xl bg-[#477DB8] px-3 py-2 text-xs font-black text-white transition hover:bg-[#35699F] sm:block sm:px-5 sm:text-sm"
               >
                 Get Started
               </Link>
@@ -183,7 +183,7 @@ export default function Navbar() {
             aria-controls="mobile-navigation"
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-700 text-white transition hover:border-orange-500 hover:text-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D7E3F0] text-[#26364B] transition hover:border-[#477DB8] hover:text-[#477DB8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477DB8] md:hidden"
           >
             {mobileMenuOpen ? (
               <span className="text-xl leading-none">×</span>
@@ -196,12 +196,12 @@ export default function Navbar() {
 
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
-        <div id="mobile-navigation" className="border-t border-zinc-800 bg-black px-4 py-4 md:hidden">
+        <div id="mobile-navigation" className="border-t border-[#D7E3F0] bg-white px-4 py-4 md:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
             <Link
               href="/"
               onClick={closeMobileMenu}
-              className="rounded-xl px-4 py-3 text-sm font-bold text-zinc-300 transition hover:bg-zinc-900 hover:text-orange-400"
+              className="rounded-xl px-4 py-3 text-sm font-bold text-[#617187] transition hover:bg-[#F5F8FC] hover:text-[#477DB8]"
             >
               Home
             </Link>
@@ -209,7 +209,7 @@ export default function Navbar() {
             <Link
               href="/how-it-works"
               onClick={closeMobileMenu}
-              className="rounded-xl px-4 py-3 text-sm font-bold text-zinc-300 transition hover:bg-zinc-900 hover:text-orange-400"
+              className="rounded-xl px-4 py-3 text-sm font-bold text-[#617187] transition hover:bg-[#F5F8FC] hover:text-[#477DB8]"
             >
               How It Works
             </Link>
@@ -217,7 +217,7 @@ export default function Navbar() {
             <Link
               href="/resume-analyzer"
               onClick={closeMobileMenu}
-              className="rounded-xl px-4 py-3 text-sm font-bold text-zinc-300 transition hover:bg-zinc-900 hover:text-orange-400"
+              className="rounded-xl px-4 py-3 text-sm font-bold text-[#617187] transition hover:bg-[#F5F8FC] hover:text-[#477DB8]"
             >
               Resume Analyzer
             </Link>
@@ -225,7 +225,7 @@ export default function Navbar() {
             <Link
               href="/job-matching"
               onClick={closeMobileMenu}
-              className="rounded-xl px-4 py-3 text-sm font-bold text-zinc-300 transition hover:bg-zinc-900 hover:text-orange-400"
+              className="rounded-xl px-4 py-3 text-sm font-bold text-[#617187] transition hover:bg-[#F5F8FC] hover:text-[#477DB8]"
             >
               Job Matching
             </Link>
@@ -233,7 +233,7 @@ export default function Navbar() {
             <Link
               href="/pricing"
               onClick={closeMobileMenu}
-              className="rounded-xl px-4 py-3 text-sm font-bold text-zinc-300 transition hover:bg-zinc-900 hover:text-orange-400"
+              className="rounded-xl px-4 py-3 text-sm font-bold text-[#617187] transition hover:bg-[#F5F8FC] hover:text-[#477DB8]"
             >
               Pricing
             </Link>
@@ -242,7 +242,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setMobileAboutOpen(!mobileAboutOpen)}
-              className="flex items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-bold text-zinc-300 transition hover:bg-zinc-900 hover:text-orange-400"
+              className="flex items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-bold text-[#617187] transition hover:bg-[#F5F8FC] hover:text-[#477DB8]"
             >
               <span>About</span>
               <span className="text-xs">
@@ -251,11 +251,11 @@ export default function Navbar() {
             </button>
 
             {mobileAboutOpen && (
-              <div className="ml-3 flex flex-col gap-1 border-l border-zinc-800 pl-3">
+              <div className="ml-3 flex flex-col gap-1 border-l border-[#D7E3F0] pl-3">
                 <Link
                   href="/our-story"
                   onClick={closeMobileMenu}
-                  className="rounded-xl px-4 py-3 text-sm font-bold text-zinc-400 transition hover:bg-zinc-900 hover:text-orange-400"
+                  className="rounded-xl px-4 py-3 text-sm font-bold text-[#617187] transition hover:bg-[#F5F8FC] hover:text-[#477DB8]"
                 >
                   Our Story
                 </Link>
@@ -263,7 +263,7 @@ export default function Navbar() {
                 <Link
                   href="/why-offernhire"
                   onClick={closeMobileMenu}
-                  className="rounded-xl px-4 py-3 text-sm font-bold text-zinc-400 transition hover:bg-zinc-900 hover:text-orange-400"
+                  className="rounded-xl px-4 py-3 text-sm font-bold text-[#617187] transition hover:bg-[#F5F8FC] hover:text-[#477DB8]"
                 >
                   Why OffernHire
                 </Link>
@@ -272,12 +272,12 @@ export default function Navbar() {
 
             {session && (
               <>
-                <div className="my-2 border-t border-zinc-800" />
+                <div className="my-2 border-t border-[#D7E3F0]" />
 
                 <Link
                   href="/dashboard"
                   onClick={closeMobileMenu}
-                  className="rounded-xl border border-zinc-700 px-4 py-3 text-center text-sm font-bold text-white transition hover:border-orange-500 hover:text-orange-400"
+                  className="rounded-xl border border-[#D7E3F0] px-4 py-3 text-center text-sm font-bold text-[#26364B] transition hover:border-[#477DB8] hover:text-[#477DB8]"
                 >
                   Dashboard
                 </Link>
@@ -288,7 +288,7 @@ export default function Navbar() {
                     closeMobileMenu();
                     signOut({ callbackUrl: "/" });
                   }}
-                  className="rounded-xl bg-zinc-900 px-4 py-3 text-sm font-bold text-white transition hover:bg-zinc-800"
+                  className="rounded-xl bg-[#F5F8FC] px-4 py-3 text-sm font-bold text-[#26364B] transition hover:bg-[#EAF3FF]"
                 >
                   Sign Out
                 </button>
@@ -299,7 +299,7 @@ export default function Navbar() {
               <Link
                 href="/resume-analyzer"
                 onClick={closeMobileMenu}
-                className="mt-2 rounded-xl bg-orange-500 px-4 py-3 text-center text-sm font-black text-black transition hover:bg-orange-400"
+                className="mt-2 rounded-xl bg-[#477DB8] px-4 py-3 text-center text-sm font-black text-white transition hover:bg-[#35699F]"
               >
                 Get Started
               </Link>

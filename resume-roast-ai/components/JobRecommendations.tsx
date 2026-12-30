@@ -19,13 +19,13 @@ export default function JobRecommendations({
       {jobs.map((job, index) => (
         <div
           key={index}
-          className="rounded-2xl border border-zinc-700 bg-zinc-900 p-6"
+          className="rounded-2xl border border-[#D7E3F0] bg-[#F5F8FC] p-6"
         >
           <div className="flex justify-between gap-4">
             <div>
-              <h3 className="text-xl font-black text-white">{job.role}</h3>
-              <p className="text-zinc-400">{job.company}</p>
-              <p className="text-sm text-zinc-500">{job.location}</p>
+              <h3 className="text-xl font-black text-[#26364B]">{job.role}</h3>
+              <p className="text-[#617187]">{job.company}</p>
+              <p className="text-sm text-[#617187]">{job.location}</p>
             </div>
 
             <p className="text-2xl font-black text-green-400">
@@ -33,11 +33,11 @@ export default function JobRecommendations({
             </p>
           </div>
 
-          <p className="mt-3 font-bold text-orange-400">{job.salary}</p>
+          <p className="mt-3 font-bold text-[#477DB8]">{job.salary}</p>
 
           <div className="mt-5">
-            <h4 className="font-bold text-white">Why it matches</h4>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-zinc-300">
+            <h4 className="font-bold text-[#26364B]">Why it matches</h4>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-[#26364B]">
               {job.whyMatched.map((item, i) => (
                 <li key={i}>{item}</li>
               ))}
@@ -46,7 +46,7 @@ export default function JobRecommendations({
 
           <div className="mt-5">
             <h4 className="font-bold text-red-400">Missing Skills</h4>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-zinc-300">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-[#26364B]">
               {job.missingSkills.map((item, i) => (
                 <li key={i}>{item}</li>
               ))}
@@ -56,7 +56,7 @@ export default function JobRecommendations({
           <a
             href={job.url}
             target="_blank"
-            className="mt-5 inline-block rounded-xl bg-orange-500 px-5 py-2 font-bold text-black hover:bg-orange-400"
+            className="mt-5 inline-block rounded-xl bg-[#477DB8] px-5 py-2 font-bold text-white hover:bg-[#35699F]"
           >
             View Job
           </a>

@@ -68,25 +68,25 @@ export default function UploadResumeCard({
   }
 
   return (
-    <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#101010] shadow-[0_24px_70px_rgba(0,0,0,0.25)]">
-      <div className="border-b border-white/10 px-6 py-6 md:px-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-orange-400">
+    <section className="overflow-hidden rounded-[1.75rem] border border-[#D7E3F0] bg-white shadow-[0_24px_70px_rgba(0,0,0,0.25)]">
+      <div className="border-b border-[#D7E3F0] px-6 py-6 md:px-8">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#477DB8]">
           Start your analysis
         </p>
 
         <div className="mt-3 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-white">
+            <h2 className="text-2xl font-semibold tracking-tight text-[#26364B]">
               Upload your resume
             </h2>
 
-            <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-500">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-[#617187]">
               Receive an ATS score, recruiter feedback, job matches and a
               targeted resume from one upload.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-zinc-600">
+          <div className="flex items-center gap-2 text-xs text-[#617187]">
             <ShieldIcon />
             Your document is processed securely
           </div>
@@ -115,34 +115,34 @@ export default function UploadResumeCard({
             }}
             className={`relative flex min-h-[300px] flex-col items-center justify-center rounded-[1.5rem] border border-dashed px-6 text-center transition ${
               dragging
-                ? "border-orange-500 bg-orange-500/[0.06]"
-                : "border-zinc-700 bg-black/25 hover:border-zinc-500 hover:bg-black/40"
+                ? "border-[#477DB8] bg-[#EAF3FF]"
+                : "border-[#D7E3F0] bg-[#F5F8FC] hover:border-[#477DB8] hover:bg-[#EAF3FF]"
             }`}
           >
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-[#151515] text-orange-400 shadow-inner">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#D7E3F0] bg-[#F5F8FC] text-[#477DB8] shadow-inner">
               <UploadCloud
                 className="h-6 w-6"
                 strokeWidth={1.7}
               />
             </div>
 
-            <h3 className="mt-6 text-lg font-semibold text-white">
+            <h3 className="mt-6 text-lg font-semibold text-[#26364B]">
               Drop your resume here
             </h3>
 
-            <p className="mt-2 text-sm text-zinc-500">
+            <p className="mt-2 text-sm text-[#617187]">
               or browse files from your device
             </p>
 
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="mt-6 inline-flex items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:ring-offset-[#101010]"
+              className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#477DB8] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#35699F] focus:outline-none focus:ring-2 focus:ring-[#477DB8] focus:ring-offset-2 focus:ring-offset-white"
             >
               Choose file
             </button>
 
-            <p className="mt-5 text-xs text-zinc-700">
+            <p className="mt-5 text-xs text-[#8492A5]">
               PDF, DOC or DOCX · Maximum 5 MB
             </p>
 
@@ -168,11 +168,11 @@ export default function UploadResumeCard({
                 </div>
 
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-white">
+                  <p className="truncate text-sm font-semibold text-[#26364B]">
                     {selectedFile.name}
                   </p>
 
-                  <p className="mt-1 text-xs text-zinc-600">
+                  <p className="mt-1 text-xs text-[#617187]">
                     {formatFileSize(selectedFile.size)} · Ready to analyze
                   </p>
                 </div>
@@ -182,7 +182,7 @@ export default function UploadResumeCard({
                 type="button"
                 onClick={removeFile}
                 disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm font-medium text-zinc-400 transition hover:border-zinc-600 hover:text-white disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D7E3F0] px-4 py-2 text-sm font-medium text-[#617187] transition hover:border-[#477DB8] hover:text-[#26364B] disabled:opacity-50"
               >
                 <X className="h-4 w-4" />
                 Remove
@@ -199,7 +199,7 @@ export default function UploadResumeCard({
               type="button"
               onClick={onAnalyze}
               disabled={loading || !onAnalyze}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 text-sm font-semibold text-black transition hover:bg-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:ring-offset-[#101010] disabled:cursor-not-allowed disabled:opacity-40"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#35699F] focus:outline-none focus:ring-2 focus:ring-[#477DB8] focus:ring-offset-2 focus:ring-offset-white disabled:cursor-not-allowed disabled:opacity-40"
             >
               {loading ? (
                 <>
@@ -217,7 +217,7 @@ export default function UploadResumeCard({
         )}
 
         {message && (
-          <div className="mt-4 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-zinc-400">
+          <div className="mt-4 rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] px-4 py-3 text-sm text-[#617187]">
             {message}
           </div>
         )}
@@ -251,12 +251,12 @@ function ProcessItem({
   label: string;
 }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-black/25 p-3">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-orange-400">
+    <div className="rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] p-3">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#477DB8]">
         {number}
       </p>
 
-      <p className="mt-1 text-xs font-medium text-zinc-400">
+      <p className="mt-1 text-xs font-medium text-[#617187]">
         {label}
       </p>
     </div>
@@ -271,13 +271,13 @@ function BenefitItem({
   description: string;
 }) {
   return (
-    <div className="flex gap-3 rounded-xl border border-white/10 bg-black/20 p-4">
+    <div className="flex gap-3 rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] p-4">
       <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
 
       <div>
-        <p className="text-xs font-medium text-zinc-300">{title}</p>
+        <p className="text-xs font-medium text-[#26364B]">{title}</p>
 
-        <p className="mt-1 text-[11px] leading-5 text-zinc-600">
+        <p className="mt-1 text-[11px] leading-5 text-[#617187]">
           {description}
         </p>
       </div>

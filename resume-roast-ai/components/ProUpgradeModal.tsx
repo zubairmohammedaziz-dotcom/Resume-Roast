@@ -24,7 +24,7 @@ export default function ProUpgradeModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#26364B]/60 p-4 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
@@ -36,59 +36,59 @@ export default function ProUpgradeModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="pro-upgrade-title"
-        className="relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-orange-500/30 bg-[#101010] p-5 shadow-2xl shadow-orange-950/30 sm:p-8"
+        className="relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-[#477DB8]/30 bg-white p-5 shadow-2xl shadow-orange-950/30 sm:p-8"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-orange-500/15 blur-3xl"
+          className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[#477DB8]/15 blur-3xl"
         />
 
         <button
           type="button"
           onClick={onClose}
           aria-label="Close upgrade offer"
-          className="absolute right-4 top-4 z-10 rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+          className="absolute right-4 top-4 z-10 rounded-full p-2 text-[#617187] transition hover:bg-white/10 hover:text-[#26364B]"
         >
           <X className="h-5 w-5" />
         </button>
 
         <div className="relative">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-500/25 bg-orange-500/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-orange-300">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#477DB8]/25 bg-[#477DB8]/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#35699F]">
             <Sparkles className="h-4 w-4" />
             Your next career advantage
           </div>
 
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-500/15 text-orange-400">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#477DB8]/15 text-[#477DB8]">
             <Crown className="h-7 w-7" />
           </div>
 
           <h2
             id="pro-upgrade-title"
-            className="text-3xl font-black tracking-tight text-white sm:text-4xl"
+            className="text-3xl font-black tracking-tight text-[#26364B] sm:text-4xl"
           >
             Unlock your full career potential.
           </h2>
 
-          <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
+          <p className="mt-3 text-sm leading-6 text-[#617187] sm:text-base">
             Your free resume analysis is complete. Upgrade to Pro for
             unlimited resume analyses and the tools to make every
             application stronger.
           </p>
 
-          <div className="mt-6 rounded-2xl border border-orange-500/25 bg-orange-500/[0.07] p-5">
+          <div className="mt-6 rounded-2xl border border-[#477DB8]/25 bg-[#477DB8]/[0.07] p-5">
             <div className="flex flex-wrap items-end gap-3">
-              <span className="text-lg font-semibold text-zinc-500 line-through">
+              <span className="text-lg font-semibold text-[#617187] line-through">
                 ₹1,299
               </span>
-              <span className="text-4xl font-black text-white">
+              <span className="text-4xl font-black text-[#26364B]">
                 ₹199
               </span>
-              <span className="pb-1 text-sm text-zinc-400">
+              <span className="pb-1 text-sm text-[#617187]">
                 / month
               </span>
             </div>
 
-            <ul className="mt-5 space-y-2.5 text-sm text-zinc-200">
+            <ul className="mt-5 space-y-2.5 text-sm text-[#26364B]">
               {[
                 "Unlimited resume analyses",
                 "Unlimited job matches",
@@ -97,7 +97,7 @@ export default function ProUpgradeModal({
                 "Resume and application history",
               ].map((feature) => (
                 <li key={feature} className="flex items-start gap-2">
-                  <span className="mt-0.5 text-orange-400">✓</span>
+                  <span className="mt-0.5 text-[#477DB8]">✓</span>
                   {feature}
                 </li>
               ))}
@@ -107,12 +107,12 @@ export default function ProUpgradeModal({
           <button
             type="button"
             onClick={openCheckout}
-            className="mt-6 w-full rounded-xl bg-orange-500 px-5 py-4 text-sm font-extrabold text-black transition hover:bg-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:ring-offset-2 focus:ring-offset-[#101010]"
+            className="mt-6 w-full rounded-xl bg-[#477DB8] px-5 py-4 text-sm font-extrabold text-white transition hover:bg-[#35699F] focus:outline-none focus:ring-2 focus:ring-[#477DB8] focus:ring-offset-2 focus:ring-offset-white"
           >
             Upgrade to Pro — ₹199/month
           </button>
 
-          <p className="mt-3 text-center text-xs text-zinc-500">
+          <p className="mt-3 text-center text-xs text-[#617187]">
             Secure checkout powered by Razorpay.
           </p>
         </div>

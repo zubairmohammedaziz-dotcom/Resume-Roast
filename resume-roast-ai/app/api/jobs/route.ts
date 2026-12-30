@@ -8,7 +8,7 @@ export const maxDuration = 60;
 
 type UnknownRecord = Record<string, unknown>;
 type CandidateLevel = "fresher" | "junior" | "mid" | "senior" | "leadership";
-type WorkMode = "onsite" | "hybrid" | "remote";
+type WorkMode = "onsite" | "hybrid" | "remote" | "unknown";
 type EmploymentType = "full_time" | "part_time" | "contract" | "internship";
 
 type SearchProfile = {
@@ -27,7 +27,7 @@ type SearchProfile = {
 type SearchPlan = {
   query: string;
   location: string;
-  workMode: WorkMode | "any";
+  workMode: Exclude<WorkMode, "unknown"> | "any";
   employmentType: EmploymentType | "any";
 };
 
@@ -51,7 +51,11 @@ type NormalizedJob = {
 
 type RankedJob = NormalizedJob & {
   match: number;
+  profileMatch: number;
+  interviewPotential: number;
+  applicationReadiness: number;
   whyMatched: string[];
+  matchedSkills: string[];
   missingSkills: string[];
 };
 
@@ -194,7 +198,7 @@ export async function POST(req: NextRequest) {
     }
 
     const ranked = liveJobs
-      .map((job) => rankJob(job, profile))
+      .map((job) => rankJob(job, profile, report))
       .filter((job) => job.match >= MIN_MATCH_SCORE)
       .sort(compareRankedJobs);
 
@@ -218,7 +222,11 @@ export async function POST(req: NextRequest) {
         location: job.location,
         salary: job.salary,
         match: job.match,
+        profileMatch: job.profileMatch,
+        interviewPotential: job.interviewPotential,
+        applicationReadiness: job.applicationReadiness,
         whyMatched: job.whyMatched,
+        matchedSkills: job.matchedSkills,
         missingSkills: job.missingSkills,
         description: job.description,
         url: job.url,
@@ -311,7 +319,7 @@ function buildSearchPlans(
   );
 
   const locations = uniqueStrings(
-    [extractLocation(report), ...profile.preferredLocations],
+    [...profile.preferredLocations, extractLocation(report)],
     2,
   )
     .map(normalizeIndiaLocation)
@@ -673,7 +681,11 @@ function matchesSearchPlan(job: NormalizedJob, plan: SearchPlan): boolean {
   return true;
 }
 
-function rankJob(job: NormalizedJob, profile: SearchProfile): RankedJob {
+function rankJob(
+  job: NormalizedJob,
+  profile: SearchProfile,
+  report: UnknownRecord,
+): RankedJob {
   const roleText = normalizeForMatch(job.role);
   const descriptionText = normalizeForMatch(job.description);
   const combined = `${roleText} ${descriptionText}`;
@@ -688,10 +700,13 @@ function rankJob(job: NormalizedJob, profile: SearchProfile): RankedJob {
   );
 
   const roleScores = targetRoles
-    .map((role) => ({
-      role,
-      score: tokenSimilarity(roleText, normalizeForMatch(role)),
-    }))
+    .map((role, index) => {
+      const similarity = tokenSimilarity(roleText, normalizeForMatch(role));
+      // Keep the resume-derived primary target ahead of broader alternatives
+      // when two roles have similar title similarity.
+      const roleWeight = index === 0 ? 1 : index <= profile.searchQueries.length ? 0.94 : 0.88;
+      return { role, score: similarity * roleWeight };
+    })
     .sort((a, b) => b.score - a.score);
 
   const bestRole = roleScores[0] || { role: profile.primaryRole, score: 0 };
@@ -728,11 +743,13 @@ function rankJob(job: NormalizedJob, profile: SearchProfile): RankedJob {
     profile.candidateLevel,
     profile.excludedSeniorities,
   );
-  score += calculateExperienceFit(
+  const experienceFit = calculateEvidenceExperienceFit(
     job.role,
     job.description,
     profile.candidateLevel,
+    report,
   );
+  score += experienceFit;
 
   if (bestRole.score < 0.34) score -= 15;
   if (skillMatches.length === 0) score -= 8;
@@ -747,11 +764,79 @@ function rankJob(job: NormalizedJob, profile: SearchProfile): RankedJob {
     skillMatches,
     industryMatches,
   );
-  const missingSkills = profile.supportedSkills
-    .filter((skill) => !containsFlexiblePhrase(combined, skill))
-    .slice(0, 4);
+  const missingSkills = profile.supportedSkills.filter(
+    (skill) => !containsFlexiblePhrase(combined, skill),
+  );
 
-  return { ...job, match, whyMatched, missingSkills };
+  const skillCoverage = profile.supportedSkills.length
+    ? skillMatches.length / profile.supportedSkills.length
+    : 0;
+
+  const industryCoverage = profile.supportedIndustries.length
+    ? industryMatches.length / profile.supportedIndustries.length
+    : 0;
+
+  const profileMatch = Math.round(
+    Math.max(0, Math.min(100,
+      bestRole.score * 50 +
+      skillCoverage * 30 +
+      industryCoverage * 20
+    ))
+  );
+
+  const experienceIndicator = Math.max(
+    0,
+    Math.min(100, ((experienceFit + 14) / 29) * 100)
+  );
+
+  const interviewPotential = Math.round(
+    experienceIndicator * 0.7 + profileMatch * 0.3
+  );
+
+  const candidateProfile = isRecord(report["candidateProfile"])
+    ? report["candidateProfile"]
+    : {};
+
+  const rawExperience = Array.isArray(report["experience"])
+    ? report["experience"]
+    : Array.isArray(candidateProfile["experience"])
+      ? candidateProfile["experience"]
+      : [];
+
+  const experienceRecords = rawExperience.filter(isRecord);
+
+  const hasDetailedExperience = experienceRecords.some((item) =>
+    ["responsibilities", "achievements", "originalBullets", "bullets"].some(
+      (key) => {
+        const value = item[key];
+        return Array.isArray(value)
+          ? value.some((entry) => typeof entry === "string" && entry.trim().length > 0)
+          : typeof value === "string" && value.trim().length > 0;
+      },
+    ),
+  );
+
+  const evidenceCompleteness =
+    (experienceRecords.length > 0 ? 40 : 0) +
+    (hasDetailedExperience ? 35 : 0) +
+    (profile.supportedSkills.length > 0 ? 25 : 0);
+
+  const applicationReadiness = Math.round(
+    profileMatch * 0.45 +
+    skillCoverage * 100 * 0.35 +
+    evidenceCompleteness * 0.20
+  );
+
+  return {
+    ...job,
+    match,
+    profileMatch,
+    interviewPotential,
+    applicationReadiness,
+    whyMatched,
+    matchedSkills: skillMatches,
+    missingSkills,
+  };
 }
 
 function buildReasons(
@@ -931,6 +1016,139 @@ function dedupeSearchPlans(plans: SearchPlan[]): SearchPlan[] {
   });
 }
 
+
+function calculateEvidenceExperienceFit(
+  role: string,
+  description: string,
+  level: CandidateLevel,
+  report: UnknownRecord,
+): number {
+  const candidateProfile = isRecord(report["candidateProfile"])
+    ? report["candidateProfile"]
+    : {};
+
+  const experienceValue =
+    report["totalExperience"] ?? candidateProfile["totalExperience"];
+
+  let candidateYears: number | null = null;
+
+  if (typeof experienceValue === "number" && Number.isFinite(experienceValue)) {
+    candidateYears = experienceValue;
+  } else if (typeof experienceValue === "string") {
+    const text = experienceValue.toLowerCase();
+    const years = text.match(/(\d+(?:\.\d+)?)\s*(?:\+|plus)?\s*(?:years?|yrs?)/);
+    const months = text.match(/(\d+(?:\.\d+)?)\s*(?:months?|mos?)/);
+
+    if (years) candidateYears = Number(years[1]);
+    else if (months) candidateYears = Number(months[1]) / 12;
+  }
+
+  const rawHistory = Array.isArray(report["experience"])
+    ? report["experience"]
+    : Array.isArray(candidateProfile["experience"])
+      ? candidateProfile["experience"]
+      : [];
+
+  const history = rawHistory.filter(isRecord);
+
+  const historyTitles = history
+    .map((item) => item["jobTitle"])
+    .filter((value): value is string => typeof value === "string");
+
+  const historyText = history
+    .flatMap((item) =>
+      [
+        item["jobTitle"],
+        item["responsibilities"],
+        item["achievements"],
+        item["tools"],
+        item["domains"],
+        item["industries"],
+        item["keywords"],
+        item["bullets"],
+        item["originalBullets"],
+      ].flatMap((value) =>
+        Array.isArray(value)
+          ? value.filter((entry): entry is string => typeof entry === "string")
+          : typeof value === "string"
+            ? [value]
+            : [],
+      ),
+    )
+    .join(" ");
+
+  const normalizedRole = normalizeForMatch(role);
+  const bestHistoryTitleMatch = Math.max(
+    0,
+    ...historyTitles.map((title) =>
+      tokenSimilarity(normalizedRole, normalizeForMatch(title)),
+    ),
+  );
+
+  const relevantHistoryBonus =
+    bestHistoryTitleMatch >= 0.7 ? 5 :
+    bestHistoryTitleMatch >= 0.45 ? 3 : 0;
+
+  const normalizedDescription = normalizeForMatch(description);
+  const evidenceOverlap = tokenSimilarity(
+    normalizedDescription,
+    normalizeForMatch(historyText),
+  );
+
+  const evidenceBonus = evidenceOverlap >= 0.35 ? 2 : 0;
+
+  const vacancyText = `${role} ${description}`.toLowerCase();
+
+  // Only treat a number as an experience requirement when it is explicitly
+  // connected to "experience". This avoids interpreting unrelated numbers
+  // (targets, dates, notice periods, etc.) as years of experience.
+  const range = vacancyText.match(
+    /(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\s*(?:of\s+)?experience/,
+  );
+  const explicitMinimum = vacancyText.match(
+    /(?:minimum|min\.?|at least|required(?:ly)?)\s*(?:of\s*)?(\d+(?:\.\d+)?)\s*(?:\+|plus)?\s*(?:years?|yrs?)\s*(?:of\s+)?experience/,
+  );
+  const explicitPlus = vacancyText.match(
+    /(\d+(?:\.\d+)?)\s*(?:\+|plus)\s*(?:years?|yrs?)\s*(?:of\s+)?experience/,
+  );
+  const experienceFirst = vacancyText.match(
+    /experience\s*(?:of|:|-)?\s*(\d+(?:\.\d+)?)\s*(?:\+|plus)?\s*(?:years?|yrs?)/,
+  );
+
+  let requiredMin: number | null = null;
+  let requiredMax: number | null = null;
+
+  if (range) {
+    requiredMin = Number(range[1]);
+    requiredMax = Number(range[2]);
+  } else if (explicitMinimum || explicitPlus || experienceFirst) {
+    requiredMin = Number((explicitMinimum || explicitPlus || experienceFirst)![1]);
+  }
+
+  let experienceScore = calculateExperienceFit(role, description, level);
+
+  if (
+    candidateYears !== null &&
+    Number.isFinite(candidateYears) &&
+    requiredMin !== null &&
+    Number.isFinite(requiredMin)
+  ) {
+    if (candidateYears < requiredMin) {
+      const gap = requiredMin - candidateYears;
+      experienceScore = gap >= 3 ? -14 : gap >= 1.5 ? -9 : -4;
+    } else if (requiredMax !== null && candidateYears > requiredMax) {
+      experienceScore = 4;
+    } else {
+      experienceScore = 8;
+    }
+  }
+
+  return Math.max(
+    -14,
+    Math.min(15, experienceScore + relevantHistoryBonus + evidenceBonus),
+  );
+}
+
 function calculateExperienceFit(
   role: string,
   description: string,
@@ -1066,7 +1284,9 @@ function calculateLocationFit(location: string, preferred: string[]): number {
   const normalized = normalizeForMatch(location);
 
   if (containsAny(normalized, ["remote", "work from home", "wfh"])) {
-    return 8;
+    return preferred.some((value) =>
+      containsAny(normalizeForMatch(value), ["remote", "work from home", "wfh"])
+    ) ? 8 : 0;
   }
 
   const preferredLocations = preferred
@@ -1176,6 +1396,11 @@ function normalizeProviderLocation(value: string): string {
 
 function detectWorkMode(value: string): WorkMode {
   const normalized = normalizeForMatch(value);
+
+  if (containsAny(normalized, ["hybrid", "flexible workplace"])) {
+    return "hybrid";
+  }
+
   if (
     containsAny(normalized, [
       "remote",
@@ -1185,11 +1410,23 @@ function detectWorkMode(value: string): WorkMode {
       "wfh",
       "anywhere in india",
     ])
-  )
+  ) {
     return "remote";
-  if (containsAny(normalized, ["hybrid", "flexible workplace"]))
-    return "hybrid";
-  return "onsite";
+  }
+
+  if (
+    containsAny(normalized, [
+      "on site",
+      "onsite",
+      "office based",
+      "work from office",
+      "in office",
+    ])
+  ) {
+    return "onsite";
+  }
+
+  return "unknown";
 }
 
 function normalizeContractTime(value: string): string {
@@ -1211,7 +1448,7 @@ function formatJobArrangement(job: NormalizedJob): string {
     uniqueStrings(
       [
         job.employmentType !== "Not specified" ? job.employmentType : "",
-        titleCase(job.workMode),
+        job.workMode === "unknown" ? "Work arrangement not specified" : titleCase(job.workMode),
       ],
       3,
     ).join(" • ") || "Not specified"

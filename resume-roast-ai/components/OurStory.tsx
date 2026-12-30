@@ -83,42 +83,42 @@ export default function OurStory() {
     <section
       id="our-story"
       aria-labelledby="our-story-heading"
-      className="relative mt-24 overflow-hidden rounded-[2rem] border border-white/10 bg-zinc-950 px-5 py-16 shadow-2xl shadow-black/40 sm:px-6 md:px-12 md:py-20"
+      className="relative mt-24 overflow-hidden rounded-[2rem] border border-[#D7E3F0] bg-white px-5 py-16 shadow-2xl shadow-black/40 sm:px-6 md:px-12 md:py-20"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute left-1/2 top-0 h-96 w-96 -translate-x-1/2 rounded-full bg-orange-500/[0.09] blur-3xl" />
+        <div className="absolute left-1/2 top-0 h-96 w-96 -translate-x-1/2 rounded-full bg-[#477DB8]/[0.09] blur-3xl" />
         <div className="absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-amber-500/[0.04] blur-3xl" />
-        <div className="absolute -right-20 bottom-16 h-80 w-80 rounded-full bg-orange-500/[0.05] blur-3xl" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-orange-500/50 to-transparent" />
+        <div className="absolute -right-20 bottom-16 h-80 w-80 rounded-full bg-[#477DB8]/[0.05] blur-3xl" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#477DB8]/50 to-transparent" />
       </div>
 
       <div className="relative mx-auto max-w-6xl">
         <header className="mx-auto max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/[0.08] px-4 py-2 text-xs font-black uppercase tracking-[0.22em] text-orange-300">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#477DB8]/20 bg-[#477DB8]/[0.08] px-4 py-2 text-xs font-black uppercase tracking-[0.22em] text-[#35699F]">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             Our Story
           </div>
 
           <h2
             id="our-story-heading"
-            className="mt-6 text-4xl font-black tracking-tight text-white md:text-6xl"
+            className="mt-6 text-4xl font-black tracking-tight text-[#26364B] md:text-6xl"
           >
             Helping professionals make smarter career decisions.
           </h2>
 
-          <p className="mx-auto mt-6 max-w-3xl text-base leading-8 text-zinc-400 md:text-lg">
+          <p className="mx-auto mt-6 max-w-3xl text-base leading-8 text-[#617187] md:text-lg">
             Finding the right job should not depend on luck, guesswork, or
             sending hundreds of applications into silence. OffernHire was
             created to give job seekers the clarity, preparation, and
             confidence they deserve.
           </p>
 
-          <p className="mt-5 text-lg font-black text-white md:text-xl">
+          <p className="mt-5 text-lg font-black text-[#26364B] md:text-xl">
             We do not help people apply to more jobs.
-            <span className="text-orange-400">
+            <span className="text-[#477DB8]">
               {" "}
               We help them apply to the right jobs.
             </span>
@@ -126,32 +126,32 @@ export default function OurStory() {
         </header>
 
         <div className="mt-16 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <article className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.025] p-7 md:p-9">
+          <article className="relative overflow-hidden rounded-3xl border border-[#D7E3F0] bg-white/[0.025] p-7 md:p-9">
             <div
               aria-hidden="true"
-              className="absolute right-0 top-0 h-40 w-40 rounded-full bg-orange-500/[0.07] blur-3xl"
+              className="absolute right-0 top-0 h-40 w-40 rounded-full bg-[#477DB8]/[0.07] blur-3xl"
             />
 
             <div className="relative">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500/15 text-orange-400">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#477DB8]/15 text-[#477DB8]">
                 <Eye className="h-5 w-5" aria-hidden="true" />
               </div>
 
-              <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-orange-300">
+              <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-[#35699F]">
                 Why we exist
               </p>
 
-              <h3 className="mt-3 text-3xl font-black tracking-tight text-white">
+              <h3 className="mt-3 text-3xl font-black tracking-tight text-[#26364B]">
                 The job search is full of uncertainty.
               </h3>
 
-              <p className="mt-5 text-base leading-8 text-zinc-400">
+              <p className="mt-5 text-base leading-8 text-[#617187]">
                 Talented professionals spend hours searching, editing resumes,
                 and applying—often without knowing how recruiters will evaluate
                 them or whether a role genuinely fits their experience.
               </p>
 
-              <p className="mt-4 text-base leading-8 text-zinc-400">
+              <p className="mt-4 text-base leading-8 text-[#617187]">
                 Most platforms are designed to increase application volume.
                 OffernHire is designed to improve application quality and help
                 people understand what to do next.
@@ -159,12 +159,12 @@ export default function OurStory() {
             </div>
           </article>
 
-          <aside className="rounded-3xl border border-orange-500/20 bg-gradient-to-b from-orange-500/[0.1] via-white/[0.025] to-white/[0.015] p-7 md:p-9">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500/15 text-orange-400">
+          <aside className="rounded-3xl border border-[#477DB8]/20 bg-gradient-to-b from-[#477DB8]/[0.08] via-white/[0.025] to-white/[0.015] p-7 md:p-9">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#477DB8]/15 text-[#477DB8]">
               <Target className="h-5 w-5" aria-hidden="true" />
             </div>
 
-            <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-orange-300">
+            <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-[#35699F]">
               The problem we are solving
             </p>
 
@@ -172,13 +172,13 @@ export default function OurStory() {
               {problems.map((problem) => (
                 <div
                   key={problem}
-                  className="flex items-start gap-3 rounded-2xl border border-white/[0.07] bg-black/20 px-4 py-4"
+                  className="flex items-start gap-3 rounded-2xl border border-[#D7E3F0] bg-[#F5F8FC] px-4 py-4"
                 >
                   <CheckCircle2
-                    className="mt-0.5 h-5 w-5 shrink-0 text-orange-400"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-[#477DB8]"
                     aria-hidden="true"
                   />
-                  <p className="text-sm font-semibold leading-6 text-zinc-200">
+                  <p className="text-sm font-semibold leading-6 text-[#26364B]">
                     {problem}
                   </p>
                 </div>
@@ -187,28 +187,28 @@ export default function OurStory() {
           </aside>
         </div>
 
-        <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.025] p-7 md:p-10">
+        <div className="mt-8 rounded-3xl border border-[#D7E3F0] bg-white/[0.025] p-7 md:p-10">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500/15 text-orange-400">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#477DB8]/15 text-[#477DB8]">
                 <BrainCircuit className="h-5 w-5" aria-hidden="true" />
               </div>
 
-              <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-orange-300">
+              <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-[#35699F]">
                 Built with real hiring insight
               </p>
 
-              <h3 className="mt-3 text-3xl font-black tracking-tight text-white md:text-4xl">
+              <h3 className="mt-3 text-3xl font-black tracking-tight text-[#26364B] md:text-4xl">
                 Experience from the real world. Technology built for what comes
                 next.
               </h3>
 
-              <p className="mt-5 text-base leading-8 text-zinc-400">
+              <p className="mt-5 text-base leading-8 text-[#617187]">
                 OffernHire is built at the intersection of hiring, operations,
                 product thinking, and software engineering.
               </p>
 
-              <p className="mt-4 text-base leading-8 text-zinc-400">
+              <p className="mt-4 text-base leading-8 text-[#617187]">
                 Our founder brings nearly a decade of experience leading
                 operations, interviewing candidates, coaching professionals,
                 improving performance, and working with global organizations.
@@ -216,12 +216,12 @@ export default function OurStory() {
                 building practical AI tools for modern job seekers.
               </p>
 
-              <blockquote className="mt-7 border-l-2 border-orange-500 pl-5 text-lg font-black leading-8 text-white">
+              <blockquote className="mt-7 border-l-2 border-[#477DB8] pl-5 text-lg font-black leading-8 text-[#26364B]">
                 “Will this improve the candidate&apos;s chances of getting
                 shortlisted?”
               </blockquote>
 
-              <p className="mt-3 pl-5 text-sm leading-6 text-zinc-500">
+              <p className="mt-3 pl-5 text-sm leading-6 text-[#617187]">
                 This is the question behind every recommendation we build.
               </p>
             </div>
@@ -230,18 +230,18 @@ export default function OurStory() {
               {expertise.map(({ title, description, icon: Icon }) => (
                 <article
                   key={title}
-                  className="group rounded-2xl border border-white/[0.08] bg-black/20 p-5 transition duration-300 hover:border-orange-500/25 hover:bg-orange-500/[0.04]"
+                  className="group rounded-2xl border border-[#D7E3F0] bg-[#F5F8FC] p-5 transition duration-300 hover:border-[#477DB8]/25 hover:bg-[#477DB8]/[0.04]"
                 >
                   <div className="flex items-start gap-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-zinc-300 transition group-hover:bg-orange-500/15 group-hover:text-orange-400">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-[#26364B] transition group-hover:bg-[#477DB8]/15 group-hover:text-[#477DB8]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
 
                     <div>
-                      <h4 className="text-base font-black text-white">
+                      <h4 className="text-base font-black text-[#26364B]">
                         {title}
                       </h4>
-                      <p className="mt-2 text-sm leading-6 text-zinc-400">
+                      <p className="mt-2 text-sm leading-6 text-[#617187]">
                         {description}
                       </p>
                     </div>
@@ -253,40 +253,40 @@ export default function OurStory() {
         </div>
 
         <div className="mt-8 grid gap-6 md:grid-cols-2">
-          <article className="rounded-3xl border border-orange-500/20 bg-gradient-to-br from-orange-500/[0.1] to-white/[0.02] p-7 md:p-9">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500/15 text-orange-400">
+          <article className="rounded-3xl border border-[#477DB8]/20 bg-gradient-to-br from-[#477DB8]/[0.08] to-white/[0.02] p-7 md:p-9">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#477DB8]/15 text-[#477DB8]">
               <Target className="h-5 w-5" aria-hidden="true" />
             </div>
 
-            <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-orange-300">
+            <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-[#35699F]">
               Our Mission
             </p>
 
-            <h3 className="mt-3 text-3xl font-black tracking-tight text-white">
+            <h3 className="mt-3 text-3xl font-black tracking-tight text-[#26364B]">
               Make high-quality career guidance accessible to everyone.
             </h3>
 
-            <p className="mt-5 text-base leading-8 text-zinc-400">
+            <p className="mt-5 text-base leading-8 text-[#617187]">
               Our mission is to help millions of professionals make smarter
               career decisions through trustworthy AI, practical guidance, and
               tools designed around real hiring expectations.
             </p>
           </article>
 
-          <article className="rounded-3xl border border-white/10 bg-white/[0.025] p-7 md:p-9">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.06] text-zinc-300">
+          <article className="rounded-3xl border border-[#D7E3F0] bg-white/[0.025] p-7 md:p-9">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.06] text-[#26364B]">
               <Eye className="h-5 w-5" aria-hidden="true" />
             </div>
 
-            <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-zinc-400">
+            <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-[#617187]">
               Our Vision
             </p>
 
-            <h3 className="mt-3 text-3xl font-black tracking-tight text-white">
+            <h3 className="mt-3 text-3xl font-black tracking-tight text-[#26364B]">
               A future where every job seeker knows where they stand.
             </h3>
 
-            <p className="mt-5 text-base leading-8 text-zinc-400">
+            <p className="mt-5 text-base leading-8 text-[#617187]">
               We are building toward a world where professionals understand
               their strongest opportunities, know what recruiters expect, and
               approach every application with clarity and confidence.
@@ -296,10 +296,10 @@ export default function OurStory() {
 
         <div className="mt-16">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-orange-300">
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-[#35699F]">
               What guides us
             </p>
-            <h3 className="mt-4 text-3xl font-black tracking-tight text-white md:text-4xl">
+            <h3 className="mt-4 text-3xl font-black tracking-tight text-[#26364B] md:text-4xl">
               Principles that put job seekers first.
             </h3>
           </div>
@@ -308,14 +308,14 @@ export default function OurStory() {
             {values.map(({ title, description, icon: Icon }) => (
               <article
                 key={title}
-                className="group rounded-3xl border border-white/[0.08] bg-white/[0.025] p-6 transition duration-300 hover:-translate-y-1 hover:border-orange-500/25 hover:bg-orange-500/[0.04]"
+                className="group rounded-3xl border border-[#D7E3F0] bg-white/[0.025] p-6 transition duration-300 hover:-translate-y-1 hover:border-[#477DB8]/25 hover:bg-[#477DB8]/[0.04]"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.06] text-zinc-300 transition group-hover:bg-orange-500/15 group-hover:text-orange-400">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.06] text-[#26364B] transition group-hover:bg-[#477DB8]/15 group-hover:text-[#477DB8]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
 
-                <h4 className="mt-5 text-lg font-black text-white">{title}</h4>
-                <p className="mt-3 text-sm leading-6 text-zinc-400">
+                <h4 className="mt-5 text-lg font-black text-[#26364B]">{title}</h4>
+                <p className="mt-3 text-sm leading-6 text-[#617187]">
                   {description}
                 </p>
               </article>
@@ -323,22 +323,22 @@ export default function OurStory() {
           </div>
         </div>
 
-        <div className="relative mt-16 overflow-hidden rounded-3xl border border-orange-500/30 bg-gradient-to-r from-orange-500/[0.14] via-orange-500/[0.07] to-white/[0.025] p-7 text-center md:p-12">
+        <div className="relative mt-16 overflow-hidden rounded-3xl border border-[#477DB8]/30 bg-gradient-to-r from-[#477DB8]/[0.10] via-[#477DB8]/[0.06] to-white/[0.025] p-7 text-center md:p-12">
           <div
             aria-hidden="true"
-            className="absolute left-1/2 top-0 h-48 w-48 -translate-x-1/2 rounded-full bg-orange-500/15 blur-3xl"
+            className="absolute left-1/2 top-0 h-48 w-48 -translate-x-1/2 rounded-full bg-[#477DB8]/15 blur-3xl"
           />
 
           <div className="relative mx-auto max-w-3xl">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500/15 text-orange-400">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#477DB8]/15 text-[#477DB8]">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </div>
 
-            <h3 className="mt-6 text-3xl font-black tracking-tight text-white md:text-4xl">
+            <h3 className="mt-6 text-3xl font-black tracking-tight text-[#26364B] md:text-4xl">
               Your next opportunity deserves more than guesswork.
             </h3>
 
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-8 text-zinc-300">
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-8 text-[#26364B]">
               Understand your profile, discover stronger opportunities, and
               prepare every application with purpose.
             </p>
@@ -346,7 +346,7 @@ export default function OurStory() {
             <button
               type="button"
               onClick={scrollToAnalyzer}
-              className="group mt-8 inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-orange-500 px-7 text-sm font-black text-black shadow-[0_0_35px_rgba(249,115,22,0.2)] transition duration-200 hover:bg-orange-400 hover:shadow-[0_0_45px_rgba(249,115,22,0.3)] focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2 focus:ring-offset-zinc-950"
+              className="group mt-8 inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-7 text-sm font-black text-white shadow-[0_0_35px_rgba(71,125,184,0.12)] transition duration-200 hover:bg-[#35699F] hover:shadow-[0_0_45px_rgba(71,125,184,0.18)] focus:outline-none focus:ring-2 focus:ring-[#477DB8] focus:ring-offset-2 focus:ring-offset-white"
             >
               Analyze My Resume Free
               <ArrowRight
@@ -355,7 +355,7 @@ export default function OurStory() {
               />
             </button>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-zinc-500">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-[#617187]">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Built with privacy in mind
