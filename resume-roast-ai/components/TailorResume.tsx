@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Report } from "../types/report";
 import { downloadResumePdf } from "../lib/pdfResume";
+import { downloadResumeDocx } from "../lib/docxResume";
+import { recommendResumeTemplate, type ResumeTemplateId } from "../lib/resumeTemplates";
 import { jsPDF } from "jspdf";
 import InterviewPrep from "./InterviewPrep";
 import ResumePreview from "./ResumePreview";
@@ -76,6 +78,7 @@ type PremiumCoverLetterResult = {
 export default function TailorResume({ report, job, onApply }: Props) {
   const [jobDescription, setJobDescription] = useState("");
   const [result, setResult] = useState<TailoredResult | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<ResumeTemplateId>(() => recommendResumeTemplate(report.experience?.length || 0, report.education?.length || 0, report.projects?.length || 0));
   const [loading, setLoading] = useState(false);
   const [activePanel, setActivePanel] =
     useState<WorkspacePanel>("resume");
@@ -232,6 +235,23 @@ export default function TailorResume({ report, job, onApply }: Props) {
       education: result.education || [],
       certifications: result.certifications || [],
       projects: result.projects || [],
+      templateId: selectedTemplate,
+    });
+  }
+
+  async function downloadEditableResume() {
+    await downloadResumeDocx({
+      candidateName: result?.candidateName || candidateName,
+      headline: result?.headline || headline,
+      contact: result?.contact || report.contact,
+      tailoredSummary: previewSummary,
+      tailoredBullets: previewBullets,
+      tailoredSkills: previewSkills,
+      experience: previewExperience,
+      education: previewEducation,
+      certifications: previewCertifications,
+      projects: previewProjects,
+      templateId: selectedTemplate,
     });
   }
 
@@ -615,7 +635,10 @@ export default function TailorResume({ report, job, onApply }: Props) {
               education={previewEducation}
               certifications={previewCertifications}
               projects={previewProjects}
+              templateId={selectedTemplate}
+              onTemplateChange={setSelectedTemplate}
               onDownload={downloadTailoredResume}
+              onDownloadDocx={downloadEditableResume}
               onCopy={() =>
                 copyText(
                   previewSummary,
@@ -709,7 +732,10 @@ function ResumeWorkspace({
   education,
   certifications,
   projects,
+  templateId,
+  onTemplateChange,
   onDownload,
+  onDownloadDocx,
   onCopy,
   onPrint,
 }: {
@@ -725,7 +751,10 @@ function ResumeWorkspace({
   education: NonNullable<TailoredResult["education"]>;
   certifications: string[];
   projects: NonNullable<TailoredResult["projects"]>;
+  templateId: ResumeTemplateId;
+  onTemplateChange: (id: ResumeTemplateId) => void;
   onDownload: () => void;
+  onDownloadDocx: () => void;
   onCopy: () => void;
   onPrint: () => void;
 }) {
@@ -756,6 +785,13 @@ function ResumeWorkspace({
             label="Print"
             icon={<PrintIcon />}
             onClick={onPrint}
+            variant="secondary"
+          />
+
+          <ActionButton
+            label="Download Word"
+            icon={<DownloadIcon />}
+            onClick={onDownloadDocx}
             variant="secondary"
           />
 
@@ -804,6 +840,8 @@ function ResumeWorkspace({
           education={education}
           certifications={certifications}
           projects={projects}
+          templateId={templateId}
+          onTemplateChange={onTemplateChange}
         />
       </div>
     </div>

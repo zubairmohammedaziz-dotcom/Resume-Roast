@@ -37,6 +37,7 @@ type PdfResumeData = {
   education?: PdfEducation[];
   certifications?: string[];
   projects?: PdfProject[];
+  templateId?: string;
 };
 
 type LayoutProfile = {
@@ -61,6 +62,8 @@ type LayoutProfile = {
   sectionTitleBottomGap: number;
   paragraphBottomGap: number;
   experienceGap: number;
+  accent: [number, number, number];
+  headerAlign: "left" | "center";
 };
 
 const STANDARD_LAYOUT: LayoutProfile = {
@@ -85,6 +88,8 @@ const STANDARD_LAYOUT: LayoutProfile = {
   sectionTitleBottomGap: 5,
   paragraphBottomGap: 3.5,
   experienceGap: 3.5,
+  accent: [35, 70, 107],
+  headerAlign: "center",
 };
 
 const COMPACT_LAYOUT: LayoutProfile = {
@@ -109,6 +114,35 @@ const COMPACT_LAYOUT: LayoutProfile = {
   sectionTitleBottomGap: 4,
   paragraphBottomGap: 2.5,
   experienceGap: 2.5,
+  accent: [75, 85, 99],
+  headerAlign: "center",
+};
+
+
+const PDF_TEMPLATE_STYLES: Record<string, {
+  accent: [number, number, number];
+  headerAlign: "left" | "center";
+  compact?: boolean;
+  wide?: boolean;
+  nameSize?: number;
+  sectionTopGap?: number;
+  marginX?: number;
+}> = {
+  "graduate-classic": { accent:[35,70,107], headerAlign:"center", nameSize:20, marginX:19 },
+  "modern-starter": { accent:[8,126,139], headerAlign:"left", nameSize:21, marginX:17, sectionTopGap:6.5 },
+  "academic-projects": { accent:[91,75,138], headerAlign:"left", compact:true, nameSize:18, marginX:16 },
+  "professional-entry": { accent:[36,90,69], headerAlign:"left", nameSize:19, marginX:19 },
+  "skills-first": { accent:[23,107,135], headerAlign:"left", compact:true, nameSize:18, sectionTopGap:4 },
+  "minimalist": { accent:[75,85,99], headerAlign:"left", wide:true, nameSize:22, sectionTopGap:7.5 },
+  "corporate-pro": { accent:[30,58,95], headerAlign:"left", nameSize:19.5, marginX:18 },
+  "achievement-driven": { accent:[154,91,24], headerAlign:"left", wide:true, nameSize:20, sectionTopGap:7 },
+  "technical-specialist": { accent:[40,91,154], headerAlign:"left", compact:true, nameSize:18, marginX:15 },
+  "senior-leadership": { accent:[52,64,84], headerAlign:"left", wide:true, nameSize:22, sectionTopGap:7.5 },
+  "premium-professional": { accent:[128,85,43], headerAlign:"left", wide:true, nameSize:23, marginX:21 },
+  "technical-leadership": { accent:[23,75,99], headerAlign:"left", nameSize:21, marginX:17, sectionTopGap:6.5 },
+  "executive-classic": { accent:[38,54,74], headerAlign:"left", wide:true, nameSize:23, marginX:22 },
+  "boardroom-executive": { accent:[107,78,113], headerAlign:"left", wide:true, nameSize:21, marginX:20, sectionTopGap:5.5 },
+  "strategic-leader": { accent:[122,62,53], headerAlign:"left", wide:true, nameSize:24, marginX:19, sectionTopGap:7 },
 };
 
 function cleanText(value?: string): string {
@@ -138,7 +172,15 @@ export async function downloadResumePdf(data: PdfResumeData) {
   const { default: jsPDF } = await import("jspdf");
   const normalizedData = normalizeResumeData(data);
 
-  const profile = chooseLayoutProfile(normalizedData);
+  const profile = { ...chooseLayoutProfile(normalizedData) };
+  const templateStyle = PDF_TEMPLATE_STYLES[normalizedData.templateId || "graduate-classic"] || PDF_TEMPLATE_STYLES["graduate-classic"];
+  profile.accent = templateStyle.accent;
+  profile.headerAlign = templateStyle.headerAlign;
+  if (templateStyle.compact) { profile.bodySize = 8.5; profile.sectionTopGap = 4.5; }
+  if (templateStyle.wide) { profile.headerBottomGap += 2; }
+  if (templateStyle.marginX !== undefined) profile.marginX = templateStyle.marginX;
+  if (templateStyle.nameSize !== undefined) profile.nameSize = templateStyle.nameSize;
+  if (templateStyle.sectionTopGap !== undefined) profile.sectionTopGap = templateStyle.sectionTopGap;
 
   const doc = new jsPDF({
     orientation: "portrait",
@@ -219,6 +261,7 @@ function normalizeResumeData(data: PdfResumeData) {
   return {
     candidateName,
     headline,
+    templateId: data.templateId,
     contact,
     summary,
     fallbackBullets,
@@ -370,13 +413,13 @@ function renderResume(
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(profile.sectionTitleSize);
-  doc.setTextColor(15, 23, 42);
+  doc.setTextColor(...profile.accent);
 
   doc.text(title.toUpperCase(), profile.marginX, y);
 
   y += 2.2;
 
-  doc.setDrawColor(51, 65, 85);
+  doc.setDrawColor(...profile.accent);
   doc.setLineWidth(0.3);
 
   doc.line(
@@ -741,7 +784,7 @@ function renderResume(
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(profile.nameSize);
-  doc.setTextColor(17, 24, 39);
+  doc.setTextColor(...profile.accent);
 
   const nameLines = doc.splitTextToSize(
     data.candidateName.toUpperCase(),
@@ -749,8 +792,8 @@ function renderResume(
   ) as string[];
 
   nameLines.forEach((line) => {
-    doc.text(line, pageWidth / 2, y, {
-      align: "center",
+    doc.text(line, profile.headerAlign === "center" ? pageWidth / 2 : profile.marginX, y, {
+      align: profile.headerAlign,
     });
 
     y += profile.nameSize * 0.36;
@@ -771,8 +814,8 @@ function renderResume(
   doc.setTextColor(71, 85, 105);
 
   headlineMeasurement.lines.forEach((line) => {
-    doc.text(line, pageWidth / 2, y, {
-      align: "center",
+    doc.text(line, profile.headerAlign === "center" ? pageWidth / 2 : profile.marginX, y, {
+      align: profile.headerAlign,
     });
 
     y += 4;
@@ -802,8 +845,8 @@ function renderResume(
     doc.setTextColor(100, 116, 139);
 
     contactMeasurement.lines.forEach((line) => {
-      doc.text(line, pageWidth / 2, y, {
-        align: "center",
+      doc.text(line, profile.headerAlign === "center" ? pageWidth / 2 : profile.marginX, y, {
+        align: profile.headerAlign,
       });
 
       y += 3.6;
