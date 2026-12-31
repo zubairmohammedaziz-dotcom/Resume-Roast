@@ -10,15 +10,28 @@ import Pricing from "../components/Pricing";
 import ProUpgradeModal from "../components/ProUpgradeModal";
 import Footer from "../components/Footer";
 const JobMatches = dynamic(() => import("../components/JobMatches"), {
-  loading: () => <div className="min-h-40 animate-pulse rounded-2xl bg-zinc-900/60" />,
+  loading: () => <div className="min-h-40 animate-pulse rounded-2xl bg-[#EAF3FF]" />,
 });
 
 const TailorResume = dynamic(() => import("../components/TailorResume"), {
-  loading: () => <div className="min-h-40 animate-pulse rounded-2xl bg-zinc-900/60" />,
+  loading: () => <div className="min-h-40 animate-pulse rounded-2xl bg-[#EAF3FF]" />,
 });
 import type { JobMatch, Report } from "../types/report";
 import { limitJobMatches } from "../lib/freeLimits";
 import { supabase } from "../lib/supabase";
+
+type SearchCountry = "in" | "gb" | "ca" | "sg" | "au" | "us" | "de" | "nl";
+
+const SEARCH_COUNTRY_OPTIONS: { code: SearchCountry; name: string }[] = [
+  { code: "in", name: "India" },
+  { code: "gb", name: "United Kingdom" },
+  { code: "ca", name: "Canada" },
+  { code: "sg", name: "Singapore" },
+  { code: "au", name: "Australia" },
+  { code: "us", name: "United States" },
+  { code: "de", name: "Germany" },
+  { code: "nl", name: "Netherlands" },
+];
 
 type WorkspaceTab = "overview" | "jobs" | "tailor";
 
@@ -121,9 +134,33 @@ export default function Home() {
   const [analysisStage, setAnalysisStage] =
     useState<AnalysisStage>("idle");
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+  const [selectedCountry, setSelectedCountry] = useState<SearchCountry>("in");
+  const [countryReady, setCountryReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedCountry = window.localStorage.getItem("offernhire_search_country");
+      if (SEARCH_COUNTRY_OPTIONS.some((item) => item.code === savedCountry)) {
+        setSelectedCountry(savedCountry as SearchCountry);
+      }
+    } catch {
+      // Keep India as the default.
+    }
+    setCountryReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!countryReady) return;
+    try {
+      window.localStorage.setItem("offernhire_search_country", selectedCountry);
+    } catch {
+      // Keep the current session selection.
+    }
+  }, [countryReady, selectedCountry]);
 
   // Pro-only automatic retrieval of the latest saved resume for job matching.
   useEffect(() => {
+    if (!countryReady) return;
     if (authStatus === "loading") {
     setStatus("Checking your sign-in session. Please wait a moment and try again.");
     return;
@@ -188,7 +225,7 @@ export default function Home() {
         const response = await fetch("/api/jobs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ report: savedReportData }),
+          body: JSON.stringify({ report: savedReportData, country: selectedCountry }),
         });
 
         if (!response.ok) {
@@ -222,7 +259,7 @@ export default function Home() {
     }
 
     void loadSavedReportAndFindJobs();
-  }, [authStatus]);
+  }, [authStatus, countryReady, selectedCountry]);
 
   useEffect(() => {
     const sections = [
@@ -571,6 +608,7 @@ async function handleAnalyze() {
         },
         body: JSON.stringify({
           report: reportData,
+          country: selectedCountry,
         }),
       });
 
@@ -773,11 +811,30 @@ async function handleAnalyze() {
 
   if (!report) {
     return (
-      <main className="min-h-screen bg-[#060606] text-white">
+      <main className="min-h-screen bg-[#F5F8FC] text-[#26364B]">
         <Navbar />
 
         <div className="mx-auto max-w-[1480px] px-4 pb-12 pt-5 sm:px-6 lg:px-8">
           <Hero />
+
+          <div className="mx-auto mt-6 max-w-6xl rounded-2xl border border-[#D7E3F0] bg-white p-4 shadow-sm sm:p-5">
+            <label htmlFor="search-country" className="mb-2 block text-sm font-semibold text-[#26364B]">
+              Where do you want to work?
+            </label>
+            <select
+              id="search-country"
+              value={selectedCountry}
+              onChange={(event) => setSelectedCountry(event.target.value as SearchCountry)}
+              className="h-12 w-full rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] px-4 text-sm text-[#26364B] outline-none focus:border-[#477DB8] focus:ring-2 focus:ring-[#477DB8]/20 sm:max-w-md"
+            >
+              {SEARCH_COUNTRY_OPTIONS.map((country) => (
+                <option key={country.code} value={country.code}>{country.name}</option>
+              ))}
+            </select>
+            <p className="mt-2 text-xs text-[#617187]">
+              Job opportunities will be searched for this country.
+            </p>
+          </div>
 
           <UploadWorkspace
             selectedFile={selectedFile}
@@ -817,13 +874,13 @@ async function handleAnalyze() {
   }
 
   return (
-    <main className="min-h-screen bg-[#060606] text-white">
+    <main className="min-h-screen bg-[#F5F8FC] text-[#26364B]">
       <Navbar />
 
       <div className="mx-auto max-w-[1720px] px-3 pb-8 pt-4 sm:px-5 lg:px-7">
         <section
           id="career-workspace"
-          className="overflow-hidden rounded-[1.75rem] border border-white/[0.09] bg-[#0b0b0b] shadow-[0_28px_100px_rgba(0,0,0,0.42)]"
+          className="overflow-hidden rounded-[1.75rem] border border-[#D7E3F0] bg-white shadow-[0_28px_100px_rgba(0,0,0,0.42)]"
         >
           <WorkspaceTopbar
             report={report}
@@ -844,7 +901,7 @@ async function handleAnalyze() {
               id="workspace-main"
               tabIndex={-1}
               aria-live="polite"
-              className="min-w-0 bg-[#080808] outline-none"
+              className="min-w-0 bg-[#F5F8FC] outline-none"
             >
               <div
                 id="overview-panel"
@@ -924,22 +981,22 @@ function UploadWorkspace({
   return (
     <section
       id="resume-analyzer"
-      className="mx-auto mt-8 max-w-6xl overflow-hidden sm:mt-20 rounded-[2rem] border border-white/[0.09] bg-[#0b0b0b] shadow-[0_28px_90px_rgba(0,0,0,0.35)]"
+      className="mx-auto mt-8 max-w-6xl overflow-hidden sm:mt-20 rounded-[2rem] border border-[#D7E3F0] bg-white shadow-[0_28px_90px_rgba(0,0,0,0.35)]"
     >
       <div className="grid min-w-0 lg:grid-cols-[0.85fr_1.15fr]">
-        <div className="relative min-w-0 overflow-hidden border-b border-white/[0.08] p-4 sm:p-8 lg:border-b-0 lg:border-r lg:p-12">
+        <div className="relative min-w-0 overflow-hidden border-b border-[#D7E3F0] p-4 sm:p-8 lg:border-b-0 lg:border-r lg:p-12">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.13),transparent_46%)]" />
 
           <div className="relative">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-400">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#477DB8]">
               Resume intelligence
             </p>
 
-            <h2 className="mt-4 max-w-lg text-2xl font-semibold leading-tight tracking-[-0.04em] text-white sm:mt-5 sm:text-4xl md:text-5xl">
+            <h2 className="mt-4 max-w-lg text-2xl font-semibold leading-tight tracking-[-0.04em] text-[#26364B] sm:mt-5 sm:text-4xl md:text-5xl">
               Build an application recruiters understand.
             </h2>
 
-            <p className="mt-6 max-w-lg text-sm leading-7 text-zinc-500">
+            <p className="mt-6 max-w-lg text-sm leading-7 text-[#617187]">
               Upload once and move through one guided workflow—from resume
               analysis to a targeted application.
             </p>
@@ -964,7 +1021,7 @@ function UploadWorkspace({
               />
             </div>
 
-            <div className="mt-6 flex items-start gap-2 text-xs leading-5 text-zinc-600 sm:mt-10">
+            <div className="mt-6 flex items-start gap-2 text-xs leading-5 text-[#617187] sm:mt-10">
               <ShieldIcon />
               Your document is used only to generate your analysis.
             </div>
@@ -973,24 +1030,24 @@ function UploadWorkspace({
 
         <div className="min-w-0 p-4 sm:p-8 lg:p-12">
           {!selectedFile ? (
-            <label className="group flex min-h-[260px] cursor-pointer sm:min-h-[360px] flex-col items-center justify-center rounded-[1.6rem] border border-dashed border-zinc-700 bg-black/25 px-6 text-center transition duration-200 hover:border-orange-500/60 hover:bg-orange-500/[0.035]">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-[#111111] text-orange-400">
+            <label className="group flex min-h-[260px] cursor-pointer sm:min-h-[360px] flex-col items-center justify-center rounded-[1.6rem] border border-dashed border-[#D7E3F0] bg-[#F5F8FC] px-6 text-center transition duration-200 hover:border-[#477DB8] hover:bg-[#EAF3FF]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#D7E3F0] bg-[#EAF3FF] text-[#477DB8]">
                 <UploadIcon />
               </div>
 
-              <h3 className="mt-6 text-lg font-semibold text-white">
+              <h3 className="mt-6 text-lg font-semibold text-[#26364B]">
                 Choose your resume
               </h3>
 
-              <p className="mt-2 text-sm text-zinc-500">
+              <p className="mt-2 text-sm text-[#617187]">
                 Drag and drop or browse from your device
               </p>
 
-              <span className="mt-6 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition group-hover:bg-orange-400">
+              <span className="mt-6 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition group-hover:bg-[#35699F]">
                 Browse files
               </span>
 
-              <p className="mt-5 text-xs text-zinc-700">
+              <p className="mt-5 text-xs text-[#617187]">
                 PDF or DOCX · Maximum 10 MB
               </p>
 
@@ -1017,11 +1074,11 @@ function UploadWorkspace({
                     </div>
 
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-white">
+                      <p className="truncate text-sm font-semibold text-[#26364B]">
                         {selectedFile.name}
                       </p>
 
-                      <p className="mt-1 text-xs text-zinc-600">
+                      <p className="mt-1 text-xs text-[#617187]">
                         {formatFileSize(selectedFile.size)} · Ready to analyze
                       </p>
                     </div>
@@ -1031,7 +1088,7 @@ function UploadWorkspace({
                     type="button"
                     onClick={onRemoveFile}
                     disabled={isLoading}
-                    className="rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-zinc-500 transition hover:border-zinc-600 hover:text-white disabled:opacity-40"
+                    className="rounded-lg border border-[#D7E3F0] px-3 py-2 text-xs font-medium text-[#617187] transition hover:border-[#8492A5] hover:text-[#35699F] disabled:opacity-40"
                   >
                     Remove
                   </button>
@@ -1046,7 +1103,7 @@ function UploadWorkspace({
                 type="button"
                 onClick={onAnalyze}
                 disabled={isLoading}
-                className="mt-5 flex min-h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-4 text-base font-semibold text-black transition hover:bg-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/60 focus:ring-offset-2 focus:ring-offset-[#0b0b0b] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-5 flex min-h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-5 py-4 text-base font-semibold text-white transition hover:bg-[#35699F] focus:outline-none focus:ring-2 focus:ring-[#477DB8]/60 focus:ring-offset-2 focus:ring-offset-[#F5F8FC] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isLoading ? (
                   <>
@@ -1064,7 +1121,7 @@ function UploadWorkspace({
           )}
 
           {status && !isLoading && (
-            <p role="status" className="mt-4 break-words px-2 text-center text-sm leading-6 text-zinc-400">
+            <p role="status" className="mt-4 break-words px-2 text-center text-sm leading-6 text-[#617187]">
               {status}
             </p>
           )}
@@ -1094,26 +1151,26 @@ function WorkspaceTopbar({
     "Analysis";
 
   return (
-    <header className="flex min-h-[76px] flex-col justify-between gap-4 border-b border-white/[0.08] bg-[#0d0d0d] px-5 py-4 sm:flex-row sm:items-center lg:px-7">
+    <header className="flex min-h-[76px] flex-col justify-between gap-4 border-b border-[#D7E3F0] bg-white px-5 py-4 sm:flex-row sm:items-center lg:px-7">
       <div className="flex min-w-0 items-center gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-orange-500/20 bg-orange-500/10 text-sm font-semibold text-orange-300">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#B9D0E8] bg-[#EAF3FF] text-sm font-semibold text-[#35699F]">
           {getInitials(report.candidateName || "Resume")}
         </div>
 
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <p className="truncate text-sm font-semibold text-white">
+            <p className="truncate text-sm font-semibold text-[#26364B]">
               {report.candidateName || "Resume analysis"}
             </p>
 
-            <span className="hidden text-zinc-700 sm:inline">/</span>
+            <span className="hidden text-[#617187] sm:inline">/</span>
 
-            <p className="hidden text-xs text-zinc-500 sm:block">
+            <p className="hidden text-xs text-[#617187] sm:block">
               {activeLabel}
             </p>
           </div>
 
-          <p className="mt-1 truncate text-xs text-zinc-600">
+          <p className="mt-1 truncate text-xs text-[#617187]">
             {report.fileName}
           </p>
         </div>
@@ -1125,7 +1182,7 @@ function WorkspaceTopbar({
         <button
           type="button"
           onClick={onStartOver}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-black/20 px-4 py-2.5 text-xs font-medium text-zinc-400 transition hover:border-zinc-600 hover:text-white"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] px-4 py-2.5 text-xs font-medium text-[#617187] transition hover:border-[#8492A5] hover:text-[#35699F]"
         >
           <RefreshIcon />
           New analysis
@@ -1149,7 +1206,7 @@ function WorkspaceSidebar({
   onStartOver: () => void;
 }) {
   return (
-    <aside className="border-b border-white/[0.08] bg-[#0d0d0d] p-4 lg:border-b-0 lg:border-r lg:p-5">
+    <aside className="border-b border-[#D7E3F0] bg-white p-4 lg:border-b-0 lg:border-r lg:p-5">
       <div
         role="tablist"
         aria-label="Resume workflow"
@@ -1168,28 +1225,28 @@ function WorkspaceSidebar({
               aria-controls={`${tab.id}-panel`}
               tabIndex={active ? 0 : -1}
               onClick={() => onTabChange(tab.id)}
-              className={`group flex items-center gap-3 rounded-xl border p-3 text-left outline-none transition focus:ring-2 focus:ring-orange-500/50 ${
+              className={`group flex items-center gap-3 rounded-xl border p-3 text-left outline-none transition focus:ring-2 focus:ring-[#477DB8]/50 ${
                 active
-                  ? "border-orange-500/35 bg-orange-500/[0.09]"
-                  : "border-transparent hover:border-white/[0.08] hover:bg-white/[0.025]"
+                  ? "border-[#B9D0E8] bg-[#EAF3FF]"
+                  : "border-transparent hover:border-[#D7E3F0] hover:bg-white/[0.025]"
               }`}
             >
               <span
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
                   active
-                    ? "bg-orange-500 text-black"
-                    : "border border-white/[0.08] bg-black/30 text-zinc-600 group-hover:text-zinc-400"
+                    ? "bg-[#477DB8] text-[#26364B]"
+                    : "border border-[#D7E3F0] bg-[#F5F8FC] text-[#617187] group-hover:text-[#617187]"
                 }`}
               >
                 {tab.icon}
               </span>
 
               <span className="min-w-0">
-                <span className="block text-sm font-medium text-white">
+                <span className="block text-sm font-medium text-[#26364B]">
                   {tab.title}
                 </span>
 
-                <span className="mt-1 block truncate text-[11px] text-zinc-600">
+                <span className="mt-1 block truncate text-[11px] text-[#617187]">
                   {tab.description}
                 </span>
               </span>
@@ -1198,8 +1255,8 @@ function WorkspaceSidebar({
         })}
       </div>
 
-      <div className="mt-5 hidden border-t border-white/[0.08] pt-5 lg:block">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-zinc-700">
+      <div className="mt-5 hidden border-t border-[#D7E3F0] pt-5 lg:block">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-[#617187]">
           Resume health
         </p>
 
@@ -1215,9 +1272,9 @@ function WorkspaceSidebar({
           />
         </div>
 
-        <div className="mt-2 rounded-xl border border-white/[0.08] bg-black/25 p-3">
-          <p className="text-[10px] text-zinc-700">Job matches</p>
-          <p className="mt-1 text-lg font-semibold text-white">
+        <div className="mt-2 rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] p-3">
+          <p className="text-[10px] text-[#617187]">Job matches</p>
+          <p className="mt-1 text-lg font-semibold text-[#26364B]">
             {jobsCount}
           </p>
         </div>
@@ -1226,7 +1283,7 @@ function WorkspaceSidebar({
       <button
         type="button"
         onClick={onStartOver}
-        className="mt-5 hidden w-full items-center justify-center gap-2 rounded-xl border border-white/[0.08] px-4 py-2.5 text-xs font-medium text-zinc-600 transition hover:border-zinc-600 hover:text-white lg:flex"
+        className="mt-5 hidden w-full items-center justify-center gap-2 rounded-xl border border-[#D7E3F0] px-4 py-2.5 text-xs font-medium text-[#617187] transition hover:border-[#8492A5] hover:text-[#35699F] lg:flex"
       >
         <RefreshIcon />
         Analyze another resume
@@ -1256,7 +1313,7 @@ function OverviewWorkspace({
           <button
             type="button"
             onClick={onContinue}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-black transition hover:bg-orange-400"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#35699F]"
           >
             View job matches
             <ArrowRightIcon />
@@ -1301,7 +1358,7 @@ function OverviewWorkspace({
             title="What needs attention"
             icon={<VerdictIcon />}
           >
-            <p className="text-sm leading-7 text-zinc-400">
+            <p className="text-sm leading-7 text-[#617187]">
               {report.roast}
             </p>
           </ContentCard>
@@ -1313,14 +1370,14 @@ function OverviewWorkspace({
               <button
                 type="button"
                 onClick={() => copyText(report.improvedSummary)}
-                className="inline-flex items-center gap-2 rounded-lg border border-white/[0.09] px-3 py-2 text-xs font-medium text-zinc-500 transition hover:border-zinc-600 hover:text-white"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#D7E3F0] px-3 py-2 text-xs font-medium text-[#617187] transition hover:border-[#8492A5] hover:text-[#35699F]"
               >
                 <CopyIcon />
                 Copy
               </button>
             }
           >
-            <p className="text-sm leading-7 text-zinc-400">
+            <p className="text-sm leading-7 text-[#617187]">
               {report.improvedSummary}
             </p>
           </ContentCard>
@@ -1334,13 +1391,13 @@ function OverviewWorkspace({
                 report.missingKeywords.map((keyword, index) => (
                   <span
                     key={`${keyword}-${index}`}
-                    className="rounded-full border border-orange-500/20 bg-orange-500/[0.07] px-3 py-1.5 text-xs font-medium text-orange-300"
+                    className="rounded-full border border-[#B9D0E8] bg-[#EAF3FF] px-3 py-1.5 text-xs font-medium text-[#35699F]"
                   >
                     {keyword}
                   </span>
                 ))
               ) : (
-                <p className="text-sm text-zinc-600">
+                <p className="text-sm text-[#617187]">
                   No critical keywords identified.
                 </p>
               )}
@@ -1349,18 +1406,18 @@ function OverviewWorkspace({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col justify-between gap-4 rounded-2xl border border-orange-500/20 bg-orange-500/[0.06] p-5 sm:flex-row sm:items-center">
+      <div className="mt-4 flex flex-col justify-between gap-4 rounded-2xl border border-[#B9D0E8] bg-[#EAF3FF] p-5 sm:flex-row sm:items-center">
         <div>
-          <p className="text-sm font-medium text-white">
+          <p className="text-sm font-medium text-[#26364B]">
             Your analysis is complete
           </p>
 
-          <p className="mt-1 text-xs leading-5 text-zinc-600">
+          <p className="mt-1 text-xs leading-5 text-[#617187]">
             Continue to select the role you want to target.
           </p>
 
           {status && (
-            <p className="mt-2 text-xs text-orange-300">
+            <p className="mt-2 text-xs text-[#35699F]">
               {status}
             </p>
           )}
@@ -1369,7 +1426,7 @@ function OverviewWorkspace({
         <button
           type="button"
           onClick={onContinue}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-black transition hover:bg-orange-400"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#477DB8] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#35699F]"
         >
           Continue to jobs
           <ArrowRightIcon />
@@ -1415,7 +1472,7 @@ function JobsWorkspace({
             <button
               type="button"
               onClick={onContinue}
-              className="rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-black hover:bg-orange-400"
+              className="rounded-xl bg-[#477DB8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#35699F]"
             >
               Open tailoring workspace
             </button>
@@ -1438,17 +1495,17 @@ function WorkspacePageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-col justify-between gap-5 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-5 sm:flex-row sm:items-center sm:p-6">
+    <header className="flex flex-col justify-between gap-5 rounded-2xl border border-[#D7E3F0] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-orange-400">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#477DB8]">
           {eyebrow}
         </p>
 
-        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em] text-white sm:text-3xl">
+        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em] text-[#26364B] sm:text-3xl">
           {title}
         </h1>
 
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-600">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#617187]">
           {description}
         </p>
       </div>
@@ -1472,14 +1529,14 @@ function ContentCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-5 sm:p-6">
+    <section className="rounded-2xl border border-[#D7E3F0] bg-white p-5 sm:p-6">
       <div className="flex items-start justify-between gap-5">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-zinc-700">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-[#617187]">
             {eyebrow}
           </p>
 
-          <h2 className="mt-2 text-lg font-semibold text-white">
+          <h2 className="mt-2 text-lg font-semibold text-[#26364B]">
             {title}
           </h2>
         </div>
@@ -1513,20 +1570,20 @@ function PrimaryScoreCard({
       : "Needs work";
 
   return (
-    <article className="rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-5">
+    <article className="rounded-2xl border border-[#D7E3F0] bg-white p-5">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-medium text-zinc-600">
+        <p className="text-xs font-medium text-[#617187]">
           {label}
         </p>
 
         <ScoreRing score={score} />
       </div>
 
-      <p className="mt-5 text-2xl font-semibold text-white">
+      <p className="mt-5 text-2xl font-semibold text-[#26364B]">
         {labelText}
       </p>
 
-      <p className="mt-2 text-xs leading-5 text-zinc-700">
+      <p className="mt-2 text-xs leading-5 text-[#617187]">
         {description}
       </p>
     </article>
@@ -1535,22 +1592,22 @@ function PrimaryScoreCard({
 
 function ProbabilityCard({ value }: { value: string }) {
   return (
-    <article className="rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-5">
+    <article className="rounded-2xl border border-[#D7E3F0] bg-white p-5">
       <div className="flex items-start justify-between">
-        <p className="text-xs font-medium text-zinc-600">
+        <p className="text-xs font-medium text-[#617187]">
           Hiring probability
         </p>
 
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-black/30 text-zinc-600">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] text-[#617187]">
           <TrendIcon />
         </span>
       </div>
 
-      <p className="mt-7 text-2xl font-semibold text-white">
+      <p className="mt-7 text-2xl font-semibold text-[#26364B]">
         {value}
       </p>
 
-      <p className="mt-2 text-xs leading-5 text-zinc-700">
+      <p className="mt-2 text-xs leading-5 text-[#617187]">
         Estimated likelihood based on the current resume.
       </p>
     </article>
@@ -1591,7 +1648,7 @@ function ScoreRing({ score }: { score: number }) {
         />
       </svg>
 
-      <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-white">
+      <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-[#26364B]">
         {score}
       </span>
     </div>
@@ -1608,17 +1665,17 @@ function CompactListCard({
   tone: "positive" | "warning";
 }) {
   return (
-    <section className="rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-5">
+    <section className="rounded-2xl border border-[#D7E3F0] bg-white p-5">
       <div className="flex items-center gap-2">
         <span
           className={`h-2 w-2 rounded-full ${
             tone === "positive"
               ? "bg-emerald-400"
-              : "bg-orange-400"
+              : "bg-[#477DB8]"
           }`}
         />
 
-        <h3 className="text-sm font-medium text-white">
+        <h3 className="text-sm font-medium text-[#26364B]">
           {title}
         </h3>
       </div>
@@ -1628,14 +1685,14 @@ function CompactListCard({
           items.slice(0, 5).map((item, index) => (
             <li
               key={`${item}-${index}`}
-              className="flex gap-3 text-xs leading-6 text-zinc-500"
+              className="flex gap-3 text-xs leading-6 text-[#617187]"
             >
-              <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-zinc-700" />
+              <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-[#8492A5]" />
               {item}
             </li>
           ))
         ) : (
-          <li className="text-xs text-zinc-700">
+          <li className="text-xs text-[#617187]">
             No data available.
           </li>
         )}
@@ -1669,26 +1726,26 @@ function AnalysisProgress({
       : 8;
 
   return (
-    <div className="mt-5 rounded-[1.5rem] border border-orange-500/20 bg-orange-500/[0.045] p-5">
+    <div className="mt-5 rounded-[1.5rem] border border-[#B9D0E8] bg-[#EAF3FF] p-5">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-orange-300">
+          <p className="text-xs font-medium text-[#35699F]">
             OffernHire is working
           </p>
 
-          <p className="mt-1 text-[11px] text-zinc-600">
+          <p className="mt-1 text-[11px] text-[#617187]">
             This usually takes less than a minute.
           </p>
         </div>
 
-        <span className="text-xs font-semibold text-orange-300">
+        <span className="text-xs font-semibold text-[#35699F]">
           {Math.round(progress)}%
         </span>
       </div>
 
-      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-zinc-800">
+      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#D7E3F0]">
         <div
-          className="h-full rounded-full bg-orange-500 transition-all duration-700"
+          className="h-full rounded-full bg-[#477DB8] transition-all duration-700"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -1708,24 +1765,24 @@ function AnalysisProgress({
                   complete
                     ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
                     : active
-                    ? "border-orange-500/40 bg-orange-500/10 text-orange-300"
-                    : "border-white/[0.08] text-zinc-800"
+                    ? "border-[#B9D0E8] bg-[#EAF3FF] text-[#35699F]"
+                    : "border-[#D7E3F0] text-[#8492A5]"
                 }`}
               >
                 {complete ? (
                   <CheckSmallIcon />
                 ) : active ? (
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-orange-400" />
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#477DB8]" />
                 ) : (
-                  <span className="h-1 w-1 rounded-full bg-zinc-800" />
+                  <span className="h-1 w-1 rounded-full bg-[#D7E3F0]" />
                 )}
               </span>
 
               <span
                 className={`text-xs ${
                   complete || active
-                    ? "text-zinc-400"
-                    : "text-zinc-700"
+                    ? "text-[#617187]"
+                    : "text-[#617187]"
                 }`}
               >
                 {item.label}
@@ -1744,22 +1801,22 @@ function JobLoadingState() {
       {[1, 2, 3].map((item) => (
         <div
           key={item}
-          className="animate-pulse rounded-[1.5rem] border border-white/[0.08] bg-[#0d0d0d] p-6"
+          className="animate-pulse rounded-[1.5rem] border border-[#D7E3F0] bg-white p-6"
         >
           <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-zinc-900" />
+            <div className="h-12 w-12 rounded-xl bg-[#EAF3FF]" />
 
             <div className="flex-1">
-              <div className="h-3 w-28 rounded bg-zinc-900" />
-              <div className="mt-3 h-5 w-64 max-w-full rounded bg-zinc-900" />
+              <div className="h-3 w-28 rounded bg-[#EAF3FF]" />
+              <div className="mt-3 h-5 w-64 max-w-full rounded bg-[#EAF3FF]" />
             </div>
 
-            <div className="h-14 w-14 rounded-full bg-zinc-900" />
+            <div className="h-14 w-14 rounded-full bg-[#EAF3FF]" />
           </div>
 
           <div className="mt-6 grid gap-3 md:grid-cols-2">
-            <div className="h-28 rounded-xl bg-zinc-900/70" />
-            <div className="h-28 rounded-xl bg-zinc-900/70" />
+            <div className="h-28 rounded-xl bg-[#EAF3FF]" />
+            <div className="h-28 rounded-xl bg-[#EAF3FF]" />
           </div>
         </div>
       ))}
@@ -1779,16 +1836,16 @@ function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mt-6 flex min-h-[440px] flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-white/[0.09] bg-[#0d0d0d] p-10 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/[0.08] bg-black/30 text-zinc-600">
+    <div className="mt-6 flex min-h-[440px] flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-[#D7E3F0] bg-white p-10 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#D7E3F0] bg-[#F5F8FC] text-[#617187]">
         {icon}
       </div>
 
-      <h2 className="mt-5 text-lg font-medium text-white">
+      <h2 className="mt-5 text-lg font-medium text-[#26364B]">
         {title}
       </h2>
 
-      <p className="mt-2 max-w-md text-sm leading-6 text-zinc-600">
+      <p className="mt-2 max-w-md text-sm leading-6 text-[#617187]">
         {description}
       </p>
 
@@ -1807,17 +1864,17 @@ function ProcessItem({
   description: string;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-white/[0.07] bg-black/20 p-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-orange-500/20 bg-orange-500/[0.07] text-[10px] font-semibold text-orange-300">
+    <div className="flex items-center gap-4 rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] p-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#B9D0E8] bg-[#EAF3FF] text-[10px] font-semibold text-[#35699F]">
         {number}
       </span>
 
       <div>
-        <p className="text-sm font-medium text-zinc-300">
+        <p className="text-sm font-medium text-[#26364B]">
           {title}
         </p>
 
-        <p className="mt-1 text-[11px] text-zinc-700">
+        <p className="mt-1 text-[11px] text-[#617187]">
           {description}
         </p>
       </div>
@@ -1827,9 +1884,9 @@ function ProcessItem({
 
 function TrustMetric({ label }: { label: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-black/20 px-3 py-3">
+    <div className="flex items-center gap-2 rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] px-3 py-3">
       <CheckSmallIcon />
-      <span className="text-[11px] text-zinc-600">
+      <span className="text-[11px] text-[#617187]">
         {label}
       </span>
     </div>
@@ -1844,9 +1901,9 @@ function SidebarMetric({
   value: string;
 }) {
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-black/25 p-3">
-      <p className="text-[10px] text-zinc-700">{label}</p>
-      <p className="mt-1 text-lg font-semibold text-white">
+    <div className="rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] p-3">
+      <p className="text-[10px] text-[#617187]">{label}</p>
+      <p className="mt-1 text-lg font-semibold text-[#26364B]">
         {value}
       </p>
     </div>
@@ -2059,7 +2116,7 @@ function CopyIcon() {
 
 function VerdictIcon() {
   return (
-    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.08] bg-black/30 text-orange-400">
+    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] text-[#477DB8]">
       <svg
         viewBox="0 0 24 24"
         fill="none"

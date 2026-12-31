@@ -2,7 +2,7 @@ import {
   AlignmentType, BorderStyle, Document, HeadingLevel, Packer, Paragraph,
   TextRun,
 } from "docx";
-import { getResumeTemplate } from "./resumeTemplates";
+import { getResumeTemplate, getResumeFontFamily } from "./resumeTemplates";
 
 type ResumeDocxData = {
   candidateName?: string; headline?: string;
@@ -114,7 +114,7 @@ export async function downloadResumeDocx(data: ResumeDocxData) {
       properties: { page: { margin: { top: (tight ? 792 : 1008), right: 1008, bottom: (tight ? 792 : 1008), left: 1008 } } },
       children,
     }],
-    styles: { default: { document: { run: { font: "Aptos", size: 20 } } } },
+    styles: { default: { document: { run: { font: getResumeFontFamily(template.id), size: 20 } } } },
   });
   const blob = await Packer.toBlob(doc);
   const url = URL.createObjectURL(blob);

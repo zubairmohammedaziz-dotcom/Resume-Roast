@@ -1,3 +1,4 @@
+import { getResumeFontFamily } from "./resumeTemplates";
 import type { jsPDF as JsPDFDocument } from "jspdf";
 
 type PdfExperience = {
@@ -64,6 +65,7 @@ type LayoutProfile = {
   experienceGap: number;
   accent: [number, number, number];
   headerAlign: "left" | "center";
+  fontFamily: "helvetica" | "times" | "courier";
 };
 
 const STANDARD_LAYOUT: LayoutProfile = {
@@ -90,6 +92,7 @@ const STANDARD_LAYOUT: LayoutProfile = {
   experienceGap: 3.5,
   accent: [35, 70, 107],
   headerAlign: "center",
+  fontFamily: "helvetica",
 };
 
 const COMPACT_LAYOUT: LayoutProfile = {
@@ -116,6 +119,7 @@ const COMPACT_LAYOUT: LayoutProfile = {
   experienceGap: 2.5,
   accent: [75, 85, 99],
   headerAlign: "center",
+  fontFamily: "helvetica",
 };
 
 
@@ -174,6 +178,12 @@ export async function downloadResumePdf(data: PdfResumeData) {
 
   const profile = { ...chooseLayoutProfile(normalizedData) };
   const templateStyle = PDF_TEMPLATE_STYLES[normalizedData.templateId || "graduate-classic"] || PDF_TEMPLATE_STYLES["graduate-classic"];
+  const selectedFont = getResumeFontFamily(normalizedData.templateId);
+  profile.fontFamily = selectedFont === "Georgia"
+    ? "times"
+    : selectedFont === "Trebuchet MS"
+      ? "helvetica"
+      : "helvetica";
   profile.accent = templateStyle.accent;
   profile.headerAlign = templateStyle.headerAlign;
   if (templateStyle.compact) { profile.bodySize = 8.5; profile.sectionTopGap = 4.5; }
@@ -344,7 +354,7 @@ function renderResume(
     lineHeight: number,
     fontStyle: "normal" | "bold" = "normal"
   ) {
-    doc.setFont("helvetica", fontStyle);
+    doc.setFont(profile.fontFamily, fontStyle);
     doc.setFontSize(fontSize);
 
     const lines = doc.splitTextToSize(text, width) as string[];
@@ -376,7 +386,7 @@ function renderResume(
   }) {
     if (!text) return;
 
-    doc.setFont("helvetica", fontStyle);
+    doc.setFont(profile.fontFamily, fontStyle);
     doc.setFontSize(fontSize);
     doc.setTextColor(...color);
 

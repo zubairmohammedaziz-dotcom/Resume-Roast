@@ -3,7 +3,10 @@ export type ProviderSource =
   | "Jooble"
   | "Greenhouse"
   | "Lever"
-  | "Ashby";
+  | "Ashby"
+  | "RemoteOK"
+  | "Remotive"
+  | "JSearch";
 
 export type ProviderSearchPlan = {
   query: string;

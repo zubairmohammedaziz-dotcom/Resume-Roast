@@ -18,7 +18,7 @@ import {
   Flag,
   Layers3,
   ListChecks,
-  IndianRupee,
+  Banknote,
   Lightbulb,
   MapPin,
   Radio,
@@ -140,7 +140,11 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
       const employment = (job.employmentType || "").toLowerCase();
 
       if (searchQuery.trim() && !searchableText.includes(searchQuery.trim().toLowerCase())) return false;
-      if (selectedLocation !== "all" && (job.location || "").trim().toLowerCase() !== selectedLocation.toLowerCase()) return false;
+      if (
+        selectedLocation !== "all" &&
+        job.workMode !== "remote" &&
+        (job.location || "").trim().toLowerCase() !== selectedLocation.toLowerCase()
+      ) return false;
       if (filterMode === "live" && !(job.isLive && isSafeExternalUrl(job.url))) return false;
       if (filterMode === "saved" && !savedJobs.includes(key)) return false;
       if (filterMode === "remote" && job.workMode !== "remote" && job.workMode !== "hybrid") return false;
@@ -481,13 +485,13 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-zinc-400">Location</span>
+            <span className="mb-1.5 block text-xs font-medium text-zinc-400">City</span>
             <select
               value={selectedLocation}
               onChange={(event) => setSelectedLocation(event.target.value)}
               className="h-12 w-full rounded-xl border border-[#D7E3F0] bg-[#F5F8FC] px-4 text-sm text-[#26364B] outline-none transition hover:border-white/25 focus:border-[#477DB8] focus:ring-2 focus:ring-[#477DB8]/20"
             >
-              <option value="all">All locations</option>
+              <option value="all">All cities</option>
               {availableLocations.map((location) => (
                 <option key={location} value={location}>{location}</option>
               ))}
@@ -749,7 +753,7 @@ export default function JobMatches({ jobs, onPrepareJob, onContinue }: Props) {
 
                         <div className="mt-4 flex flex-wrap gap-2">
                           <MetadataBadge icon={<MapPin className="h-3.5 w-3.5" />} label={job.location || "India"} />
-                          <MetadataBadge icon={<IndianRupee className="h-3.5 w-3.5" />} label={job.salary || "Not disclosed"} />
+                          <MetadataBadge icon={<Banknote className="h-3.5 w-3.5" />} label={job.salary || "Not disclosed"} />
                           <MetadataBadge
                             icon={<BriefcaseBusiness className="h-3.5 w-3.5" />}
                             label={formatEmploymentType(job.employmentType) || job.seniority || intelligence.seniority}
@@ -1618,7 +1622,7 @@ function JobIntelligenceModal({
 
             <div className="mt-4 flex flex-wrap gap-2">
               <MetadataBadge icon={<MapPin className="h-3.5 w-3.5" />} label={job.location || "India"} />
-              <MetadataBadge icon={<IndianRupee className="h-3.5 w-3.5" />} label={job.salary || "Not disclosed"} />
+              <MetadataBadge icon={<Banknote className="h-3.5 w-3.5" />} label={job.salary || "Not disclosed"} />
               <MetadataBadge icon={<BriefcaseBusiness className="h-3.5 w-3.5" />} label={formatEmploymentType(job.employmentType) || job.seniority || intelligence.seniority} />
               {formatPostedDate(job.postedAt) && <MetadataBadge icon={<CalendarDays className="h-3.5 w-3.5" />} label={formatPostedDate(job.postedAt)} />}
             </div>

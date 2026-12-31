@@ -49,3 +49,28 @@ export function recommendResumeTemplate(experienceCount = 0, educationCount = 0,
   if (educationCount > 0 && experienceCount === 0) return "graduate-classic";
   return "professional-entry";
 }
+
+
+export type ResumeFontFamily = "Arial" | "Georgia" | "Trebuchet MS";
+
+export function getResumeFontFamily(id?: string): ResumeFontFamily {
+  const serifTemplates = [
+    "academic-projects",
+    "minimalist",
+    "senior-leadership",
+    "executive-classic",
+    "strategic-leader",
+  ];
+
+  const modernTemplates = [
+    "modern-starter",
+    "skills-first",
+    "achievement-driven",
+    "premium-professional",
+    "boardroom-executive",
+  ];
+
+  if (serifTemplates.includes(id || "")) return "Georgia";
+  if (modernTemplates.includes(id || "")) return "Trebuchet MS";
+  return "Arial";
+}

@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import openai from "../../../lib/openai";
 import { fetchGreenhouseJobs } from "../../../lib/jobs/providers/greenhouse";
 import { GREENHOUSE_BOARDS } from "../../../lib/jobs/providers/greenhouse-directory";
+import { fetchLeverJobs } from "../../../lib/jobs/providers/lever";
+import { fetchAshbyJobs } from "../../../lib/jobs/providers/ashby";
+import { fetchRemoteOKJobs } from "../../../lib/jobs/providers/remoteok";
+import { fetchRemotiveJobs } from "../../../lib/jobs/providers/remotive";
+import { fetchJSearchJobs } from "../../../lib/jobs/providers/jsearch";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -24,6 +29,26 @@ type SearchProfile = {
   employmentTypes: EmploymentType[];
 };
 
+type SearchCountry = "in" | "gb" | "ca" | "sg" | "au" | "us" | "de" | "nl";
+
+type CountryConfig = {
+  code: SearchCountry;
+  name: string;
+  currency: string;
+  locale: string;
+};
+
+const SEARCH_COUNTRIES: Record<SearchCountry, CountryConfig> = {
+  in: { code: "in", name: "India", currency: "INR", locale: "en-IN" },
+  gb: { code: "gb", name: "United Kingdom", currency: "GBP", locale: "en-GB" },
+  ca: { code: "ca", name: "Canada", currency: "CAD", locale: "en-CA" },
+  sg: { code: "sg", name: "Singapore", currency: "SGD", locale: "en-SG" },
+  au: { code: "au", name: "Australia", currency: "AUD", locale: "en-AU" },
+  us: { code: "us", name: "United States", currency: "USD", locale: "en-US" },
+  de: { code: "de", name: "Germany", currency: "EUR", locale: "de-DE" },
+  nl: { code: "nl", name: "Netherlands", currency: "EUR", locale: "nl-NL" },
+};
+
 type SearchPlan = {
   query: string;
   location: string;
@@ -41,7 +66,7 @@ type NormalizedJob = {
   salaryMax: number | null;
   salaryIsPredicted: boolean;
   description: string;
-  source: "Adzuna" | "Jooble" | "Greenhouse";
+  source: "Adzuna" | "Jooble" | "Greenhouse" | "Lever" | "Ashby" | "RemoteOK" | "Remotive" | "JSearch";
   url: string;
   postedAt: string;
   employmentType: string;
@@ -101,9 +126,11 @@ const searchProfileSchema = {
 } as const;
 
 const PROFILE_INSTRUCTIONS = `
-You are a senior India recruiter and job-search strategist.
+You are a senior international recruiter and job-search strategist.
 
-Create a precise profile for finding LIVE jobs through the Adzuna and Jooble APIs in India.
+Create a precise profile for finding live jobs in the selected target country across the available job providers.
+
+The target country is supplied separately in the search request. Build role titles and search queries that are relevant to that country's employment market. Do not assume the candidate is searching in India unless India is explicitly selected.
 
 RULES
 - Use only facts supported by the resume report.
@@ -123,7 +150,6 @@ RULES
 `;
 
 const MAX_REPORT_LENGTH = 100_000;
-const MAX_RESULTS = 10;
 const MIN_MATCH_SCORE = 48;
 
 export async function POST(req: NextRequest) {
@@ -140,9 +166,15 @@ export async function POST(req: NextRequest) {
     const adzunaConfigured =
       Boolean(process.env.ADZUNA_APP_ID) && Boolean(process.env.ADZUNA_APP_KEY);
     const joobleConfigured = Boolean(process.env.JOOBLE_API_KEY);
+    const jsearchConfigured = Boolean(process.env.JSEARCH_API_KEY);
     const greenhouseConfigured = GREENHOUSE_BOARDS.length > 0;
+    const leverBoards = parseProviderBoards(process.env.LEVER_BOARDS);
+    const ashbyBoards = parseProviderBoards(process.env.ASHBY_BOARDS);
+    const leverConfigured = leverBoards.length > 0;
+    const ashbyConfigured = ashbyBoards.length > 0;
 
-    if (!adzunaConfigured && !joobleConfigured && !greenhouseConfigured) {
+    if (!adzunaConfigured && !joobleConfigured && !jsearchConfigured && !greenhouseConfigured &&
+        !leverConfigured && !ashbyConfigured) {
       return NextResponse.json(
         {
           success: false,
@@ -153,6 +185,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const requestedCountry =
+      typeof body.country === "string" ? body.country : "in";
+
+    if (!Object.prototype.hasOwnProperty.call(SEARCH_COUNTRIES, requestedCountry)) {
+      return NextResponse.json(
+        { success: false, message: "Unsupported search country." },
+        { status: 400 },
+      );
+    }
+
+    const country = SEARCH_COUNTRIES[requestedCountry as SearchCountry];
     const report = body.report;
     const reportText = JSON.stringify(report);
 
@@ -163,27 +206,40 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const profile = await createSearchProfile(reportText);
-    const plans = buildSearchPlans(profile, report);
+    const profile = await createSearchProfile(reportText, country);
+    const plans = buildSearchPlans(profile, country);
 
-    const [adzunaJobs, joobleJobs, greenhouseJobs] = await Promise.all([
-      adzunaConfigured ? fetchAdzunaJobs(plans) : Promise.resolve([]),
-      joobleConfigured ? fetchJoobleJobs(plans) : Promise.resolve([]),
-      greenhouseConfigured
-        ? fetchGreenhouseJobs(GREENHOUSE_BOARDS, plans)
+    const [
+      adzunaJobs,
+      joobleJobs,
+      greenhouseJobs,
+      leverJobs,
+      ashbyJobs,
+      remoteOKJobs,
+      remotiveJobs,
+      jsearchJobs,
+    ] = await Promise.all([
+      adzunaConfigured ? fetchAdzunaJobs(plans, country) : Promise.resolve([]),
+      joobleConfigured && country.code === "in"
+        ? fetchJoobleJobs(plans)
         : Promise.resolve([]),
+      greenhouseConfigured ? fetchGreenhouseJobs(GREENHOUSE_BOARDS, plans) : Promise.resolve([]),
+      leverConfigured ? fetchLeverJobs(leverBoards, plans) : Promise.resolve([]),
+      ashbyConfigured ? fetchAshbyJobs(ashbyBoards, plans) : Promise.resolve([]),
+      fetchRemoteOKJobs(plans),
+      fetchRemotiveJobs(plans),
+      jsearchConfigured ? fetchJSearchJobs(plans, country.code, country.name) : Promise.resolve([]),
     ]);
-
-    const normalizedGreenhouseJobs: NormalizedJob[] =
-      greenhouseJobs.map((job) => ({
-        ...job,
-        source: "Greenhouse",
-      }));
 
     const liveJobs = dedupeJobs([
       ...adzunaJobs,
       ...joobleJobs,
-      ...normalizedGreenhouseJobs,
+      ...greenhouseJobs,
+      ...leverJobs,
+      ...ashbyJobs,
+      ...remoteOKJobs,
+      ...remotiveJobs,
+      ...jsearchJobs,
     ]);
 
     if (liveJobs.length === 0) {
@@ -202,7 +258,7 @@ export async function POST(req: NextRequest) {
       .filter((job) => job.match >= MIN_MATCH_SCORE)
       .sort(compareRankedJobs);
 
-    const selected = diversifyResults(ranked, MAX_RESULTS);
+    const selected = ranked;
 
     if (selected.length === 0) {
       return NextResponse.json(
@@ -256,11 +312,11 @@ export async function POST(req: NextRequest) {
   }
 }
 
-async function createSearchProfile(reportText: string): Promise<SearchProfile> {
+async function createSearchProfile(reportText: string, country: CountryConfig): Promise<SearchProfile> {
   const response = await openai.responses.create({
     model: "gpt-4.1-mini",
     instructions: PROFILE_INSTRUCTIONS,
-    input: `CURRENT RESUME REPORT\n---------------------\n${reportText}\n\nCreate the most accurate India-focused search profile. Return only the structured result.`,
+    input: `TARGET COUNTRY: ${country.name}\nCOUNTRY CODE: ${country.code}\n\nCURRENT RESUME REPORT\n---------------------\n${reportText}\n\nCreate the most accurate search profile for the target country. Return only the structured result.`,
     text: {
       format: {
         type: "json_schema",
@@ -307,7 +363,7 @@ async function createSearchProfile(reportText: string): Promise<SearchProfile> {
 
 function buildSearchPlans(
   profile: SearchProfile,
-  report: UnknownRecord,
+  country: CountryConfig,
 ): SearchPlan[] {
   const roles = uniqueStrings(
     [
@@ -318,87 +374,31 @@ function buildSearchPlans(
     6,
   );
 
-  const locations = uniqueStrings(
-    [...profile.preferredLocations, extractLocation(report)],
-    2,
-  )
-    .map(normalizeIndiaLocation)
-    .filter(Boolean);
+  const plans: SearchPlan[] = [];
+  const modes: Exclude<WorkMode, "unknown">[] = ["remote", "hybrid", "onsite"];
 
-  const primaryLocation = locations[0] || "India";
-  const secondaryLocation =
-    locations.find(
-      (value) =>
-        normalizeForMatch(value) !== normalizeForMatch(primaryLocation),
-    ) || "India";
-
-  const plans: SearchPlan[] = roles.slice(0, 4).map((query) => ({
-    query,
-    location: primaryLocation,
-    workMode: "any",
-    employmentType: "any",
-  }));
-
-  if (
-    normalizeForMatch(secondaryLocation) !== normalizeForMatch(primaryLocation)
-  ) {
-    plans.push({
-      query: roles[0],
-      location: secondaryLocation,
-      workMode: "any",
-      employmentType: "any",
-    });
-  }
-
-  if (profile.workModes.includes("remote")) {
-    plans.push({
-      query: `${roles[0]} remote`,
-      location: "India",
-      workMode: "remote",
-      employmentType: "any",
-    });
-
-    if (roles[1]) {
+  for (const workMode of modes) {
+    for (const query of roles.slice(0, 4)) {
       plans.push({
-        query: `${roles[1]} work from home`,
-        location: "India",
-        workMode: "remote",
+        query:
+          workMode === "remote"
+            ? `${query} remote`
+            : workMode === "hybrid"
+              ? `${query} hybrid`
+              : query,
+        location: country.name,
+        workMode,
         employmentType: "any",
       });
     }
   }
 
-  if (profile.employmentTypes.includes("part_time")) {
-    plans.push({
-      query: roles[0],
-      location: primaryLocation,
-      workMode: "any",
-      employmentType: "part_time",
-    });
-  }
-
-  if (profile.employmentTypes.includes("contract")) {
-    plans.push({
-      query: roles[0],
-      location: primaryLocation,
-      workMode: "any",
-      employmentType: "contract",
-    });
-  }
-
-  if (profile.employmentTypes.includes("internship")) {
-    plans.push({
-      query: `${roles[0]} intern`,
-      location: primaryLocation,
-      workMode: "any",
-      employmentType: "internship",
-    });
-  }
-
-  return dedupeSearchPlans(plans).slice(0, 8);
+  return dedupeSearchPlans(plans);
 }
-
-async function fetchAdzunaJobs(plans: SearchPlan[]): Promise<NormalizedJob[]> {
+async function fetchAdzunaJobs(
+  plans: SearchPlan[],
+  country: CountryConfig,
+): Promise<NormalizedJob[]> {
   const appId = process.env.ADZUNA_APP_ID;
   const appKey = process.env.ADZUNA_APP_KEY;
   if (!appId || !appKey) return [];
@@ -418,7 +418,7 @@ async function fetchAdzunaJobs(plans: SearchPlan[]): Promise<NormalizedJob[]> {
     if (plan.employmentType === "part_time") params.set("part_time", "1");
     if (plan.employmentType === "contract") params.set("contract", "1");
 
-    const endpoint = `https://api.adzuna.com/v1/api/jobs/in/search/1?${params.toString()}`;
+    const endpoint = `https://api.adzuna.com/v1/api/jobs/${country.code}/search/1?${params.toString()}`;
 
     try {
       const response = await fetchWithTimeout(
@@ -455,7 +455,7 @@ async function fetchAdzunaJobs(plans: SearchPlan[]): Promise<NormalizedJob[]> {
 
       return results
         .filter(isRecord)
-        .map(normalizeAdzunaJob)
+        .map((item) => normalizeAdzunaJob(item, country))
         .filter((job): job is NormalizedJob => Boolean(job))
         .filter((job) => matchesSearchPlan(job, plan));
     } catch (error) {
@@ -547,6 +547,18 @@ async function fetchJoobleJobs(plans: SearchPlan[]): Promise<NormalizedJob[]> {
   );
 }
 
+function parseProviderBoards(value: string | undefined): Array<{ slug: string; companyName: string }> {
+  if (!value) return [];
+  return value.split(",").flatMap((entry) => {
+    const separator = entry.indexOf(":");
+    if (separator < 1) return [];
+    const slug = entry.slice(0, separator).trim();
+    const companyName = entry.slice(separator + 1).trim();
+    if (!slug || !companyName || !/^[a-zA-Z0-9_-]+$/.test(slug)) return [];
+    return [{ slug, companyName }];
+  });
+}
+
 function normalizeJoobleJob(item: UnknownRecord): NormalizedJob | null {
   const title = stripHtml(cleanString(item.title));
   const link = ensureHttps(cleanString(item.link));
@@ -597,7 +609,10 @@ function parseJoobleSalary(value: string): {
   };
 }
 
-function normalizeAdzunaJob(item: UnknownRecord): NormalizedJob | null {
+function normalizeAdzunaJob(
+  item: UnknownRecord,
+  country: CountryConfig,
+): NormalizedJob | null {
   const title = stripHtml(cleanString(item.title));
   const redirectUrl = ensureHttps(cleanString(item.redirect_url));
   if (!title || !isSafeAdzunaUrl(redirectUrl)) return null;
@@ -642,8 +657,14 @@ function normalizeAdzunaJob(item: UnknownRecord): NormalizedJob | null {
     id: `adzuna:${cleanString(item.id) || redirectUrl}`,
     company: company || "Employer not listed",
     role: title,
-    location: displayLocation || area.slice(-2).reverse().join(", ") || "India",
-    salary: formatSalary(salaryMin, salaryMax, salaryIsPredicted),
+    location: displayLocation || area.slice(-2).reverse().join(", ") || country.name,
+    salary: formatSalary(
+      salaryMin,
+      salaryMax,
+      salaryIsPredicted,
+      country.currency,
+      country.locale,
+    ),
     salaryMin,
     salaryMax,
     salaryIsPredicted,
@@ -658,7 +679,7 @@ function normalizeAdzunaJob(item: UnknownRecord): NormalizedJob | null {
 }
 
 function matchesSearchPlan(job: NormalizedJob, plan: SearchPlan): boolean {
-  if (plan.workMode === "remote" && job.workMode !== "remote") return false;
+  if (plan.workMode !== "any" && job.workMode !== plan.workMode) return false;
   if (
     plan.employmentType === "part_time" &&
     !containsPhrase(job.employmentType, "part time")
@@ -955,7 +976,7 @@ function dedupeJobs(jobs: NormalizedJob[]): NormalizedJob[] {
 
     const company = normalizeCompany(job.company);
     const title = normalizeTitle(job.role);
-    const location = normalizeForMatch(normalizeIndiaLocation(job.location));
+    const location = normalizeForMatch(normalizeMarketLocation(job.location));
 
     const isDuplicate = output.some((existing) => {
       if (
@@ -971,7 +992,7 @@ function dedupeJobs(jobs: NormalizedJob[]): NormalizedJob[] {
       const existingCompany = normalizeCompany(existing.company);
       const existingTitle = normalizeTitle(existing.role);
       const existingLocation = normalizeForMatch(
-        normalizeIndiaLocation(existing.location),
+        normalizeMarketLocation(existing.location),
       );
 
       if (
@@ -1290,7 +1311,7 @@ function calculateLocationFit(location: string, preferred: string[]): number {
   }
 
   const preferredLocations = preferred
-    .map((value) => normalizeForMatch(normalizeIndiaLocation(value)))
+    .map((value) => normalizeForMatch(normalizeMarketLocation(value)))
     .filter((value) => value && value !== "india");
 
   if (
@@ -1380,18 +1401,23 @@ function extractLocation(report: UnknownRecord): string {
   return "";
 }
 
-function normalizeIndiaLocation(value: string): string {
-  const cleaned = cleanString(value)
+function normalizeMarketLocation(value: string, country?: string): string {
+  let cleaned = cleanString(value)
     .replace(/\b(remote|work from home|wfh)\b/gi, "")
-    .replace(/\s*,?\s*india\s*$/i, "")
     .replace(/\s+/g, " ")
     .replace(/^,\s*|\s*,$/g, "")
     .trim();
-  return cleaned || "India";
+
+  if (country) {
+    const suffix = new RegExp(`\\s*,?\\s*${country.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}\\s*$`, "i");
+    cleaned = cleaned.replace(suffix, "").trim();
+  }
+
+  return cleaned;
 }
 
 function normalizeProviderLocation(value: string): string {
-  return normalizeIndiaLocation(value) || "India";
+  return normalizeMarketLocation(value);
 }
 
 function detectWorkMode(value: string): WorkMode {
@@ -1459,14 +1485,23 @@ function formatSalary(
   minimum: number | null,
   maximum: number | null,
   predicted: boolean,
+  currency = "INR",
+  locale = "en-IN",
 ): string {
   if (minimum === null && maximum === null) return "Not disclosed";
+
   const format = (value: number) =>
-    new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(value);
+    new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(value);
+
   const value =
     minimum !== null && maximum !== null
-      ? `INR ${format(minimum)} - ${format(maximum)} per year`
-      : `INR ${format((minimum ?? maximum) as number)} per year`;
+      ? `${format(minimum)} - ${format(maximum)} per year`
+      : `${format((minimum ?? maximum) as number)} per year`;
+
   return predicted ? `${value} (estimated)` : value;
 }
 
