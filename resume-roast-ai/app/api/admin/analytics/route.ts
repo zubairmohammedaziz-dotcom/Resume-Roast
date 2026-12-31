@@ -5,7 +5,7 @@ import {
   protos,
 } from "@google-analytics/data";
 
-import { authOptions } from "../../auth/[...nextauth]/route";
+import { authOptions } from "@/lib/authOptions";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
