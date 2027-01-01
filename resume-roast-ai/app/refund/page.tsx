@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RefundPage() {
   return (
-    <main className="min-h-screen bg-zinc-950 px-6 py-16 text-zinc-300">
+    <main className="offernhire-public-page min-h-screen bg-zinc-950 px-6 py-16 text-zinc-300">
       <BrandHeader />
       <div className="mx-auto max-w-4xl">
         <Link
