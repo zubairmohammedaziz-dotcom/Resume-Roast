@@ -17,6 +17,7 @@ export async function fetchRemotiveJobs(plans: ProviderSearchPlan[]): Promise<Pr
   try {
     const response = await fetch("https://remotive.com/api/remote-jobs", {
       headers: { Accept: "application/json", "User-Agent": "OffernHire/1.0" },
+      signal: AbortSignal.timeout(12000),
       next: { revalidate: 21600 },
     });
     if (!response.ok) return [];

@@ -30,7 +30,7 @@ export async function fetchLeverJobs(boards: Board[], plans: ProviderSearchPlan[
     try {
       const response = await fetch(
         `https://api.lever.co/v0/postings/${encodeURIComponent(board.slug)}?mode=json`,
-        { headers: { Accept: "application/json" }, next: { revalidate: 3600 } },
+        { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(12000), next: { revalidate: 3600 } },
       );
       if (!response.ok) return [];
       const data = await response.json() as Item[];

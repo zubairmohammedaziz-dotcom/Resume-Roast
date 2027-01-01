@@ -17,6 +17,7 @@ export async function fetchRemoteOKJobs(plans: ProviderSearchPlan[]): Promise<Pr
   try {
     const response = await fetch("https://remoteok.com/api", {
       headers: { Accept: "application/json", "User-Agent": "OffernHire/1.0" },
+      signal: AbortSignal.timeout(12000),
       next: { revalidate: 3600 },
     });
     if (!response.ok) return [];

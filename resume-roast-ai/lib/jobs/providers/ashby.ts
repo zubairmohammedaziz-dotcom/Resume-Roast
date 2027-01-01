@@ -30,7 +30,7 @@ export async function fetchAshbyJobs(boards: Board[], plans: ProviderSearchPlan[
     try {
       const response = await fetch(
         `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(board.slug)}?includeCompensation=true`,
-        { headers: { Accept: "application/json" }, next: { revalidate: 3600 } },
+        { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(12000), next: { revalidate: 3600 } },
       );
       if (!response.ok) return [];
       const payload = await response.json() as { jobs?: Item[] };

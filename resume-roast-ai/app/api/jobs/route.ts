@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import openai from "../../../lib/openai";
 import { fetchGreenhouseJobs } from "../../../lib/jobs/providers/greenhouse";
@@ -206,7 +207,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const profile = await createSearchProfile(reportText, country);
+    const profile = await getCachedSearchProfile(reportText, country);
     const plans = buildSearchPlans(profile, country);
 
     const [
@@ -309,6 +310,60 @@ export async function POST(req: NextRequest) {
       },
       { status: 500 },
     );
+  }
+}
+
+
+const SEARCH_PROFILE_CACHE_TTL_MS = 10 * 60 * 1000;
+const SEARCH_PROFILE_CACHE_MAX_ENTRIES = 100;
+
+const searchProfileCache = new Map<
+  string,
+  { profile: SearchProfile; expiresAt: number }
+>();
+
+const searchProfileInFlight = new Map<string, Promise<SearchProfile>>();
+
+async function getCachedSearchProfile(
+  reportText: string,
+  country: CountryConfig,
+): Promise<SearchProfile> {
+  const key = createHash("sha256")
+    .update(country.code)
+    .update("\\0")
+    .update(reportText)
+    .digest("hex");
+
+  const cached = searchProfileCache.get(key);
+
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.profile;
+  }
+
+  if (cached) searchProfileCache.delete(key);
+
+  const existing = searchProfileInFlight.get(key);
+  if (existing) return existing;
+
+  const pending = createSearchProfile(reportText, country);
+  searchProfileInFlight.set(key, pending);
+
+  try {
+    const profile = await pending;
+
+    if (searchProfileCache.size >= SEARCH_PROFILE_CACHE_MAX_ENTRIES) {
+      const oldestKey = searchProfileCache.keys().next().value;
+      if (oldestKey) searchProfileCache.delete(oldestKey);
+    }
+
+    searchProfileCache.set(key, {
+      profile,
+      expiresAt: Date.now() + SEARCH_PROFILE_CACHE_TTL_MS,
+    });
+
+    return profile;
+  } finally {
+    searchProfileInFlight.delete(key);
   }
 }
 
