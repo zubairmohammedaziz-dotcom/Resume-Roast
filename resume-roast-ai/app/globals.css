@@ -136,10 +136,11 @@ img,video,canvas { max-width: 100%; height: auto; }
 ) { color: var(--foreground) !important; }
 
 /* Brand blue replaces legacy orange and purple accent utilities. */
-:is(a,button)[class~="bg-orange-500"],
-:is(a,button)[class~="bg-orange-400"],
-:is(a,button)[class~="bg-purple-600"],
-:is(a,button)[class~="bg-violet-600"] {
+:is(
+  [class~="bg-orange-500"],[class~="bg-orange-400"],
+  [class~="bg-purple-600"],[class~="bg-purple-500"],
+  [class~="bg-violet-600"],[class~="bg-violet-500"]
+) {
   background-color: var(--primary) !important;
   border-color: var(--primary) !important;
   color: #FFFFFF !important;
@@ -152,7 +153,8 @@ img,video,canvas { max-width: 100%; height: auto; }
 }
 :is([class~="text-orange-300"],[class~="text-orange-400"],[class~="text-orange-500"],
 [class~="text-purple-300"],[class~="text-purple-400"],[class~="text-purple-500"],
-[class~="text-violet-300"],[class~="text-violet-400"],[class~="text-violet-500"]) {
+[class~="text-violet-300"],[class~="text-violet-400"],[class~="text-violet-500"],
+[class~="text-orange-600"],[class~="text-purple-600"],[class~="text-violet-600"]) {
   color: var(--primary) !important;
 }
 :is([class~="border-orange-400"],[class~="border-orange-500"],[class~="border-purple-400"],
@@ -162,7 +164,8 @@ img,video,canvas { max-width: 100%; height: auto; }
 :is([class~="bg-orange-50"],[class~="bg-orange-100"],[class~="bg-orange-500/5"],
 [class~="bg-orange-500/[0.04]"],[class~="bg-orange-500/[0.05]"],[class~="bg-orange-500/[0.06]"],
 [class~="bg-orange-500/[0.07]"],[class~="bg-orange-500/[0.08]"],
-[class~="bg-purple-50"],[class~="bg-purple-100"],[class~="bg-violet-50"],[class~="bg-violet-100"]) {
+[class~="bg-purple-50"],[class~="bg-purple-100"],[class~="bg-purple-500/10"],
+[class~="bg-purple-500/[0.06]"],[class~="bg-violet-50"],[class~="bg-violet-100"]) {
   background-color: var(--primary-soft) !important;
 }
 :is([class~="bg-zinc-700"],[class~="bg-zinc-600"]) {
