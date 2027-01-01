@@ -1,5 +1,6 @@
 "use client";
 
+import BrandHeader from "@/components/BrandHeader";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -632,6 +633,7 @@ export default function Dashboard() {
 
   return (
     <main className="min-h-screen bg-black text-white">
+      <BrandHeader />
       <DashboardHeader
         userName={session?.user?.name}
         userEmail={session?.user?.email}
