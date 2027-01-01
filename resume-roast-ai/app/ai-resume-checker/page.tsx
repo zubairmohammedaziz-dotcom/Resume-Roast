@@ -120,7 +120,7 @@ const faqs = [
 
 export default function AIResumeCheckerPage() {
   return (
-    <main className="min-h-screen bg-[#07070a] text-white">
+    <main className="offernhire-public-page min-h-screen bg-[#07070a] text-white">
       <BrandHeader />
       <section className="mx-auto max-w-6xl px-6 py-20 text-center md:py-28">
         <p className="mb-5 text-sm font-semibold uppercase tracking-[0.25em] text-purple-400">
