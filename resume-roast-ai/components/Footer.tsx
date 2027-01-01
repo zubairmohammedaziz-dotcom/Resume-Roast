@@ -18,7 +18,7 @@ export default function Footer() {
               className="inline-flex items-center gap-3"
             >
               <Image
-                src="/branding/offernhire-logo.png"
+                src="/branding/offernhire-logo-skyblue.svg"
                 alt="OffernHire — From Resume to Offer Letter, Your Career Copilot"
                 width={420}
                 height={140}
