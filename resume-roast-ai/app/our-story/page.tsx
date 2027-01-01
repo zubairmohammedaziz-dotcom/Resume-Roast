@@ -7,7 +7,7 @@ export default function OurStoryPage() {
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-black px-6 py-20 text-white">
+      <main className="offernhire-public-page min-h-screen bg-black px-6 py-20 text-white">
         <div className="mx-auto max-w-5xl">
           {/* Hero */}
           <section className="text-center">
