@@ -26,7 +26,7 @@ export default function ResumeTailorPage() {
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-black px-6 py-20 text-white">
+      <main className="offernhire-public-page min-h-screen bg-black px-6 py-20 text-white">
         <section className="mx-auto max-w-5xl text-center">
           <p className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-orange-400">
             AI Resume Tailor
