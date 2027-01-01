@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function HowItWorksPage() {
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="offernhire-public-page min-h-screen bg-black text-white">
       <Navbar />
 
       <section className="mx-auto max-w-5xl px-6 py-24">
