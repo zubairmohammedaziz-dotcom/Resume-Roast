@@ -1,9 +1,11 @@
+import BrandHeader from "@/components/BrandHeader";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 
 export default function SuccessPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-black px-6">
+      <BrandHeader />
       <div className="w-full max-w-2xl rounded-3xl border border-zinc-800 bg-zinc-950 p-8 text-center shadow-2xl sm:p-10">
         <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-500/10">
           <CheckCircle2 className="h-10 w-10 text-green-400" />
