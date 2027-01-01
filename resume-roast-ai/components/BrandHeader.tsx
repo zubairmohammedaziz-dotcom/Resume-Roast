@@ -7,7 +7,7 @@ export default function BrandHeader() {
       <div className="mx-auto flex min-h-[104px] max-w-7xl items-center justify-center px-4 py-4 sm:min-h-[132px]">
         <Link href="/" aria-label="OffernHire home" className="inline-flex">
           <Image
-            src="/branding/offernhire-logo.png"
+            src="/branding/offernhire-logo-skyblue.svg"
             alt="OffernHire — From Resume to Offer Letter, Your Career Copilot"
             width={420}
             height={140}
