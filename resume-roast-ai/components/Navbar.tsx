@@ -53,7 +53,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="border-b border-zinc-800 bg-black">
+    <header className="offernhire-navbar border-b border-zinc-800 bg-black">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         {/* Logo */}
         <Link
@@ -162,14 +162,14 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                className="rounded-xl border border-zinc-700 px-3 py-2 text-xs font-bold text-white transition hover:border-orange-500 hover:text-orange-400 sm:px-4 sm:text-sm"
+                className="offernhire-sign-in rounded-xl border border-zinc-700 px-3 py-2 text-xs font-bold text-white transition hover:border-orange-500 hover:text-orange-400 sm:px-4 sm:text-sm"
               >
                 Sign In
               </button>
 
               <Link
                 href="/resume-analyzer"
-                className="hidden rounded-xl bg-orange-500 px-3 py-2 text-xs font-black text-black transition hover:bg-orange-400 sm:block sm:px-5 sm:text-sm"
+                className="offernhire-primary-action hidden rounded-xl bg-orange-500 px-3 py-2 text-xs font-black text-black transition hover:bg-orange-400 sm:block sm:px-5 sm:text-sm"
               >
                 Get Started
               </Link>
