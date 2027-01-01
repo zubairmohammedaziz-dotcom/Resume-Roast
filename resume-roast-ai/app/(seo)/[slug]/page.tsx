@@ -1,3 +1,4 @@
+import BrandHeader from "@/components/BrandHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -54,6 +55,7 @@ export default async function SEOPage({
 
   return (
     <main className="min-h-screen bg-[#07070a] text-white">
+      <BrandHeader />
       <section className="mx-auto max-w-5xl px-6 py-20 text-center md:py-24">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-purple-400">
           OffernHire Career Copilot
