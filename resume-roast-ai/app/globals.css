@@ -193,3 +193,59 @@ input, select, textarea {
   background-color: var(--surface);
 }
 table { border-color: var(--border); }
+
+
+/* Homepage surfaces follow the approved pale-sky / navy reference. */
+.offernhire-home-hero {
+  background: linear-gradient(145deg, #E5F5FF 0%, #DDF1FF 58%, #D5EDFF 100%) !important;
+  border-color: #B9DDF6 !important;
+  box-shadow: 0 24px 72px rgba(31, 91, 145, .10) !important;
+}
+.offernhire-home-hero :is([class~="text-white"], [class~="text-zinc-200"], [class~="text-zinc-300"]) {
+  color: var(--navy) !important;
+}
+.offernhire-home-hero :is([class~="text-zinc-400"], [class~="text-zinc-500"], [class~="text-zinc-600"]) {
+  color: #536B86 !important;
+}
+.offernhire-home-hero [class*="from-orange-"] {
+  --tw-gradient-from: #2878D0 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(40 120 208 / 0) var(--tw-gradient-to-position) !important;
+}
+.offernhire-home-hero [class*="via-orange-"] { --tw-gradient-via: #4A9AE8 !important; }
+.offernhire-home-hero [class*="to-orange-"] { --tw-gradient-to: #2878D0 !important; }
+.offernhire-home-hero [class*="shadow-[0_0_"] {
+  box-shadow: 0 8px 24px rgba(40, 120, 208, .14) !important;
+}
+
+.offernhire-feature-section {
+  background: linear-gradient(155deg, #FFFFFF 0%, #F1F8FF 100%) !important;
+  border-color: var(--border) !important;
+  box-shadow: 0 20px 64px rgba(31, 91, 145, .08) !important;
+}
+.offernhire-feature-section :is([class~="text-white"], [class~="text-zinc-200"], [class~="text-zinc-300"]) {
+  color: var(--navy) !important;
+}
+.offernhire-feature-section :is([class~="text-zinc-400"], [class~="text-zinc-500"], [class~="text-zinc-600"], [class~="text-zinc-700"]) {
+  color: var(--muted) !important;
+}
+.offernhire-feature-section [class*="from-orange-"] {
+  --tw-gradient-from: #2878D0 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(40 120 208 / 0) var(--tw-gradient-to-position) !important;
+}
+.offernhire-feature-section [class*="via-orange-"] { --tw-gradient-via: #4A9AE8 !important; }
+.offernhire-feature-section [class*="to-orange-"] { --tw-gradient-to: #2878D0 !important; }
+
+.offernhire-footer {
+  background: var(--navy) !important;
+  border-color: rgba(255,255,255,.18) !important;
+  color: #FFFFFF !important;
+}
+.offernhire-footer :is(h4, a, p, li, span, svg) { color: #E6F1FC; }
+.offernhire-footer a:hover { color: #A9D9FF !important; }
+.offernhire-footer [class*="border-white/"] { border-color: rgba(255,255,255,.2) !important; }
+
+/* Keep the site in light mode, including on devices configured for dark mode. */
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: light; }
+  body { background: var(--background); color: var(--foreground); }
+}
