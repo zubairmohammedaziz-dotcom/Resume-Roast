@@ -2,7 +2,7 @@ export default function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative isolate overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#090909] px-4 py-12 shadow-[0_36px_120px_rgba(0,0,0,0.48)] sm:px-8 sm:py-16 md:px-12 md:py-24 lg:px-16"
+      className="offernhire-home-hero relative isolate overflow-hidden rounded-[2rem] border border-sky-200 bg-[#DDF1FF] px-4 py-12 shadow-[0_36px_120px_rgba(0,0,0,0.48)] sm:px-8 sm:py-16 md:px-12 md:py-24 lg:px-16"
     >
       <div
         aria-hidden="true"
