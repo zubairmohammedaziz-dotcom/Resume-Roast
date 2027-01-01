@@ -62,7 +62,7 @@ export default function Navbar() {
           className="flex min-w-0 items-center gap-3"
         >
           <Image
-            src="/branding/offernhire-logo.png"
+            src="/branding/offernhire-logo-skyblue.svg"
             alt="OffernHire — From Resume to Offer Letter, Your Career Copilot"
             width={420}
             height={140}
@@ -162,7 +162,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                className="rounded-xl border border-white/50 px-3 py-2 text-xs font-bold text-white transition hover:border-sky-200 hover:text-sky-200 sm:px-4 sm:text-sm"
+                className="offernhire-sign-in rounded-xl border border-white bg-white px-3 py-2 text-xs font-extrabold text-[#142B4E] transition hover:border-sky-200 hover:bg-sky-100 hover:text-[#102440] sm:px-4 sm:text-sm"
               >
                 Sign In
               </button>
