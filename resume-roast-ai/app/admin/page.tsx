@@ -1,6 +1,6 @@
 "use client";
 
-import BrandHeader from "@/components/BrandHeader";
+import Image from "next/image";
 import Link from "next/link";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
@@ -355,18 +355,19 @@ export default function FounderDashboardPage() {
 
   return (
     <main className="min-h-screen bg-black text-white">
-      <BrandHeader />
-      <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-black/85 backdrop-blur-xl">
+      <header className="offernhire-brand-header sticky top-0 z-50 border-b border-[#28466d] bg-[#142B4E]">
         <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 font-black text-black">
-              O
-            </span>
-            <span>
-              <span className="block text-sm font-bold">OffernHire</span>
-              <span className="block text-[10px] text-zinc-600">
-                Founder Control Center
-              </span>
+            <Image
+              src="/branding/offernhire-logo.png"
+              alt="OffernHire — Founder Control Center"
+              width={420}
+              height={140}
+              priority
+              className="h-auto w-[170px] object-contain sm:w-[220px]"
+            />
+            <span className="hidden border-l border-white/25 pl-3 text-xs font-semibold text-white/75 sm:block">
+              Founder Control Center
             </span>
           </Link>
 
