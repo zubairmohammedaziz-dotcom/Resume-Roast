@@ -144,7 +144,7 @@ export default function Navbar() {
             <>
               <Link
                 href="/dashboard"
-                className="hidden rounded-xl border border-white/50 px-3 py-2 text-xs font-bold text-white transition hover:border-orange-500 hover:text-sky-200 sm:block sm:px-4 sm:text-sm"
+                className="hidden rounded-xl border border-white/50 px-3 py-2 text-xs font-bold text-white transition hover:border-sky-200 hover:text-sky-200 sm:block sm:px-4 sm:text-sm"
               >
                 Dashboard
               </Link>
@@ -162,7 +162,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                className="rounded-xl border border-white/50 px-3 py-2 text-xs font-bold text-white transition hover:border-orange-500 hover:text-sky-200 sm:px-4 sm:text-sm"
+                className="rounded-xl border border-white/50 px-3 py-2 text-xs font-bold text-white transition hover:border-sky-200 hover:text-sky-200 sm:px-4 sm:text-sm"
               >
                 Sign In
               </button>
@@ -183,7 +183,7 @@ export default function Navbar() {
             aria-controls="mobile-navigation"
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/50 text-white transition hover:border-orange-500 hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/50 text-white transition hover:border-sky-200 hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 md:hidden"
           >
             {mobileMenuOpen ? (
               <span className="text-xl leading-none">×</span>
@@ -277,7 +277,7 @@ export default function Navbar() {
                 <Link
                   href="/dashboard"
                   onClick={closeMobileMenu}
-                  className="rounded-xl border border-white/50 px-4 py-3 text-center text-sm font-bold text-white transition hover:border-orange-500 hover:text-sky-200"
+                  className="rounded-xl border border-white/50 px-4 py-3 text-center text-sm font-bold text-white transition hover:border-sky-200 hover:text-sky-200"
                 >
                   Dashboard
                 </Link>
