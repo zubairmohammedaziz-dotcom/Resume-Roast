@@ -211,3 +211,10 @@ img,video,canvas { max-width: 100%; height: auto; }
 [class*="to-orange-"] {
   --tw-gradient-to: #1F66B5 var(--tw-gradient-to-position) !important;
 }
+
+[class*="via-orange-"] {
+  --tw-gradient-via: #4A9AE8 var(--tw-gradient-via-position) !important;
+}
+[class*="to-orange-"] {
+  --tw-gradient-to: #1F66B5 var(--tw-gradient-to-position) !important;
+}
