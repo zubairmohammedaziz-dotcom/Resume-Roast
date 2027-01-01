@@ -2,20 +2,23 @@
 
 :root {
   color-scheme: light;
-  --background: #F5F8FC;
-  --foreground: #20344F;
-  --navy: #142B4E;
-  --navy-deep: #102440;
-  --primary: #2878D0;
-  --primary-hover: #1F66B5;
-  --primary-soft: #E5F3FF;
+
+  --background: #FFFFFF;
+  --foreground: #26364B;
+
+  --primary: #477DB8;
+  --primary-hover: #35699F;
+  --primary-soft: #EAF3FF;
+
   --surface: #FFFFFF;
   --surface-soft: #F5F8FC;
-  --surface-blue: #DDF1FF;
-  --border: #D2E2F0;
+  --surface-blue: #EAF3FF;
+
+  --border: #D7E3F0;
   --muted: #617187;
   --muted-soft: #8492A5;
-  --success: #16845B;
+
+  --success: #18794E;
   --success-soft: #E6F5EC;
   --warning: #946200;
   --warning-soft: #FFF4D6;
@@ -23,6 +26,11 @@
   --danger-soft: #FDEBED;
   --info: #245D9C;
   --info-soft: #EAF3FF;
+
+  --accent-pink: #F4B8C5;
+  --accent-mint: #BCE5D0;
+  --accent-lavender: #D9C9F5;
+  --accent-yellow: #F6E9A8;
 }
 
 @theme inline {
@@ -46,41 +54,49 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-h1,h2,h3,h4,h5,h6 {
-  color: var(--foreground);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-}
-
-button,input,select,textarea {
+button,
+input,
+select,
+textarea {
   font: inherit;
-  font-size: 14px;
 }
 
-input,select,textarea { color: var(--foreground); }
-button,a { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
-::selection { background: #D7E8FA; color: #20344F; }
-img,video,canvas { max-width: 100%; height: auto; }
-
-.offernhire-brand-header {
-  background: var(--navy) !important;
-  color: #FFFFFF !important;
+input,
+select,
+textarea {
+  color: var(--foreground);
 }
-.offernhire-brand-header :is(a,button,p,span) { color: inherit; }
-.offernhire-brand-header img { object-fit: contain; }
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid #477DB8;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #D7E8FA;
+  color: #26364B;
+}
+
+img,
+video,
+canvas {
+  max-width: 100%;
+  height: auto;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *,*::before,*::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -88,133 +104,213 @@ img,video,canvas { max-width: 100%; height: auto; }
   }
 }
 
-/* Shared light surfaces for legacy application components. */
+/* OffernHire light theme — shared surface overrides */
 :is(
-  [class~="bg-black"],
-  [class~="bg-[#060606]"],
-  [class~="bg-[#07070a]"],
-  [class~="bg-[#080808]"],
-  [class~="bg-[#090909]"],
-  [class~="bg-[#0b0b0b]"],
-  [class~="bg-[#0d0d0d]"],
-  [class~="bg-[#0e0e0e]"],
-  [class~="bg-[#101010]"],
-  [class~="bg-[#111]"],
-  [class~="bg-[#111111]"],
-  [class~="bg-[#151515]"],
-  [class~="bg-zinc-800"],
-  [class~="bg-zinc-900"],
-  [class~="bg-zinc-950"]
-):not(.offernhire-brand-header) {
-  background-color: #FFFFFF !important;
+  [class*="bg-[#060606]"],
+  [class*="bg-[#07070a]"],
+  [class*="bg-[#080808]"],
+  [class*="bg-[#090909]"],
+  [class*="bg-[#0b0b0b]"],
+  [class*="bg-[#0d0d0d]"],
+  [class*="bg-[#101010]"],
+  [class*="bg-[#111111]"],
+  [class*="bg-[#111]"]
+) {
+  background-color: var(--surface) !important;
   border-color: var(--border) !important;
   color: var(--foreground) !important;
 }
 
 :is(
-  [class~="bg-black"],
-  [class~="bg-[#060606]"],
-  [class~="bg-[#07070a]"],
-  [class~="bg-[#080808]"],
-  [class~="bg-[#090909]"],
-  [class~="bg-[#0b0b0b]"],
-  [class~="bg-[#0d0d0d]"],
-  [class~="bg-[#0e0e0e]"],
-  [class~="bg-[#101010]"],
-  [class~="bg-[#111]"],
-  [class~="bg-[#111111]"],
-  [class~="bg-[#151515]"],
-  [class~="bg-zinc-800"],
-  [class~="bg-zinc-900"],
-  [class~="bg-zinc-950"]
-):not(.offernhire-brand-header) :is(
+  [class*="bg-[#060606]"],
+  [class*="bg-[#07070a]"],
+  [class*="bg-[#080808]"],
+  [class*="bg-[#090909]"],
+  [class*="bg-[#0b0b0b]"],
+  [class*="bg-[#0d0d0d]"],
+  [class*="bg-[#101010]"],
+  [class*="bg-[#111111]"],
+  [class*="bg-[#111]"]
+) :is(
   [class~="text-white"],
   [class~="text-zinc-100"],
   [class~="text-zinc-200"],
+  [class~="text-zinc-300"]
+) {
+  color: var(--foreground) !important;
+}
+
+
+/* OffernHire typography standard */
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--foreground);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+button, input, select, textarea {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+
+small {
+  line-height: 1.5;
+}
+
+/* =====================================================
+   OffernHire — Consistent Professional Light Theme
+   ===================================================== */
+
+/* Convert common dark surfaces throughout the application */
+:is(
+  [class~="bg-black"],
+  [class~="bg-[#060606]"],
+  [class~="bg-[#07070a]"],
+  [class~="bg-[#080808]"],
+  [class~="bg-[#090909]"],
+  [class~="bg-[#0b0b0b]"],
+  [class~="bg-[#0d0d0d]"],
+  [class~="bg-[#0e0e0e]"],
+  [class~="bg-[#101010]"],
+  [class~="bg-[#111]"],
+  [class~="bg-[#111111]"],
+  [class~="bg-[#151515]"],
+  [class~="bg-zinc-800"],
+  [class~="bg-zinc-900"],
+  [class~="bg-zinc-950"]
+) {
+  background-color: #FFFFFF !important;
+  border-color: #D7E3F0 !important;
+  color: #26364B !important;
+}
+
+/* Improve contrast inside converted dark surfaces */
+:is(
+  [class~="bg-black"],
+  [class~="bg-[#060606]"],
+  [class~="bg-[#07070a]"],
+  [class~="bg-[#080808]"],
+  [class~="bg-[#090909]"],
+  [class~="bg-[#0b0b0b]"],
+  [class~="bg-[#0d0d0d]"],
+  [class~="bg-[#0e0e0e]"],
+  [class~="bg-[#101010]"],
+  [class~="bg-[#111]"],
+  [class~="bg-[#111111]"],
+  [class~="bg-[#151515]"],
+  [class~="bg-zinc-800"],
+  [class~="bg-zinc-900"],
+  [class~="bg-zinc-950"]
+) :is(
+  [class~="text-white"],
+  [class~="text-zinc-200"],
   [class~="text-zinc-300"],
   [class~="text-zinc-400"]
-) { color: var(--foreground) !important; }
-
-/* Brand blue replaces legacy orange and purple accent utilities. */
-:is(
-  [class~="bg-orange-500"],[class~="bg-orange-400"],
-  [class~="bg-purple-600"],[class~="bg-purple-500"],
-  [class~="bg-violet-600"],[class~="bg-violet-500"]
 ) {
-  background-color: var(--primary) !important;
-  border-color: var(--primary) !important;
+  color: #26364B !important;
+}
+
+/* Professional blue primary buttons */
+:is(button, a)[class~="bg-orange-500"],
+:is(button, a)[class~="bg-orange-400"] {
+  background-color: #477DB8 !important;
+  border-color: #477DB8 !important;
   color: #FFFFFF !important;
 }
-:is(a,button)[class~="hover:bg-orange-400"]:hover,
-:is(a,button)[class~="hover:bg-orange-500"]:hover,
-:is(a,button)[class~="hover:bg-purple-500"]:hover,
-:is(a,button)[class~="hover:bg-violet-500"]:hover {
-  background-color: var(--primary-hover) !important;
+
+/* Consistent blue focus states */
+:is(input, select, textarea, button):focus-visible {
+  outline-color: #477DB8;
 }
-:is([class~="text-orange-300"],[class~="text-orange-400"],[class~="text-orange-500"],
-[class~="text-purple-300"],[class~="text-purple-400"],[class~="text-purple-500"],
-[class~="text-violet-300"],[class~="text-violet-400"],[class~="text-violet-500"],
-[class~="text-orange-600"],[class~="text-purple-600"],[class~="text-violet-600"]) {
-  color: var(--primary) !important;
+
+/* Light blue card and panel surfaces */
+:is(
+  [class~="bg-zinc-700"],
+  [class~="bg-zinc-600"]
+) {
+  background-color: #EAF3FF !important;
+  border-color: #D7E3F0 !important;
+  color: #26364B !important;
 }
-:is([class~="border-orange-400"],[class~="border-orange-500"],[class~="border-purple-400"],
-[class~="border-purple-500"],[class~="border-violet-400"],[class~="border-violet-500"]) {
-  border-color: #B8D8F4 !important;
+
+/* Preserve readable muted text */
+:is(
+  [class~="text-zinc-500"],
+  [class~="text-zinc-600"],
+  [class~="text-slate-500"],
+  [class~="text-slate-600"]
+) {
+  color: #617187;
 }
-:is([class~="bg-orange-50"],[class~="bg-orange-100"],[class~="bg-orange-500/5"],
-[class~="bg-orange-500/[0.04]"],[class~="bg-orange-500/[0.05]"],[class~="bg-orange-500/[0.06]"],
-[class~="bg-orange-500/[0.07]"],[class~="bg-orange-500/[0.08]"],
-[class~="bg-purple-50"],[class~="bg-purple-100"],[class~="bg-purple-500/10"],
-[class~="bg-purple-500/[0.06]"],[class~="bg-violet-50"],[class~="bg-violet-100"]) {
-  background-color: var(--primary-soft) !important;
+
+/* Subtle borders for light surfaces */
+:is(
+  [class~="border-white"],
+  [class~="border-white/10"],
+  [class~="border-white/[0.08]"],
+  [class~="border-white/[0.09]"]
+) {
+  border-color: #D7E3F0 !important;
 }
-:is([class~="bg-zinc-700"],[class~="bg-zinc-600"]) {
-  background-color: var(--primary-soft) !important;
+
+/* Replace translucent white panels with soft blue */
+:is(
+  [class~="bg-white/[0.025]"],
+  [class~="bg-white/[0.035]"],
+  [class~="bg-white/[0.04]"],
+  [class~="bg-white/[0.05]"],
+  [class~="bg-white/[0.07]"]
+) {
+  background-color: #F5F8FC !important;
+}
+
+/* Consistent blue hover states */
+:is(
+  [class~="hover:bg-orange-400"],
+  [class~="hover:bg-orange-500"]
+):hover {
+  background-color: #35699F !important;
+}
+
+
+/* OffernHire translucent dark surface conversion */
+:is(
+  [class~="bg-black/20"],
+  [class~="bg-black/25"],
+  [class~="bg-black/30"],
+  [class~="bg-black/85"],
+  [class~="bg-zinc-900/60"],
+  [class~="bg-zinc-900/70"]
+) {
+  background-color: var(--surface-soft) !important;
   border-color: var(--border) !important;
   color: var(--foreground) !important;
 }
-:is([class~="text-zinc-500"],[class~="text-zinc-600"],[class~="text-slate-500"],[class~="text-slate-600"]) {
-  color: var(--muted);
-}
-[class*="border-white/"] { border-color: var(--border) !important; }
-:is([class~="bg-white/[0.025]"],[class~="bg-white/[0.035]"],[class~="bg-white/[0.04]"],
-[class~="bg-white/[0.05]"],[class~="bg-white/[0.07]"]) {
-  background-color: var(--surface-soft) !important;
-}
-:is([class~="bg-black/20"],[class~="bg-black/25"],[class~="bg-black/30"],
-[class~="bg-black/85"],[class~="bg-zinc-900/60"],[class~="bg-zinc-900/70"]) {
-  background-color: var(--surface-soft) !important;
-  border-color: var(--border) !important;
+
+:is(
+  [class~="bg-black/20"],
+  [class~="bg-black/25"],
+  [class~="bg-black/30"],
+  [class~="bg-black/85"]
+) :is(
+  [class~="text-white"],
+  [class~="text-zinc-200"],
+  [class~="text-zinc-300"],
+  [class~="text-zinc-400"]
+) {
   color: var(--foreground) !important;
 }
-:is(input,select,textarea):focus-visible { outline-color: var(--primary); }
 
-
-/* Catch every remaining legacy accent shade, including translucent states. */
-[class*="bg-orange-500/"],[class*="bg-orange-400/"],
-[class*="bg-purple-"],[class*="bg-violet-"] {
-  background-color: var(--primary-soft) !important;
-}
-[class*="text-orange-"],[class*="text-purple-"],[class*="text-violet-"] {
-  color: var(--primary) !important;
-}
-[class*="border-orange-"],[class*="border-purple-"],[class*="border-violet-"] {
-  border-color: #B8D8F4 !important;
-}
-[class*="from-orange-"] {
-  --tw-gradient-from: #2878D0 var(--tw-gradient-from-position) !important;
-  --tw-gradient-to: rgb(40 120 208 / 0) var(--tw-gradient-to-position) !important;
-}
-[class*="via-orange-"] {
-  --tw-gradient-via: #4A9AE8 var(--tw-gradient-via-position) !important;
-}
-[class*="to-orange-"] {
-  --tw-gradient-to: #1F66B5 var(--tw-gradient-to-position) !important;
-}
-
-[class*="via-orange-"] {
-  --tw-gradient-via: #4A9AE8 var(--tw-gradient-via-position) !important;
-}
-[class*="to-orange-"] {
-  --tw-gradient-to: #1F66B5 var(--tw-gradient-to-position) !important;
+/* Light-theme borders, including low-opacity white borders */
+[class*="border-white/"] {
+  border-color: var(--border) !important;
 }
