@@ -42,7 +42,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/#features"
-                  className="transition hover:text-orange-400"
+                  className="transition hover:text-sky-200"
                 >
                   Features
                 </Link>
@@ -51,7 +51,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/#pricing"
-                  className="transition hover:text-orange-400"
+                  className="transition hover:text-sky-200"
                 >
                   Pricing
                 </Link>
@@ -60,7 +60,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/#resume-analyzer"
-                  className="transition hover:text-orange-400"
+                  className="transition hover:text-sky-200"
                 >
                   Resume Analyzer
                 </Link>
@@ -69,7 +69,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/dashboard"
-                  className="transition hover:text-orange-400"
+                  className="transition hover:text-sky-200"
                 >
                   Career Dashboard
                 </Link>
@@ -86,7 +86,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/privacy"
-                  className="flex items-center gap-2 transition hover:text-orange-400"
+                  className="flex items-center gap-2 transition hover:text-sky-200"
                 >
                   <ShieldCheck size={16} />
                   Privacy Policy
@@ -96,7 +96,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/terms"
-                  className="flex items-center gap-2 transition hover:text-orange-400"
+                  className="flex items-center gap-2 transition hover:text-sky-200"
                 >
                   <FileText size={16} />
                   Terms & Conditions
@@ -106,7 +106,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/refund"
-                  className="transition hover:text-orange-400"
+                  className="transition hover:text-sky-200"
                 >
                   Refund Policy
                 </Link>
@@ -115,7 +115,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/faq"
-                  className="flex items-center gap-2 transition hover:text-orange-400"
+                  className="flex items-center gap-2 transition hover:text-sky-200"
                 >
                   <HelpCircle size={16} />
                   FAQ
@@ -132,7 +132,7 @@ export default function Footer() {
             <div className="space-y-3 text-sm text-zinc-400">
               <a
                 href="mailto:team@offernhire.com"
-                className="flex items-center gap-2 transition hover:text-orange-400"
+                className="flex items-center gap-2 transition hover:text-sky-200"
               >
                 <Mail size={16} />
                 team@offernhire.com
