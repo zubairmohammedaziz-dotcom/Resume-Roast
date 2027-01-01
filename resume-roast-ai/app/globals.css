@@ -314,3 +314,89 @@ small {
 [class*="border-white/"] {
   border-color: var(--border) !important;
 }
+
+
+/* =========================================================
+   OffernHire production-wide visual system
+   White content · soft sky blue · deep navy chrome
+   ========================================================= */
+:root {
+  --oh-navy: #142B4E;
+  --oh-navy-deep: #10233F;
+  --oh-sky: #EAF4FF;
+  --oh-sky-strong: #DCEEFF;
+  --oh-blue: #3979B9;
+  --oh-blue-hover: #2E659D;
+  --oh-ink: #20334D;
+  --oh-muted: #60738B;
+  --oh-border: #D8E6F4;
+}
+.offernhire-navbar {
+  background: var(--oh-navy) !important;
+  border-color: rgba(255,255,255,.13) !important;
+  color: #fff !important;
+}
+.offernhire-navbar :is(a,button) { color: #F7FBFF; }
+.offernhire-navbar :is(a,button):hover { color: #A9D7FF !important; }
+.offernhire-navbar .offernhire-sign-in {
+  background: #fff !important; color: var(--oh-navy) !important;
+  border: 1px solid #fff !important; font-weight: 800;
+}
+.offernhire-navbar .offernhire-sign-in:hover {
+  background: #EAF4FF !important; color: var(--oh-navy) !important;
+  border-color: #EAF4FF !important;
+}
+.offernhire-navbar .offernhire-primary-action {
+  background: #B9DEFF !important; color: #142B4E !important;
+}
+.offernhire-site-footer {
+  background: var(--oh-navy) !important;
+  border-color: rgba(255,255,255,.14) !important;
+  color: #F7FBFF !important;
+}
+.offernhire-site-footer :is(h4,p,a,li) { color: #DCE8F5 !important; }
+.offernhire-site-footer a:hover { color: #A9D7FF !important; }
+.offernhire-site-footer [class*="border-white"] { border-color: rgba(255,255,255,.16) !important; }
+
+.offernhire-public-page {
+  background: #fff !important;
+  color: var(--oh-ink) !important;
+}
+.offernhire-public-page > section:nth-of-type(odd) { background-color: #fff; }
+.offernhire-public-page > section:nth-of-type(even) { background-color: var(--oh-sky); }
+.offernhire-public-page :is(
+  [class~="bg-black"], [class~="bg-zinc-950"], [class~="bg-zinc-900"],
+  [class~="bg-zinc-800"], [class~="bg-[#090909]"], [class~="bg-[#0d0d0d]"],
+  [class~="bg-[#111111]"], [class~="bg-[#111]"], [class~="bg-zinc-950/50"]
+) {
+  background-color: #F4F9FF !important;
+  border-color: var(--oh-border) !important;
+}
+.offernhire-public-page :is(h1,h2,h3,h4,h5,h6) { color: var(--oh-navy) !important; }
+.offernhire-public-page :is(p,li,span,label) { color: var(--oh-muted); }
+.offernhire-public-page :is([class*="text-white"],[class*="text-zinc-100"],[class*="text-zinc-200"],[class*="text-zinc-300"],[class*="text-zinc-400"]) {
+  color: var(--oh-ink) !important;
+}
+.offernhire-public-page :is([class*="text-orange-"],[class*="text-amber-"]) { color: var(--oh-blue) !important; }
+.offernhire-public-page :is([class*="bg-orange-"],[class*="bg-amber-"]) {
+  background: var(--oh-blue) !important; color: #fff !important; border-color: var(--oh-blue) !important;
+}
+.offernhire-public-page :is([class*="border-orange-"],[class*="border-amber-"]) { border-color: #B8D8F4 !important; }
+.offernhire-public-page :is(a,button):focus-visible { outline-color: var(--oh-blue) !important; }
+.offernhire-public-page [class*="bg-zinc-900/"] { background-color: var(--oh-sky) !important; }
+
+.offernhire-theme-panel {
+  background: linear-gradient(145deg, #F4F9FF 0%, #EAF4FF 100%) !important;
+  border-color: var(--oh-border) !important;
+  color: var(--oh-ink) !important;
+  box-shadow: 0 24px 70px rgba(20,43,78,.08) !important;
+}
+.offernhire-theme-panel :is(h1,h2,h3,h4) { color: var(--oh-navy) !important; }
+.offernhire-theme-panel :is(p,span) { color: var(--oh-muted); }
+.offernhire-theme-panel [class*="text-orange-"] { color: var(--oh-blue) !important; }
+.offernhire-theme-panel [class*="bg-orange-"] { background: var(--oh-blue) !important; color: #fff !important; }
+.offernhire-theme-panel [class*="border-white"] { border-color: var(--oh-border) !important; }
+.offernhire-theme-panel [class*="text-white"] { color: var(--oh-navy) !important; }
+.offernhire-theme-panel [class*="bg-[#0d0d0d]"],
+.offernhire-theme-panel [class*="bg-[#111111]"],
+.offernhire-theme-panel [class*="bg-black/"] { background: #fff !important; border-color: var(--oh-border) !important; }
