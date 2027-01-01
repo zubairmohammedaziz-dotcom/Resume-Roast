@@ -2,35 +2,29 @@
 
 :root {
   color-scheme: light;
-
-  --background: #FFFFFF;
-  --foreground: #26364B;
-
-  --primary: #477DB8;
-  --primary-hover: #35699F;
-  --primary-soft: #EAF3FF;
-
+  --background: #F4F8FC;
+  --foreground: #1E3555;
+  --navy: #142B4E;
+  --navy-deep: #102440;
+  --blue: #2878D0;
+  --blue-hover: #1D65B5;
+  --blue-soft: #EAF5FF;
+  --sky: #DDF1FF;
+  --sky-strong: #C8E8FF;
   --surface: #FFFFFF;
-  --surface-soft: #F5F8FC;
-  --surface-blue: #EAF3FF;
-
-  --border: #D7E3F0;
-  --muted: #617187;
-  --muted-soft: #8492A5;
-
-  --success: #18794E;
-  --success-soft: #E6F5EC;
+  --surface-soft: #F6FAFE;
+  --border: #D5E5F3;
+  --muted: #60748D;
+  --success: #23845B;
+  --success-soft: #E8F6EE;
   --warning: #946200;
   --warning-soft: #FFF4D6;
   --danger: #B42332;
   --danger-soft: #FDEBED;
-  --info: #245D9C;
-  --info-soft: #EAF3FF;
-
-  --accent-pink: #F4B8C5;
-  --accent-mint: #BCE5D0;
-  --accent-lavender: #D9C9F5;
-  --accent-yellow: #F6E9A8;
+  --accent-mint: #C8EBDD;
+  --accent-lavender: #E2D9F8;
+  --accent-yellow: #F8EFC5;
+  --accent-pink: #F8DDE5;
 }
 
 @theme inline {
@@ -54,100 +48,27 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-button,
-input,
-select,
-textarea {
+button, input, select, textarea {
   font: inherit;
+  font-size: 14px;
 }
 
-input,
-select,
-textarea {
-  color: var(--foreground);
-}
-
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
+input, select, textarea { color: var(--foreground); }
+button, a { -webkit-tap-highlight-color: transparent; }
 
 :focus-visible {
-  outline: 3px solid #477DB8;
+  outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 
-::selection {
-  background: #D7E8FA;
-  color: #26364B;
-}
-
-img,
-video,
-canvas {
-  max-width: 100%;
-  height: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* OffernHire light theme — shared surface overrides */
-:is(
-  [class*="bg-[#060606]"],
-  [class*="bg-[#07070a]"],
-  [class*="bg-[#080808]"],
-  [class*="bg-[#090909]"],
-  [class*="bg-[#0b0b0b]"],
-  [class*="bg-[#0d0d0d]"],
-  [class*="bg-[#101010]"],
-  [class*="bg-[#111111]"],
-  [class*="bg-[#111]"]
-) {
-  background-color: var(--surface) !important;
-  border-color: var(--border) !important;
-  color: var(--foreground) !important;
-}
-
-:is(
-  [class*="bg-[#060606]"],
-  [class*="bg-[#07070a]"],
-  [class*="bg-[#080808]"],
-  [class*="bg-[#090909]"],
-  [class*="bg-[#0b0b0b]"],
-  [class*="bg-[#0d0d0d]"],
-  [class*="bg-[#101010]"],
-  [class*="bg-[#111111]"],
-  [class*="bg-[#111]"]
-) :is(
-  [class~="text-white"],
-  [class~="text-zinc-100"],
-  [class~="text-zinc-200"],
-  [class~="text-zinc-300"]
-) {
-  color: var(--foreground) !important;
-}
-
-
-/* OffernHire typography standard */
-body {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  letter-spacing: -0.01em;
-}
+::selection { background: var(--sky-strong); color: var(--navy); }
 
 h1, h2, h3, h4, h5, h6 {
   color: var(--foreground);
@@ -157,160 +78,118 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.025em;
 }
 
-button, input, select, textarea {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 14px;
+img, video, canvas { max-width: 100%; height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-small {
-  line-height: 1.5;
+/* Shared OffernHire navy navigation and brand headers */
+.offernhire-navbar,
+header.offernhire-brand-header {
+  background: var(--navy) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255,255,255,.16) !important;
 }
-
-/* =====================================================
-   OffernHire — Consistent Professional Light Theme
-   ===================================================== */
-
-/* Convert common dark surfaces throughout the application */
-:is(
-  [class~="bg-black"],
-  [class~="bg-[#060606]"],
-  [class~="bg-[#07070a]"],
-  [class~="bg-[#080808]"],
-  [class~="bg-[#090909]"],
-  [class~="bg-[#0b0b0b]"],
-  [class~="bg-[#0d0d0d]"],
-  [class~="bg-[#0e0e0e]"],
-  [class~="bg-[#101010]"],
-  [class~="bg-[#111]"],
-  [class~="bg-[#111111]"],
-  [class~="bg-[#151515]"],
-  [class~="bg-zinc-800"],
-  [class~="bg-zinc-900"],
-  [class~="bg-zinc-950"]
-) {
-  background-color: #FFFFFF !important;
-  border-color: #D7E3F0 !important;
-  color: #26364B !important;
+.offernhire-navbar :is(a, button),
+.offernhire-navbar nav,
+header.offernhire-brand-header a {
+  color: #FFFFFF;
 }
-
-/* Improve contrast inside converted dark surfaces */
-:is(
-  [class~="bg-black"],
-  [class~="bg-[#060606]"],
-  [class~="bg-[#07070a]"],
-  [class~="bg-[#080808]"],
-  [class~="bg-[#090909]"],
-  [class~="bg-[#0b0b0b]"],
-  [class~="bg-[#0d0d0d]"],
-  [class~="bg-[#0e0e0e]"],
-  [class~="bg-[#101010]"],
-  [class~="bg-[#111]"],
-  [class~="bg-[#111111]"],
-  [class~="bg-[#151515]"],
-  [class~="bg-zinc-800"],
-  [class~="bg-zinc-900"],
-  [class~="bg-zinc-950"]
-) :is(
-  [class~="text-white"],
-  [class~="text-zinc-200"],
-  [class~="text-zinc-300"],
-  [class~="text-zinc-400"]
-) {
-  color: #26364B !important;
+.offernhire-navbar :is(a, button):hover {
+  color: #A9D9FF !important;
 }
-
-/* Professional blue primary buttons */
-:is(button, a)[class~="bg-orange-500"],
-:is(button, a)[class~="bg-orange-400"] {
-  background-color: #477DB8 !important;
-  border-color: #477DB8 !important;
+.offernhire-navbar .offernhire-primary-action {
+  background: var(--blue) !important;
+  border-color: var(--blue) !important;
   color: #FFFFFF !important;
 }
 
-/* Consistent blue focus states */
-:is(input, select, textarea, button):focus-visible {
-  outline-color: #477DB8;
+/* Convert legacy dark page panels to the light brand surfaces.
+   The shared navy header is deliberately excluded. */
+:is(
+  [class~="bg-black"], [class~="bg-zinc-800"], [class~="bg-zinc-900"],
+  [class~="bg-zinc-950"], [class~="bg-[#060606]"], [class~="bg-[#07070a]"],
+  [class~="bg-[#080808]"], [class~="bg-[#090909]"], [class~="bg-[#0b0b0b]"],
+  [class~="bg-[#0d0d0d]"], [class~="bg-[#0e0e0e]"], [class~="bg-[#101010]"],
+  [class~="bg-[#111]"], [class~="bg-[#111111]"], [class~="bg-[#151515]"]
+):not(.offernhire-navbar):not(header) {
+  background-color: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--foreground) !important;
 }
 
-/* Light blue card and panel surfaces */
 :is(
-  [class~="bg-zinc-700"],
-  [class~="bg-zinc-600"]
+  [class~="bg-black"], [class~="bg-zinc-800"], [class~="bg-zinc-900"],
+  [class~="bg-zinc-950"], [class~="bg-[#060606]"], [class~="bg-[#07070a]"],
+  [class~="bg-[#080808]"], [class~="bg-[#090909]"], [class~="bg-[#0b0b0b]"],
+  [class~="bg-[#0d0d0d]"], [class~="bg-[#0e0e0e]"], [class~="bg-[#101010]"],
+  [class~="bg-[#111]"], [class~="bg-[#111111]"], [class~="bg-[#151515]"]
+):not(.offernhire-navbar):not(header) :is(
+  [class~="text-white"], [class~="text-zinc-100"], [class~="text-zinc-200"],
+  [class~="text-zinc-300"], [class~="text-zinc-400"]
 ) {
-  background-color: #EAF3FF !important;
-  border-color: #D7E3F0 !important;
-  color: #26364B !important;
+  color: var(--foreground) !important;
 }
 
-/* Preserve readable muted text */
+/* Brand blue replaces legacy orange controls and accents site-wide. */
 :is(
-  [class~="text-zinc-500"],
-  [class~="text-zinc-600"],
-  [class~="text-slate-500"],
-  [class~="text-slate-600"]
+  [class~="bg-orange-400"], [class~="bg-orange-500"], [class~="bg-orange-600"],
+  [class~="bg-amber-400"], [class~="bg-amber-500"]
 ) {
-  color: #617187;
+  background-color: var(--blue) !important;
+  border-color: var(--blue) !important;
+  color: #FFFFFF !important;
 }
-
-/* Subtle borders for light surfaces */
 :is(
-  [class~="border-white"],
-  [class~="border-white/10"],
-  [class~="border-white/[0.08]"],
-  [class~="border-white/[0.09]"]
-) {
-  border-color: #D7E3F0 !important;
-}
-
-/* Replace translucent white panels with soft blue */
+  [class~="hover:bg-orange-400"], [class~="hover:bg-orange-500"],
+  [class~="hover:bg-orange-600"], [class~="hover:bg-amber-400"],
+  [class~="hover:bg-amber-500"]
+):hover { background-color: var(--blue-hover) !important; }
 :is(
-  [class~="bg-white/[0.025]"],
-  [class~="bg-white/[0.035]"],
-  [class~="bg-white/[0.04]"],
-  [class~="bg-white/[0.05]"],
+  [class~="text-orange-300"], [class~="text-orange-400"], [class~="text-orange-500"],
+  [class~="text-orange-600"], [class~="text-amber-400"], [class~="text-amber-500"]
+) { color: var(--blue) !important; }
+:is(
+  [class~="border-orange-300"], [class~="border-orange-400"],
+  [class~="border-orange-500"], [class~="border-amber-400"],
+  [class~="border-amber-500"]
+) { border-color: var(--blue) !important; }
+
+/* Legacy translucent dark cards become calm blue-tinted surfaces. */
+:is(
+  [class~="bg-black/20"], [class~="bg-black/25"], [class~="bg-black/30"],
+  [class~="bg-black/85"], [class~="bg-zinc-900/60"], [class~="bg-zinc-900/70"],
+  [class~="bg-white/[0.025]"], [class~="bg-white/[0.035]"],
+  [class~="bg-white/[0.04]"], [class~="bg-white/[0.05]"],
   [class~="bg-white/[0.07]"]
-) {
-  background-color: #F5F8FC !important;
-}
-
-/* Consistent blue hover states */
-:is(
-  [class~="hover:bg-orange-400"],
-  [class~="hover:bg-orange-500"]
-):hover {
-  background-color: #35699F !important;
-}
-
-
-/* OffernHire translucent dark surface conversion */
-:is(
-  [class~="bg-black/20"],
-  [class~="bg-black/25"],
-  [class~="bg-black/30"],
-  [class~="bg-black/85"],
-  [class~="bg-zinc-900/60"],
-  [class~="bg-zinc-900/70"]
-) {
+):not(.offernhire-navbar) {
   background-color: var(--surface-soft) !important;
   border-color: var(--border) !important;
   color: var(--foreground) !important;
 }
-
-:is(
-  [class~="bg-black/20"],
-  [class~="bg-black/25"],
-  [class~="bg-black/30"],
-  [class~="bg-black/85"]
-) :is(
-  [class~="text-white"],
-  [class~="text-zinc-200"],
-  [class~="text-zinc-300"],
-  [class~="text-zinc-400"]
-) {
+:is([class~="bg-zinc-700"], [class~="bg-zinc-600"]) {
+  background-color: var(--blue-soft) !important;
+  border-color: var(--border) !important;
   color: var(--foreground) !important;
 }
+:is(
+  [class~="text-zinc-500"], [class~="text-zinc-600"],
+  [class~="text-slate-500"], [class~="text-slate-600"]
+) { color: var(--muted); }
+:is(
+  [class~="border-white"], [class~="border-white/10"],
+  [class~="border-white/[0.08]"], [class~="border-white/[0.09]"]
+):not(.offernhire-navbar) { border-color: var(--border) !important; }
 
-/* Light-theme borders, including low-opacity white borders */
-[class*="border-white/"] {
-  border-color: var(--border) !important;
+/* Inputs, tables and cards use the same restrained palette. */
+input, select, textarea {
+  border-color: var(--border);
+  background-color: var(--surface);
 }
+table { border-color: var(--border); }
