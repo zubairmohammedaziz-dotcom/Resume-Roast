@@ -14,7 +14,7 @@ export default function ReportPage() {
 
   if (!item) {
     return (
-      <main className="min-h-screen bg-black text-white p-8">
+      <main className="offernhire-public-page min-h-screen bg-black text-white p-8">
       <BrandHeader />
         <h1 className="text-3xl font-bold text-orange-500">No report selected</h1>
         <a href="/dashboard" className="text-orange-400">
