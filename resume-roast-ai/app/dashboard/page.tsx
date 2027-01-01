@@ -1,6 +1,7 @@
 "use client";
 
 import BrandHeader from "@/components/BrandHeader";
+import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -1108,7 +1109,7 @@ function DashboardHeader({
   planLoaded: boolean;
 }) {
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-black/85 backdrop-blur-xl">
+    <header className="offernhire-brand-header sticky top-0 z-50 border-b border-[#28466d] bg-[#142B4E]">
       <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
