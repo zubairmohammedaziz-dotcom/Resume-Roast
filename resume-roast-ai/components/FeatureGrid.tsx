@@ -70,7 +70,7 @@ export default function FeatureGrid() {
     <section
       id="features"
       aria-labelledby="features-title"
-      className="relative mt-24 overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#090909] px-5 py-16 shadow-[0_30px_100px_rgba(0,0,0,0.38)] sm:px-8 md:px-12 md:py-20"
+      className="offernhire-theme-panel relative mt-24 overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#090909] px-5 py-16 shadow-[0_30px_100px_rgba(0,0,0,0.38)] sm:px-8 md:px-12 md:py-20"
     >
       <div
         aria-hidden="true"
