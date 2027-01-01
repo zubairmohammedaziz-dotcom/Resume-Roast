@@ -4,7 +4,7 @@ import { ArrowLeft, CreditCard } from "lucide-react";
 
 export default function CancelPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-black px-6">
+    <main className="offernhire-public-page flex min-h-screen items-center justify-center bg-black px-6">
       <BrandHeader />
       <div className="w-full max-w-2xl rounded-3xl border border-zinc-800 bg-zinc-950 p-8 text-center shadow-2xl sm:p-10">
         <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-orange-500/10">
