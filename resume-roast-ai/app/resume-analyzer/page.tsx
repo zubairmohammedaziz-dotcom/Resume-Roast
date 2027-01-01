@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function ResumeAnalyzerPage() {
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="offernhire-public-page min-h-screen bg-black text-white">
       <Navbar />
 
       {/* Hero */}
