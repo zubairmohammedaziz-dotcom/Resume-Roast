@@ -773,7 +773,7 @@ async function handleAnalyze() {
 
   if (!report) {
     return (
-      <main className="min-h-screen bg-[#060606] text-white">
+      <main className="offernhire-public-page min-h-screen bg-[#060606] text-white">
         <Navbar />
 
         <div className="mx-auto max-w-[1480px] px-4 pb-12 pt-5 sm:px-6 lg:px-8">
