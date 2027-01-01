@@ -1109,7 +1109,7 @@ function DashboardHeader({
   planLoaded: boolean;
 }) {
   return (
-    <header className="offernhire-brand-header sticky top-0 z-50 border-b border-[#28466d] bg-[#142B4E]">
+    <header className="sticky top-0 z-50 border-b border-zinc-800 bg-black">
       <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
