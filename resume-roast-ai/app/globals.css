@@ -249,3 +249,32 @@ table { border-color: var(--border); }
   :root { color-scheme: light; }
   body { background: var(--background); color: var(--foreground); }
 }
+
+
+/* Catch opacity-qualified legacy orange/amber utilities used by feature and pricing cards. */
+:is([class*="bg-orange-"], [class*="bg-amber-"]):not(button):not(a) {
+  background-color: var(--blue-soft) !important;
+  border-color: #C9E2F7 !important;
+  color: var(--foreground) !important;
+}
+:is(button, a)[class*="bg-orange-"],
+:is(button, a)[class*="bg-amber-"] {
+  background-color: var(--blue) !important;
+  border-color: var(--blue) !important;
+  color: #FFFFFF !important;
+}
+:is([class*="text-orange-"], [class*="text-amber-"]) {
+  color: var(--blue) !important;
+}
+:is([class*="border-orange-"], [class*="border-amber-"]) {
+  border-color: #B9DDF6 !important;
+}
+:is([class*="hover\\:border-orange-"], [class*="hover\\:border-amber-"]):hover {
+  border-color: var(--blue) !important;
+}
+:is([class*="from-orange-"], [class*="from-amber-"]) {
+  --tw-gradient-from: #2878D0 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(40 120 208 / 0) var(--tw-gradient-to-position) !important;
+}
+:is([class*="via-orange-"], [class*="via-amber-"]) { --tw-gradient-via: #4A9AE8 !important; }
+:is([class*="to-orange-"], [class*="to-amber-"]) { --tw-gradient-to: #2878D0 !important; }
