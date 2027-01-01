@@ -1115,19 +1115,14 @@ function DashboardHeader({
           href="/"
           className="inline-flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500 font-black text-black">
-            O
-          </span>
-
-          <span className="hidden sm:block">
-            <span className="block text-sm font-semibold text-white">
-              OffernHire
-            </span>
-
-            <span className="block text-xs text-zinc-400">
-              Your AI Career Copilot
-            </span>
-          </span>
+          <Image
+            src="/branding/offernhire-logo.png"
+            alt="OffernHire — Your Career Copilot"
+            width={420}
+            height={140}
+            priority
+            className="h-auto w-[170px] object-contain sm:w-[220px]"
+          />
         </Link>
 
         <nav
