@@ -9,7 +9,7 @@ import {
 
 export default function Footer() {
   return (
-    <footer className="mt-24 border-t border-white/10 bg-zinc-950">
+    <footer className="offernhire-footer mt-24 border-t border-white/10 bg-[#142B4E]">
       <div className="mx-auto max-w-7xl px-6 py-14">
         <div className="grid gap-12 md:grid-cols-4">
           <div>
