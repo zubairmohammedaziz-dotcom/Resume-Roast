@@ -188,3 +188,26 @@ img,video,canvas { max-width: 100%; height: auto; }
   color: var(--foreground) !important;
 }
 :is(input,select,textarea):focus-visible { outline-color: var(--primary); }
+
+
+/* Catch every remaining legacy accent shade, including translucent states. */
+[class*="bg-orange-500/"],[class*="bg-orange-400/"],
+[class*="bg-purple-"],[class*="bg-violet-"] {
+  background-color: var(--primary-soft) !important;
+}
+[class*="text-orange-"],[class*="text-purple-"],[class*="text-violet-"] {
+  color: var(--primary) !important;
+}
+[class*="border-orange-"],[class*="border-purple-"],[class*="border-violet-"] {
+  border-color: #B8D8F4 !important;
+}
+[class*="from-orange-"] {
+  --tw-gradient-from: #2878D0 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(40 120 208 / 0) var(--tw-gradient-to-position) !important;
+}
+[class*="via-orange-"] {
+  --tw-gradient-via: #4A9AE8 var(--tw-gradient-via-position) !important;
+}
+[class*="to-orange-"] {
+  --tw-gradient-to: #1F66B5 var(--tw-gradient-to-position) !important;
+}
