@@ -9,7 +9,7 @@ import {
 
 export default function Footer() {
   return (
-    <footer className="mt-24 border-t border-white/10 bg-zinc-950">
+    <footer className="mt-24 border-t border-[#28466d] bg-[#142B4E]">
       <div className="mx-auto max-w-7xl px-6 py-14">
         <div className="grid gap-12 md:grid-cols-4">
           <div>
@@ -26,7 +26,7 @@ export default function Footer() {
               />
             </Link>
 
-            <p className="mt-4 text-sm leading-7 text-zinc-400">
+            <p className="mt-4 text-sm leading-7 text-white/70">
               AI-powered career tools that help job seekers
               analyze, optimize and tailor resumes for stronger
               applications.
@@ -38,11 +38,11 @@ export default function Footer() {
               Product
             </h4>
 
-            <ul className="space-y-3 text-sm text-zinc-400">
+            <ul className="space-y-3 text-sm text-white/70">
               <li>
                 <Link
                   href="/#features"
-                  className="transition hover:text-orange-400"
+                  className="transition hover:text-[#9ed5ff]"
                 >
                   Features
                 </Link>
@@ -51,7 +51,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/#pricing"
-                  className="transition hover:text-orange-400"
+                  className="transition hover:text-[#9ed5ff]"
                 >
                   Pricing
                 </Link>
@@ -60,7 +60,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/#resume-analyzer"
-                  className="transition hover:text-orange-400"
+                  className="transition hover:text-[#9ed5ff]"
                 >
                   Resume Analyzer
                 </Link>
@@ -69,7 +69,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/dashboard"
-                  className="transition hover:text-orange-400"
+                  className="transition hover:text-[#9ed5ff]"
                 >
                   Career Dashboard
                 </Link>
@@ -82,11 +82,11 @@ export default function Footer() {
               Legal
             </h4>
 
-            <ul className="space-y-3 text-sm text-zinc-400">
+            <ul className="space-y-3 text-sm text-white/70">
               <li>
                 <Link
                   href="/privacy"
-                  className="flex items-center gap-2 transition hover:text-orange-400"
+                  className="flex items-center gap-2 transition hover:text-[#9ed5ff]"
                 >
                   <ShieldCheck size={16} />
                   Privacy Policy
@@ -96,7 +96,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/terms"
-                  className="flex items-center gap-2 transition hover:text-orange-400"
+                  className="flex items-center gap-2 transition hover:text-[#9ed5ff]"
                 >
                   <FileText size={16} />
                   Terms & Conditions
@@ -106,7 +106,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/refund"
-                  className="transition hover:text-orange-400"
+                  className="transition hover:text-[#9ed5ff]"
                 >
                   Refund Policy
                 </Link>
@@ -115,7 +115,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/faq"
-                  className="flex items-center gap-2 transition hover:text-orange-400"
+                  className="flex items-center gap-2 transition hover:text-[#9ed5ff]"
                 >
                   <HelpCircle size={16} />
                   FAQ
@@ -129,10 +129,10 @@ export default function Footer() {
               Contact
             </h4>
 
-            <div className="space-y-3 text-sm text-zinc-400">
+            <div className="space-y-3 text-sm text-white/70">
               <a
                 href="mailto:team@offernhire.com"
-                className="flex items-center gap-2 transition hover:text-orange-400"
+                className="flex items-center gap-2 transition hover:text-[#9ed5ff]"
               >
                 <Mail size={16} />
                 team@offernhire.com
@@ -147,7 +147,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-zinc-500 md:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/20 pt-6 text-sm text-white/55 md:flex-row">
           <p>
             © {new Date().getFullYear()} OffernHire. All rights
             reserved.
