@@ -60,7 +60,7 @@ export default function WhyOffernHirePage() {
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-black px-4 py-16 text-white sm:px-6 sm:py-20">
+      <main className="offernhire-public-page min-h-screen bg-black px-4 py-16 text-white sm:px-6 sm:py-20">
         <section className="mx-auto max-w-5xl">
           {/* Hero */}
           <div className="grid gap-10 md:grid-cols-2 md:items-end">
